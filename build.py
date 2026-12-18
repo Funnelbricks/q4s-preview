@@ -354,32 +354,18 @@ def rel(depth: int) -> str:
     return "../" * depth
 
 
-#: Routes van de preview. Een route die nog niet gegenereerd is (BUILT) valt
-#: terug op de live pagina, zodat check.py na iedere taak groen blijft.
-LIVE_URL = {
-    "": "https://www.q4s.nl/nl",
-    "vacatures/": "https://www.q4s.nl/nl/vacatures",
-    "diensten/": "https://www.q4s.nl/nl/diensten",
-    "ndt/": "https://www.q4s.nl/nl/ndt",
-    "onze-aanpak/": "https://www.q4s.nl/nl/onze-aanpak",
-    "over-ons/": "https://www.q4s.nl/nl/over-ons",
-    "nieuws/": "https://www.q4s.nl/nl/nieuws",
-    "contact/": "https://www.q4s.nl/nl/contact",
-    "cv-uploaden/": "https://www.q4s.nl/nl/cv-uploaden",
-}
-BUILT = {"", "vacatures/", "diensten/", "ndt/", "onze-aanpak/",
-         "over-ons/", "nieuws/", "contact/", "cv-uploaden/"}
+#: Alle routes van de preview. Elke interne link loopt via link(), zodat een
+#: typefout meteen opvalt en geen enkele pagina nog naar q4s.nl/nl/... wijst.
+ROUTES = {"", "vacatures/", "diensten/", "ndt/", "onze-aanpak/", "over-ons/",
+          "nieuws/", "contact/", "cv-uploaden/"}
 
 
 def link(path: str, depth: int = 0) -> str:
-    """Relatief pad naar een previewpagina, of de live URL zolang die nog niet bestaat."""
+    """Relatief pad naar een previewpagina, gezien vanaf een pagina op diepte depth."""
     base = path.split("#")[0].split("?")[0]
-    tail = path[len(base):]
-    route = base if base in LIVE_URL else base.split("/")[0] + "/"
-    assert route in LIVE_URL, f"onbekende route: {path}"
-    if route in BUILT:
-        return (rel(depth) + path) or "./"
-    return LIVE_URL[route] + tail
+    route = base if base in ROUTES else base.split("/")[0] + "/"
+    assert route in ROUTES, f"onbekende route: {path}"
+    return (rel(depth) + path) or "./"
 
 
 def nl_date(stamp: str) -> str:
@@ -843,7 +829,10 @@ def vacancy_page(vacancy: dict) -> str:
     v = NL["vacancies"]["detail"]
     key = disc(vacancy)
     pics = PHOTOS["vacature"][key]
-    related = [j for j in VAC if disc(j) == key and j["slug"] != vacancy["slug"]][:3]
+    others = [j for j in VAC if j["slug"] != vacancy["slug"]]
+    related = [j for j in others if disc(j) == key][:3]
+    if not related:  # enige vacature in zijn discipline: toon de nieuwste drie
+        related = others[:3]
     rows = "".join(vac_row(job, 2, img_src(pics[2 + i], 2))
                    for i, job in enumerate(related))
 
@@ -2035,7 +2024,7 @@ body.go .phero>img{opacity:1;transform:none}
 .phero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.25) 38%,rgba(0,0,0,.82) 82%,#0b0b0c 100%)}
 .phero .w{position:relative;z-index:2}
 .phero .mono{display:block;color:#fff;opacity:.9;border-left:3px solid var(--o);padding-left:10px}
-.phero h1{font-size:clamp(40px,6.2vw,104px);max-width:15ch;margin-top:18px;opacity:0;transform:translateX(-45vw);transition:opacity .7s .1s,transform 1.1s cubic-bezier(.16,1,.3,1) .1s}
+.phero h1{font-size:clamp(40px,6.2vw,104px);max-width:15ch;margin-top:18px;overflow-wrap:break-word;opacity:0;transform:translateX(-45vw);transition:opacity .7s .1s,transform 1.1s cubic-bezier(.16,1,.3,1) .1s}
 body.go .phero h1{opacity:1;transform:none}
 .phero h1 em{font-style:normal;color:var(--o)}
 .phero .sub{max-width:54ch;margin-top:24px;color:rgba(255,255,255,.8);font-size:clamp(17px,1.3vw,20px);opacity:0;transform:translateX(-50px);transition:opacity .8s .5s,transform 1s cubic-bezier(.16,1,.3,1) .5s}
