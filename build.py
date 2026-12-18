@@ -98,6 +98,12 @@ PHOTOS: dict[str, dict] = {
                    ("scheepsbouw-1", "Scheepswerf")],
         "rows": ["offshore-2", "wind-2", "lassen-3"],
     },
+    "contact": {
+        "hero": "haven-3",
+        "details": "petrochemie-2",
+        "duo": ["staalbouw-1", "lassen-1"],
+        "band": "wind-1",
+    },
     # band en dark staan bewust buiten de artikelfoto's, zodat een artikelpagina
     # (hero + 3 verwante artikelen + band) nooit dezelfde foto twee keer toont
     "nieuws": {
@@ -333,7 +339,7 @@ LIVE_URL = {
     "cv-uploaden/": "https://www.q4s.nl/nl/cv-uploaden",
 }
 BUILT = {"", "vacatures/", "diensten/", "ndt/", "onze-aanpak/",
-         "over-ons/", "nieuws/"}
+         "over-ons/", "nieuws/", "contact/"}
 
 
 def link(path: str, depth: int = 0) -> str:
@@ -1353,6 +1359,112 @@ def article_page(article: dict) -> str:
 
 
 # --------------------------------------------------------------------------
+# taak 8: contact
+# --------------------------------------------------------------------------
+MAPS = ("https://www.google.com/maps/search/?api=1&amp;"
+        "query=Arnhemseweg+12,+2994LA+Barendrecht")
+
+
+def field(name: str, label: str, *, kind: str = "text", required: bool = True,
+          options=None, note: str = "", full: bool = False,
+          readonly: bool = False, field_id: str = "") -> str:
+    ident = field_id or "f-" + name
+    cls = "f full" if full else "f"
+    req = " required" if required else ""
+    extra = " readonly" if readonly else ""
+    if options is not None:
+        inner = "".join(f"<option>{esc(o)}</option>" for o in options)
+        control = f'<select id="{ident}" name="{name}"{req}>{inner}</select>'
+    elif kind == "textarea":
+        control = f'<textarea id="{ident}" name="{name}"{req}></textarea>'
+    else:
+        control = f'<input id="{ident}" name="{name}" type="{kind}"{req}{extra}>'
+    hint = f"<small>{esc(note)}</small>" if note else ""
+    return (f'<div class="{cls}"><label for="{ident}">{esc(label)}</label>'
+            f"{control}{hint}</div>")
+
+
+def contact_page() -> str:
+    c = NL["contact"]
+    f = c["form"]
+    d = c["details"]
+    p = PHOTOS["contact"]
+    team_rows = "".join(
+        f'<dt>{esc(m["role"])}</dt><dd>{esc(m["name"])} &middot; '
+        f'<a href="tel:+{esc(m["whatsapp"])}">{esc(m["phone"])}</a> &middot; '
+        f'<a href="mailto:{esc(m["email"])}">{esc(m["email"])}</a></dd>' for m in TEAM)
+
+    body = f"""
+{phero(img_src(p["hero"], 1), eyebrow=NL["nav"]["contact"],
+       title=esc(c["hero"]["title"]), sub=c["hero"]["subtitle"],
+       alt="Haventerrein met kranen")}
+
+<section><div class="w">
+  <div class="sticky">
+    <div class="ph"><img src="{img_src(p["details"], 1)}" alt="Petrochemische installatie" loading="lazy"></div>
+    <div class="tx">
+      <h2>{esc(d["title"])}</h2>
+      <dl class="cdl">
+        <dt>Adres</dt><dd>{esc(d["address"])}</dd>
+        <dt>E-mail</dt><dd><a href="mailto:{esc(d["email"])}">{esc(d["email"])}</a></dd>
+        <dt>Telefoon</dt><dd><a href="tel:+31857826818">{esc(d["phone"])}</a></dd>
+        <dt>KvK</dt><dd>{esc(d["kvk"].split(": ")[1])}</dd>
+        <dt>BTW</dt><dd>{esc(d["btw"].split(": ")[1])}</dd>
+      </dl>
+      <a class="btn l" href="{MAPS}" target="_blank" rel="noopener">{esc(NL["home"]["cta"]["mapsLink"])} <span class="arr">&rarr;</span></a>
+    </div>
+  </div>
+</div></section>
+
+<section class="tight"><div class="w">
+  <div class="head"><h2>{esc(f["title"])}</h2></div>
+  <form class="form" data-preview>
+    {field("naam", f["name"])}
+    {field("email", f["email"], kind="email")}
+    {field("onderwerp", f["subject"], options=f["subjects"], full=True)}
+    {field("bericht", f["message"], kind="textarea", full=True)}
+    <button class="btn o" type="submit">{esc(f["submit"])} <span class="arr">&rarr;</span></button>
+    {preview_note("https://www.q4s.nl/nl/contact")}
+  </form>
+</div></section>
+
+<section class="tight"><div class="w">
+  <div class="duo">
+    <a href="{link("diensten/", 1)}"><img src="{img_src(p["duo"][0], 1)}" alt="Staalconstructie op locatie" loading="lazy">
+      <span class="mono">{esc(c["forEmployers"]["title"])}</span><h3>{esc(NL["home"]["employerCta"]["title"])}</h3>
+      <p>{esc(c["forEmployers"]["body"])}</p>
+      <span class="go">{esc(c["forEmployers"]["link"])} <span class="arr">&rarr;</span></span></a>
+    <a href="{link("cv-uploaden/", 1)}"><img src="{img_src(p["duo"][1], 1)}" alt="Lasser aan het werk" loading="lazy">
+      <span class="mono">{esc(c["forCandidates"]["title"])}</span><h3>{esc(NL["home"]["cvUpload"]["title"])}</h3>
+      <p>{esc(c["forCandidates"]["body"])}</p>
+      <span class="go">{esc(c["forCandidates"]["link"])} <span class="arr">&rarr;</span></span></a>
+  </div>
+</div></section>
+
+<section class="dark tight">
+  {band(img_src(p["band"], 1), "Offshore windturbine op zee")}
+  <div class="w">
+  <div class="lead">
+    <h2>{esc(NL["uploadCv"]["callTitle"])}</h2>
+    <div><p>{esc(NL["uploadCv"]["callBody"])}</p></div>
+  </div>
+  <dl class="cdl">{team_rows}</dl>
+  </div>
+</section>
+
+{gjil_block(1)}
+
+{end_cta(1,
+         (NL["home"]["employerCta"]["title"], c["forEmployers"]["body"],
+          NL["home"]["employerCta"]["button"], "cv-uploaden/#opdrachtgever"),
+         (NL["home"]["cvUpload"]["title"], c["forCandidates"]["body"],
+          NL["home"]["cvUpload"]["button"], "cv-uploaden/"))}"""
+    return doc(depth=1, title=NL["seo"]["contact"]["title"],
+               description=NL["seo"]["contact"]["description"],
+               body=body, active="contact/")
+
+
+# --------------------------------------------------------------------------
 # pagina's
 # --------------------------------------------------------------------------
 def pages() -> dict[str, str]:
@@ -1362,7 +1474,8 @@ def pages() -> dict[str, str]:
            "ndt/index.html": ndt_page(),
            "onze-aanpak/index.html": approach_page(),
            "over-ons/index.html": about_page(),
-           "nieuws/index.html": news_page()}
+           "nieuws/index.html": news_page(),
+           "contact/index.html": contact_page()}
     for article in NL["news"]["articles"]:
         out["nieuws/" + article["id"] + "/index.html"] = article_page(article)
     for vacancy in VAC:
@@ -1814,6 +1927,14 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .fl li:first-child{border-top:1px solid var(--line)}
 .fl li:before{content:"";position:absolute;left:0;top:22px;width:14px;height:1px;background:var(--o)}
 .dark .fl li{border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.78)}
+
+/* CONTACTGEGEVENS */
+.cdl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 clamp(18px,3vw,34px);margin:28px 0 32px}
+.cdl dt{font:500 11px/1 "Geist Mono",monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--g);padding:17px 0;border-top:1px solid var(--line)}
+.cdl dd{margin:0;font-size:clamp(17px,1.5vw,21px);font-weight:500;padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.cdl dd a:hover{color:var(--o)}
+.dark .cdl dt,.dark .cdl dd{border-color:rgba(255,255,255,.14)}
+@media (max-width:560px){.cdl{grid-template-columns:1fr}.cdl dt{padding:16px 0 4px}.cdl dd{border-top:0;padding:0 0 16px}}
 
 /* UITGELICHT ARTIKEL */
 .feat{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(420px,52vw,620px);padding:clamp(24px,4vw,56px);color:#fff;background:#000;overflow:hidden}
