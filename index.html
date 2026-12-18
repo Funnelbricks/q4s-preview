@@ -323,6 +323,10 @@ body.go .hero .sub,body.go .route{opacity:1;transform:none}
 }
 @media (prefers-reduced-motion:reduce){.band{clip-path:none}.sxbg img{transition:opacity .3s}}
 
+.mmenu{position:absolute;top:100%;left:0;right:0;background:#fff;border-top:1px solid #f3f4f6;box-shadow:0 20px 40px rgba(0,0,0,.12);padding:8px var(--pad) 24px;display:flex;flex-direction:column}
+.mmenu[hidden]{display:none}
+.mmenu a{padding:14px 0;border-bottom:1px solid #f3f4f6;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4b5563}
+.mmenu a.vbtn{display:flex;justify-content:center;margin-top:18px;border:0;color:#fff;padding:14px}
 /* INTRO */
 #intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;overflow:hidden;transition:opacity .7s ease,visibility .7s}
 #intro.out{opacity:0;visibility:hidden}
@@ -354,8 +358,9 @@ body.go .hero .sub,body.go .route{opacity:1;transform:none}
 <nav id="nav"><div class="w">
   <a class="logo" href="./"><img src="https://www.q4s.nl/q4slogoOriginalNEW.jpg" alt="Q4S Project Partners"></a>
   <div class="links"><a href="https://www.q4s.nl/nl/diensten">Diensten</a><a href="https://www.q4s.nl/nl/over-ons">Over ons</a><a href="https://www.q4s.nl/nl/nieuws">Nieuws</a><a href="#contact">Contact</a></div>
-  <div class="navcta"><a class="vbtn" href="https://www.q4s.nl/nl/vacatures">30<i></i>Vacatures</a><a class="lang" href="https://www.q4s.nl/en">EN</a><button class="burger" aria-label="Menu"><span></span><span></span><span></span></button></div>
-</div></nav>
+  <div class="navcta"><a class="vbtn" href="https://www.q4s.nl/nl/vacatures">30<i></i>Vacatures</a><a class="lang" href="https://www.q4s.nl/en">EN</a><button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button></div>
+</div>
+<div class="mmenu" id="mmenu" hidden><a href="https://www.q4s.nl/nl/vacatures">Vacatures</a><a href="https://www.q4s.nl/nl/diensten">Diensten</a><a href="https://www.q4s.nl/nl/over-ons">Over ons</a><a href="https://www.q4s.nl/nl/nieuws">Nieuws</a><a href="#contact">Contact</a><a class="vbtn" href="https://www.q4s.nl/nl/cv-uploaden">Upload je CV</a></div></nav>
 <div class="fc">
   <a href="tel:+31857826818" title="+31 (0) 85 782 6818" aria-label="Bellen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
   <a href="mailto:info@q4s.nl" title="info@q4s.nl" aria-label="Mailen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></a>
@@ -514,6 +519,9 @@ new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.cl
   tr.querySelectorAll(".tap").forEach(t=>t.addEventListener("click",()=>go(cur+(t.classList.contains("r")?1:-1))));
  });})();
 addEventListener("load",()=>{const v=document.getElementById("hv");v.src="media/hero.mp4";v.play().catch(()=>{})});
+(()=>{const b=document.querySelector(".burger"),m=document.getElementById("mmenu");
+ b.addEventListener("click",()=>{const o=m.hidden;m.hidden=!o;b.setAttribute("aria-expanded",o)});
+ m.addEventListener("click",e=>{if(e.target.closest("a")){m.hidden=true;b.setAttribute("aria-expanded","false")}});})();
 </script>
 </body>
 </html>
