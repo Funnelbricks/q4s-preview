@@ -68,6 +68,16 @@ PHOTOS: dict[str, dict] = {
         "rows": ["offshore-3", "wind-2", "lassen-3"],
         "dark": "staalbouw-3",
     },
+    "ndt": {
+        "hero": "offshore-1",
+        "dark": "petrochemie-1",
+        "band": "lassen-1",
+        "sticky": "lassen-2",
+        "sectors": ["petrochemie-2", "offshore-2", "petrochemie-3", "wind-1",
+                    "scheepsbouw-1", "staalbouw-1"],
+        "jobs": ["wind-2", "haven-1", "haven-2", "haven-3", "offshore-3",
+                 "scheepsbouw-2"],
+    },
     # detailpagina per discipline: [hero, fotoband, 3x verwante vacature]
     "vacature": {
         "QA/QC": ["petrochemie-2", "petrochemie-1", "wind-1", "wind-2", "wind-3"],
@@ -264,7 +274,7 @@ LIVE_URL = {
     "contact/": "https://www.q4s.nl/nl/contact",
     "cv-uploaden/": "https://www.q4s.nl/nl/cv-uploaden",
 }
-BUILT = {"", "vacatures/", "diensten/"}
+BUILT = {"", "vacatures/", "diensten/", "ndt/"}
 
 
 def link(path: str, depth: int = 0) -> str:
@@ -427,6 +437,15 @@ def big_list(items, story: bool = False) -> str:
                    for i, text in enumerate(items))
     attr = " data-story" if story else ""
     return f'<ul class="blist"{attr}>{rows}</ul>'
+
+
+def photo_tiles(items, depth: int = 0, story: bool = True) -> str:
+    """Fototegels met de naam eroverheen; op mobiel een story-slider (regel 8)."""
+    cells = "".join(
+        f'<div><img src="{img_src(file, depth)}" alt="{esc(name)}" loading="lazy">'
+        f"<h3>{esc(name)}</h3></div>" for name, file in items)
+    attr = " data-story" if story else ""
+    return f'<div class="tiles"{attr}>{cells}</div>'
 
 
 def desc_list(items, story: bool = False) -> str:
@@ -899,12 +918,74 @@ def services_page() -> str:
 
 
 # --------------------------------------------------------------------------
+# taak 4: NDT
+# --------------------------------------------------------------------------
+def ndt_page() -> str:
+    n = NL["ndt"]
+    p = PHOTOS["ndt"]
+    methods = num_rows([(m["code"], m["title"], m["desc"], "")
+                        for m in n["methods"]["items"]], story=True)
+    jobs = [j for j in VAC if disc(j) in ("NDO / NDT", "QA/QC")][:6]
+    rows = "".join(vac_row(job, 1, img_src(p["jobs"][i], 1))
+                   for i, job in enumerate(jobs))
+
+    body = f"""
+{phero(img_src(p["hero"], 1), eyebrow=n["hero"]["label"],
+       title=esc(n["hero"]["title"]), sub=n["hero"]["subtitle"],
+       alt="Inspectie van een offshore constructie")}
+
+<section><div class="w">
+  <p class="leadtx">{esc(n["intro"])}</p>
+</div></section>
+
+<section class="dark ph-bg tight" style="--bg:url({img_src(p["dark"], 1)})"><div class="w">
+  <div class="head"><h2>{esc(n["methods"]["title"])}</h2></div>
+  {methods}
+</div></section>
+
+<section class="tight">
+  {band(img_src(p["band"], 1), "Lascontrole op een pijpleiding")}
+  <div class="w">
+  <div class="sticky">
+    <div class="ph"><img src="{img_src(p["sticky"], 1)}" alt="Lasser aan het werk" loading="lazy"></div>
+    <div class="tx">
+      <h2>{esc(n["expertise"]["title"])}</h2>
+      {big_list(n["expertise"]["items"], story=True)}
+      <a class="btn l" href="{link("diensten/", 1)}">{esc(NL["home"]["services"]["learnMore"])} <span class="arr">&rarr;</span></a>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section class="tight"><div class="w">
+  <div class="head"><h2>{esc(n["sectors"]["title"])}</h2></div>
+  {photo_tiles(list(zip(n["sectors"]["items"], p["sectors"])), depth=1)}
+</div></section>
+
+<section><div class="w">
+  <div class="head"><h2>Open NDO- en QA/QC-vacatures</h2><a class="btn l" href="{link("vacatures/", 1)}">{esc(NL["vacancies"]["detail"]["allVacanciesBtn"])} <span class="arr">&rarr;</span></a></div>
+  <div class="vlist" data-story>{rows}</div><div class="vfloat" id="vfloat"></div>
+</div></section>
+
+{gjil_block(1)}
+
+{end_cta(1,
+         (n["cta"]["title"], n["cta"]["body"], n["cta"]["button"], "contact/"),
+         (NL["home"]["cvUpload"]["title"],
+          "Werk je als NDT- of QA/QC-inspecteur? Laat je gegevens achter.",
+          n["cta"]["uploadCv"], "cv-uploaden/"))}"""
+    return doc(depth=1, title="NDT & inspectie | Q4S", description=n["intro"][:158],
+               body=body, active=None)
+
+
+# --------------------------------------------------------------------------
 # pagina's
 # --------------------------------------------------------------------------
 def pages() -> dict[str, str]:
     """pad -> html. Eén bron voor build.py en check.py."""
     out = {"index.html": home(), "vacatures/index.html": vacancies_page(),
-           "diensten/index.html": services_page()}
+           "diensten/index.html": services_page(),
+           "ndt/index.html": ndt_page()}
     for vacancy in VAC:
         out[f'vacatures/{vacancy["slug"]}/index.html'] = vacancy_page(vacancy)
     return out
@@ -1330,6 +1411,8 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .lead p{color:var(--g);max-width:52ch}
 .dark .lead p{color:rgba(255,255,255,.7)}
 .lead p+p{margin-top:20px}
+.leadtx{font-size:clamp(21px,2.4vw,34px);font-weight:600;letter-spacing:-.028em;line-height:1.3;max-width:34ch}
+.dark .leadtx{color:#fff}
 @media (max-width:760px){.lead{grid-template-columns:1fr}}
 
 /* GROTE GENUMMERDE RIJEN */
@@ -1352,6 +1435,15 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .fl li:first-child{border-top:1px solid var(--line)}
 .fl li:before{content:"";position:absolute;left:0;top:22px;width:14px;height:1px;background:var(--o)}
 .dark .fl li{border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.78)}
+
+/* FOTOTEGELS */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.tiles>div{position:relative;min-height:clamp(240px,26vw,340px);display:flex;align-items:flex-end;padding:clamp(20px,2.4vw,30px);color:#fff;background:#000;overflow:hidden}
+.tiles img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.35) brightness(.85);transition:transform 1.3s cubic-bezier(.16,1,.3,1),filter .7s}
+.tiles>div:hover img{transform:scale(1.06);filter:none}
+.tiles>div:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.85))}
+.tiles h3{position:relative;z-index:2;font-size:clamp(21px,2.1vw,30px);max-width:12ch}
+@media (max-width:900px){.tiles{grid-template-columns:1fr 1fr}}
 
 /* TITEL + OMSCHRIJVING-RIJEN */
 .dlist{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
