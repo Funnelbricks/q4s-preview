@@ -36,23 +36,69 @@ PHOTOS: dict[str, dict] = {
         "case": "offshore-1",
         "band": "staalbouw-2",
     },
+    "vacatures": {
+        "hero": "haven-1",
+        "steps": "petrochemie-1",
+        "band": "wind-1",
+        "dark": "staalbouw-1",
+        # hoverfoto per discipline op de typografische rijen
+        "disciplines": {
+            "QA/QC": "petrochemie-2",
+            "Engineering": "lassen-3",
+            "NDO / NDT": "offshore-3",
+            "Projectmanagement": "staalbouw-3",
+            "Werkvoorbereiding": "scheepsbouw-2",
+            "Project Controls": "haven-3",
+            "Fitter": "lassen-2",
+            "Overig": "scheepsbouw-3",
+            "": "petrochemie-3",
+        },
+        "rows": ["wind-3", "lassen-1", "offshore-1"],
+    },
+    # detailpagina per discipline: [hero, fotoband, 3x verwante vacature]
+    "vacature": {
+        "QA/QC": ["petrochemie-2", "petrochemie-1", "wind-1", "wind-2", "wind-3"],
+        "Engineering": ["lassen-3", "lassen-1", "haven-1", "haven-2", "haven-3"],
+        "NDO / NDT": ["offshore-3", "offshore-1", "staalbouw-1", "staalbouw-2",
+                      "staalbouw-3"],
+        "Projectmanagement": ["staalbouw-3", "staalbouw-1", "scheepsbouw-1",
+                              "scheepsbouw-2", "scheepsbouw-3"],
+        "Werkvoorbereiding": ["scheepsbouw-2", "scheepsbouw-1", "petrochemie-1",
+                              "petrochemie-2", "petrochemie-3"],
+        "Project Controls": ["haven-3", "haven-1", "offshore-1", "offshore-2",
+                             "offshore-3"],
+        "Fitter": ["lassen-2", "lassen-1", "wind-1", "wind-2", "wind-3"],
+        "Overig": ["scheepsbouw-3", "scheepsbouw-1", "haven-1", "haven-2", "haven-3"],
+        "": ["petrochemie-3", "petrochemie-1", "wind-1", "wind-2", "wind-3"],
+    },
 }
+
+
+#: PHOTOS-sleutels waarvan iedere waarde een aparte pagina is (detailpagina's).
+VARIANT_PAGES = {"vacature", "artikel"}
+
+
+def _flatten(value) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return list(value)
+    return [f for inner in value.values() for f in _flatten(inner)]
 
 
 def _check_photos() -> None:
     """Geen enkele pagina mag dezelfde foto twee keer tonen (regel 16)."""
+    groups: list[tuple[str, list[str]]] = []
     for page, sections in PHOTOS.items():
-        used: list[str] = []
-        for value in sections.values():
-            if isinstance(value, str):
-                used.append(value)
-            elif isinstance(value, list):
-                used += value
-            elif isinstance(value, dict):
-                for inner in value.values():
-                    used += [inner] if isinstance(inner, str) else list(inner)
+        if page in VARIANT_PAGES:
+            groups += [(f"{page}/{k}", _flatten(v)) for k, v in sections.items()]
+        else:
+            groups.append((page, _flatten(sections)))
+    for page, used in groups:
         dupes = {f for f in used if used.count(f) > 1}
         assert not dupes, f"foto twee keer op pagina {page}: {sorted(dupes)}"
+        assert "../hero.jpg" not in used or page == "home", \
+            f"{page} hergebruikt de homepage-herofoto"
 
 
 # --------------------------------------------------------------------------
@@ -69,6 +115,29 @@ REWRITES: dict[str, tuple[str, str]] = {
         " pijpfitters tot engineers, werkvoorbereiders, uitvoerders, projectleiders en"
         " inspecteurs — voor petrochemie, offshore, staalbouw, scheepsbouw en haven"
         " & infra. Vanuit Barendrecht."),
+    "seo.vacancies.title": (
+        "Vacatures QA/QC, NDT en Lasinspecteur | Q4S",
+        "Vacatures & opdrachten voor technische vakmensen | Q4S"),
+    "seo.vacancies.description": (
+        "Actuele vacatures en opdrachten voor QA/QC-inspecteurs, NDT-specialisten,"
+        " lasinspecteurs en technisch personeel in Nederland en internationaal.",
+        "Actuele vacatures en opdrachten voor technisch personeel: inspecteurs,"
+        " engineers, werkvoorbereiders, projectleiders, fitters en NDO/NDT-specialisten,"
+        " in Nederland en internationaal."),
+    "vacancies.hero.subtitle": (
+        "Openstaande posities voor QA/QC inspecteurs, NDT-specialisten en technisch"
+        " personeel in Nederland en internationaal.",
+        "Openstaande posities en opdrachten voor technische vakmensen: inspecteurs,"
+        " engineers, werkvoorbereiders, projectleiders, fitters en NDO/NDT-specialisten,"
+        " in Nederland en internationaal."),
+    "uploadCv.intro": (
+        "Bent u een ervaren QA/QC professional, NDT-inspector, veldinspecteur of"
+        " technisch specialist? Laat uw gegevens achter en wij nemen contact op zodra"
+        " er een passende opdracht beschikbaar is.",
+        "Bent u een ervaren technisch vakman of -specialist — monteur, lasser,"
+        " pijpfitter, engineer, werkvoorbereider, uitvoerder, projectleider of"
+        " inspecteur? Laat uw gegevens achter en wij nemen contact op zodra er een"
+        " passende opdracht beschikbaar is."),
 }
 
 
@@ -132,7 +201,7 @@ LIVE_URL = {
     "contact/": "https://www.q4s.nl/nl/contact",
     "cv-uploaden/": "https://www.q4s.nl/nl/cv-uploaden",
 }
-BUILT = {""}
+BUILT = {"", "vacatures/"}
 
 
 def link(path: str, depth: int = 0) -> str:
@@ -451,11 +520,221 @@ HERO_AND_REST
 
 
 # --------------------------------------------------------------------------
+# taak 2: vacatures
+# --------------------------------------------------------------------------
+#: volgorde van de disciplinerij (functioneel filter: enige plek met chips, regel 5)
+DISCIPLINES = ["QA/QC", "Engineering", "NDO / NDT", "Projectmanagement",
+               "Werkvoorbereiding", "Project Controls", "Fitter", "Overig"]
+
+
+def disc(vacancy: dict) -> str:
+    return vacancy.get("disciplineLabel") or ""
+
+
+def emp_label(vacancy: dict) -> str:
+    value = vacancy.get("employmentType") or ""
+    return value.capitalize() if value.isupper() else value
+
+
+def sal_label(vacancy: dict) -> str:
+    value = vacancy.get("salary") or ""
+    return value[:1].upper() + value[1:]
+
+
+def vac_meta(vacancy: dict) -> str:
+    return " · ".join(x for x in (vacancy["location"], emp_label(vacancy)) if x)
+
+
+def vac_row(vacancy: dict, depth: int, src: str) -> str:
+    haystack = " ".join(filter(None, [
+        vacancy["title"], vacancy["location"], disc(vacancy), emp_label(vacancy)])).lower()
+    href = link("vacatures/" + vacancy["slug"] + "/", depth)
+    return (f'<a class="vr" href="{href}" data-d="{esc(disc(vacancy))}" '
+            f'data-q="{esc(haystack)}"><img src="{src}" alt="" loading="lazy">'
+            f'<span class="vd">{esc(disc(vacancy) or "Vacature")}</span>'
+            f'<span class="vt">{esc(vacancy["title"])}</span>'
+            f'<span class="vm">{esc(vac_meta(vacancy))}</span>'
+            f'<span class="va">&rarr;</span></a>')
+
+
+def vacancies_page() -> str:
+    v = NL["vacancies"]
+    disc_photo = PHOTOS["vacatures"]["disciplines"]
+    rows = "".join(vac_row(job, 1, img_src(disc_photo[disc(job)], 1)) for job in VAC)
+    chips = f'<span class="chip on" data-d="">{esc(v["search"]["allDisciplines"])}</span>'
+    chips += "".join(f'<span class="chip" data-d="{esc(d)}">{esc(d)}</span>'
+                     for d in DISCIPLINES)
+
+    steps = NL["wayWeWork"]["forCandidates"]["steps"]
+    step_rows = "".join(
+        f'<div class="nrow"><div class="n">{esc(s["step"])}</div>'
+        f'<div><h3>{esc(s["title"])}</h3><p>{esc(s["desc"])}</p></div></div>'
+        for s in steps)
+
+    cross = [
+        (link("onze-aanpak/", 1), "Onze aanpak", "Zo verloopt een plaatsing",
+         "Van kennismaking tot start op locatie", img_src(PHOTOS["vacatures"]["rows"][0], 1)),
+        (link("cv-uploaden/", 1), "Inschrijven", "Upload je CV",
+         "Ook als je functie er nu niet bij staat", img_src(PHOTOS["vacatures"]["rows"][1], 1)),
+        (link("ndt/", 1), "Specialisme", "NDT & inspectie",
+         "Gecertificeerde inspecteurs Level II & III", img_src(PHOTOS["vacatures"]["rows"][2], 1)),
+    ]
+
+    body = f"""
+{phero(img_src(PHOTOS["vacatures"]["hero"], 1),
+       eyebrow=v["hero"]["label"], title=esc(v["hero"]["title"]),
+       sub=v["hero"]["subtitle"], meta=[f"{len(VAC)} openstaande posities"],
+       alt="Vakmensen aan het werk in de haven")}
+
+<section><div class="w">
+  <div id="vfilter">
+    <div class="vsearch">
+      <input type="search" aria-label="{esc(v["search"]["placeholder"])}" placeholder="{esc(v["search"]["placeholder"])}">
+      <span class="vcount"><b id="vcount">{len(VAC)}</b> {esc(v["results"])}</span>
+    </div>
+    <div class="chips">{chips}</div>
+  </div>
+  <div class="vlist" id="vlist">{rows}</div>
+  <p class="vempty" id="vempty" hidden>{esc(v["noResults"])}</p>
+  <div class="vfloat" id="vfloat"></div>
+</div></section>
+
+<section class="dark tight">
+  {band(img_src(PHOTOS["vacatures"]["band"], 1), "Werk aan een offshore windproject")}
+  <div class="w">
+  <div class="sticky">
+    <div class="ph"><img src="{img_src(PHOTOS["vacatures"]["steps"], 1)}" alt="Inspectie op een petrochemische installatie" loading="lazy"></div>
+    <div class="tx">
+      <h2>{esc(NL["wayWeWork"]["forCandidates"]["title"])}</h2>
+      <p>{esc(NL["uploadCv"]["intro"])}</p>
+      <div class="nrows">{step_rows}</div>
+      <a class="btn l" href="{link("onze-aanpak/", 1)}">{esc(NL["nav"]["wayWeWork"])} <span class="arr">&rarr;</span></a>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section><div class="w">
+  <div class="head"><h2>Meer weten</h2></div>
+  {link_rows(cross)}
+</div></section>
+
+<section class="dark ph-bg" style="--bg:url({img_src(PHOTOS["vacatures"]["dark"], 1)})"><div class="w">
+  <div class="lead">
+    <h2>{esc(v["openApplication"]["title"])}</h2>
+    <div><p>{esc(v["openApplication"]["body"])}</p>
+      <div class="mt"><a class="btn o" href="{link("cv-uploaden/", 1)}">{esc(v["openApplication"]["button"])} <span class="arr">&rarr;</span></a></div>
+    </div>
+  </div>
+</div></section>
+
+{gjil_block(1)}
+
+{end_cta(1,
+         (v["openApplication"]["title"], v["openApplication"]["body"],
+          v["openApplication"]["button"], "cv-uploaden/"),
+         (NL["home"]["employerCta"]["title"],
+          "Vertel wat je zoekt, dan stellen wij een shortlist samen.",
+          NL["home"]["employerCta"]["button"], "cv-uploaden/#opdrachtgever"))}"""
+    return doc(depth=1, title=NL["seo"]["vacancies"]["title"],
+               description=NL["seo"]["vacancies"]["description"],
+               body=body, active="vacatures/")
+
+
+def vacancy_page(vacancy: dict) -> str:
+    v = NL["vacancies"]["detail"]
+    key = disc(vacancy)
+    pics = PHOTOS["vacature"][key]
+    related = [j for j in VAC if disc(j) == key and j["slug"] != vacancy["slug"]][:3]
+    rows = "".join(vac_row(job, 2, img_src(pics[2 + i], 2))
+                   for i, job in enumerate(related))
+
+    details = [(v["location"], vacancy["location"]),
+               (v["contractType"], emp_label(vacancy)),
+               (v["discipline"], key),
+               (v["compensation"], sal_label(vacancy)),
+               (v["posted"], nl_date(vacancy["publishedAt"]))]
+    dl = "".join(f"<dt>{esc(label)}</dt><dd>{esc(value)}</dd>"
+                 for label, value in details if value)
+
+    blocks = []
+    for title, items in ((v["responsibilities"], vacancy["responsibilities"]),
+                         (v["requirements"], vacancy["requirements"]),
+                         (v["niceToHave"], vacancy["niceToHave"])):
+        if items:
+            blocks.append(f"<h2>{esc(title)}</h2>{feature_list(items)}")
+
+    apply_href = link("cv-uploaden/?vacature=" + vacancy["slug"], 2)
+    json_ld = ""
+    if vacancy.get("jobPosting"):
+        blob = json.dumps(vacancy["jobPosting"], ensure_ascii=False).replace("</", "<\\/")
+        json_ld = f'<script type="application/ld+json">{blob}</script>\n'
+
+    body = f"""
+{phero(img_src(pics[0], 2), eyebrow=key or NL["seo"]["vacancySuffix"],
+       title=esc(vacancy["title"]),
+       meta=[vacancy["location"], emp_label(vacancy), sal_label(vacancy),
+             v["postedOn"] + " " + nl_date(vacancy["publishedAt"])],
+       alt=f"Werk in de sector {key.lower()}" if key else "Technisch werk op locatie")}
+
+<section><div class="w">
+  <div class="aside">
+    <div class="prose">
+      <h2>{esc(v["aboutRole"])}</h2>
+      <p>{esc(vacancy["summary"])}</p>
+      {"".join(blocks)}
+    </div>
+    <div class="card">
+      <h3>{esc(v["applyTitle"])}</h3>
+      <p>{esc(v["applyBody"])}</p>
+      <dl>{dl}</dl>
+      <a class="btn o" href="{apply_href}">{esc(v["applyNow"])} <span class="arr">&rarr;</span></a>
+      <a class="btn l" href="{link("vacatures/", 2)}">{esc(v["allVacanciesBtn"])}</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="dark tight">
+  {band(img_src(pics[1], 2), "Projectlocatie van Q4S")}
+  <div class="w">
+  <div class="lead">
+    <h2>{esc(NL["uploadCv"]["why"]["title"])}</h2>
+    <div>{big_list(NL["uploadCv"]["why"]["items"])}
+      <div class="mt"><a class="btn o" href="{apply_href}">{esc(v["applyNow"])} <span class="arr">&rarr;</span></a></div>
+    </div>
+  </div>
+  </div>
+</section>
+""" + (f"""
+<section><div class="w">
+  <div class="head"><h2>Ook interessant</h2><a class="btn l" href="{link("vacatures/", 2)}">{esc(v["allOpenVacancies"])} <span class="arr">&rarr;</span></a></div>
+  <div class="vlist" data-story>{rows}</div><div class="vfloat" id="vfloat"></div>
+</div></section>
+""" if rows else "") + f"""
+{gjil_block(2)}
+
+{end_cta(2,
+         (v["applyTitle"], v["applyBody"], v["applyNow"],
+          "cv-uploaden/?vacature=" + vacancy["slug"]),
+         (NL["vacancies"]["openApplication"]["title"],
+          NL["vacancies"]["openApplication"]["body"],
+          NL["vacancies"]["openApplication"]["button"], "cv-uploaden/"))}"""
+
+    title = f'{vacancy["title"]} {NL["seo"]["vacancySuffix"]} | Q4S'
+    description = f'{vacancy["summary"][:155].rsplit(" ", 1)[0]}...'
+    return doc(depth=2, title=title, description=description, body=body,
+               active="vacatures/", head_extra=json_ld)
+
+
+# --------------------------------------------------------------------------
 # pagina's
 # --------------------------------------------------------------------------
 def pages() -> dict[str, str]:
     """pad -> html. Eén bron voor build.py en check.py."""
-    return {"index.html": home()}
+    out = {"index.html": home(), "vacatures/index.html": vacancies_page()}
+    for vacancy in VAC:
+        out[f'vacatures/{vacancy["slug"]}/index.html'] = vacancy_page(vacancy)
+    return out
 
 
 def page_paths() -> list[str]:
