@@ -98,6 +98,15 @@ PHOTOS: dict[str, dict] = {
                    ("scheepsbouw-1", "Scheepswerf")],
         "rows": ["offshore-2", "wind-2", "lassen-3"],
     },
+    # band en dark staan bewust buiten de artikelfoto's, zodat een artikelpagina
+    # (hero + 3 verwante artikelen + band) nooit dezelfde foto twee keer toont
+    "nieuws": {
+        "hero": "petrochemie-1",
+        "dark": "petrochemie-2",
+        "band": "haven-2",
+        "articles": ["wind-1", "offshore-1", "haven-1", "lassen-1", "staalbouw-1",
+                     "scheepsbouw-1"],
+    },
     # detailpagina per discipline: [hero, fotoband, 3x verwante vacature]
     "vacature": {
         "QA/QC": ["petrochemie-2", "petrochemie-1", "wind-1", "wind-2", "wind-3"],
@@ -240,6 +249,18 @@ REWRITES: dict[str, tuple[str, str]] = {
         " kracht.",
         "Diepgaande kennis van de techniek, inspectie, QA/QC en technische recruitment"
         " is onze kracht."),
+    "seo.news.description": (
+        "Nieuws, trends en vakkennis over QA/QC, NDT-inspectie, lasinspectie en"
+        " technische werving in industrie, energie en offshore. Door de specialisten"
+        " van Q4S.",
+        "Nieuws, trends en vakkennis over technische werving, uitvoering, inspectie,"
+        " NDT en QA/QC in industrie, energie en offshore. Door de specialisten van"
+        " Q4S."),
+    "news.ctaBody": (
+        "Q4S levert gecertificeerde QA/QC en NDT professionals voor uw kritieke"
+        " projecten.",
+        "Q4S levert gecertificeerde technische vakmensen, engineers en inspecteurs"
+        " voor uw kritieke projecten."),
     "uploadCv.intro": (
         "Bent u een ervaren QA/QC professional, NDT-inspector, veldinspecteur of"
         " technisch specialist? Laat uw gegevens achter en wij nemen contact op zodra"
@@ -311,7 +332,8 @@ LIVE_URL = {
     "contact/": "https://www.q4s.nl/nl/contact",
     "cv-uploaden/": "https://www.q4s.nl/nl/cv-uploaden",
 }
-BUILT = {"", "vacatures/", "diensten/", "ndt/", "onze-aanpak/", "over-ons/"}
+BUILT = {"", "vacatures/", "diensten/", "ndt/", "onze-aanpak/",
+         "over-ons/", "nieuws/"}
 
 
 def link(path: str, depth: int = 0) -> str:
@@ -1185,6 +1207,152 @@ def about_page() -> str:
 
 
 # --------------------------------------------------------------------------
+# taak 7: nieuws
+# --------------------------------------------------------------------------
+def inline_md(text: str) -> str:
+    """**vet** wordt <strong>, al het andere wordt ge-escaped."""
+    parts = re.split(r"\*\*(.+?)\*\*", text)
+    return "".join(esc(part) if i % 2 == 0 else f"<strong>{esc(part)}</strong>"
+                   for i, part in enumerate(parts))
+
+
+def render_article(content: str) -> str:
+    """Alinea's; een regel '**kop**' wordt h2, '- ' wordt een lijst."""
+    out = []
+    for block in content.split("\n\n"):
+        block = block.strip()
+        if not block:
+            continue
+        if block.startswith("**") and block.endswith("**") and "\n" not in block:
+            out.append(f"<h2>{esc(block[2:-2])}</h2>")
+        elif block.startswith("- "):
+            items = "".join(f"<li>{inline_md(line[2:])}</li>"
+                            for line in block.split("\n") if line.startswith("- "))
+            out.append(f"<ul>{items}</ul>")
+        else:
+            out.append(f"<p>{inline_md(block)}</p>")
+    return "".join(out)
+
+
+def article_kicker(article: dict) -> str:
+    cats = NL["news"]["categories"]
+    return " · ".join([nl_date(article["date"]), cats[article["category"]],
+                       article["readTime"]])
+
+
+def article_photo(article: dict) -> str:
+    index = [a["id"] for a in NL["news"]["articles"]].index(article["id"])
+    return PHOTOS["nieuws"]["articles"][index]
+
+
+def article_rows(articles, depth: int) -> str:
+    rows = [(link("nieuws/" + a["id"] + "/", depth), article_kicker(a), a["title"],
+             a["excerpt"].split(". ")[0] + ".", img_src(article_photo(a), depth))
+            for a in articles]
+    return link_rows(rows)
+
+
+def news_page() -> str:
+    n = NL["news"]
+    p = PHOTOS["nieuws"]
+    first, rest = n["articles"][0], n["articles"][1:]
+
+    body = f"""
+{phero(img_src(p["hero"], 1), eyebrow=n["hero"]["label"],
+       title=esc(n["hero"]["title"]), sub=n["hero"]["subtitle"],
+       alt="Petrochemische installatie bij avond")}
+
+<section><div class="w">
+  <a class="feat" href="{link("nieuws/" + first["id"] + "/", 1)}">
+    <img src="{img_src(article_photo(first), 1)}" alt="" loading="lazy">
+    <div><span class="mono">{esc(article_kicker(first))}</span>
+      <h2>{esc(first["title"])}</h2><p>{esc(first["excerpt"])}</p>
+      <span class="go">{esc(n["readMore"])} <span class="arr">&rarr;</span></span></div>
+  </a>
+</div></section>
+
+<section class="tight"><div class="w">
+  <div class="head"><h2>{esc(n["moreArticles"])}</h2></div>
+  {article_rows(rest, 1)}
+</div></section>
+
+<section class="dark ph-bg" style="--bg:url({img_src(p["dark"], 1)})"><div class="w">
+  <div class="lead">
+    <h2>{esc(n["ctaTitle"])}</h2>
+    <div><p>{esc(n["ctaBody"])}</p>
+      <div class="mt"><a class="btn o" href="{link("contact/", 1)}">{esc(n["ctaLink"])} <span class="arr">&rarr;</span></a></div>
+    </div>
+  </div>
+</div></section>
+
+{gjil_block(1)}
+
+{end_cta(1,
+         (NL["home"]["employerCta"]["title"], n["ctaBody"],
+          NL["home"]["employerCta"]["button"], "cv-uploaden/#opdrachtgever"),
+         (NL["home"]["cvUpload"]["title"], NL["contact"]["forCandidates"]["body"],
+          NL["home"]["cvUpload"]["button"], "cv-uploaden/"))}"""
+    return doc(depth=1, title=NL["seo"]["news"]["title"],
+               description=NL["seo"]["news"]["description"],
+               body=body, active="nieuws/")
+
+
+def article_page(article: dict) -> str:
+    n = NL["news"]
+    p = PHOTOS["nieuws"]
+    related = [a for a in n["articles"] if a["id"] != article["id"]][:3]
+    cats = n["categories"]
+
+    body = f"""
+{phero(img_src(article_photo(article), 2), eyebrow=cats[article["category"]],
+       title=esc(article["title"]),
+       meta=[n["publishedOn"] + " " + nl_date(article["date"]), article["readTime"]],
+       alt="")}
+
+<section><div class="w">
+  <div class="aside">
+    <div class="prose">{render_article(article["content"])}</div>
+    <div class="card">
+      <h3>{esc(n["ctaTitle"])}</h3>
+      <p>{esc(n["ctaBody"])}</p>
+      <dl><dt>{esc(n["publishedOn"])}</dt><dd>{esc(nl_date(article["date"]))}</dd>
+        <dt>Categorie</dt><dd>{esc(cats[article["category"]])}</dd>
+        <dt>Leestijd</dt><dd>{esc(article["readTime"])}</dd></dl>
+      <a class="btn o" href="{link("contact/", 2)}">{esc(n["ctaLink"])} <span class="arr">&rarr;</span></a>
+      <a class="btn l" href="{link("nieuws/", 2)}">{esc(n["allArticles"])}</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="dark tight">
+  {band(img_src(p["band"], 2), "Technisch werk op locatie")}
+  <div class="w">
+  <div class="lead">
+    <h2>{esc(NL["uploadCv"]["why"]["title"])}</h2>
+    <div>{big_list(NL["uploadCv"]["why"]["items"])}
+      <div class="mt"><a class="btn o" href="{link("cv-uploaden/", 2)}">{esc(NL["home"]["cvUpload"]["button"])} <span class="arr">&rarr;</span></a></div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section><div class="w">
+  <div class="head"><h2>{esc(n["moreArticles"])}</h2><a class="btn l" href="{link("nieuws/", 2)}">{esc(n["allArticles"])} <span class="arr">&rarr;</span></a></div>
+  {article_rows(related, 2)}
+</div></section>
+
+{gjil_block(2)}
+
+{end_cta(2,
+         (NL["home"]["employerCta"]["title"], n["ctaBody"],
+          NL["home"]["employerCta"]["button"], "cv-uploaden/#opdrachtgever"),
+         (NL["home"]["cvUpload"]["title"], NL["contact"]["forCandidates"]["body"],
+          NL["home"]["cvUpload"]["button"], "cv-uploaden/"))}"""
+    return doc(depth=2, title=f'{article["title"]} | Q4S',
+               description=article["excerpt"][:158], body=body, active="nieuws/")
+
+
+# --------------------------------------------------------------------------
 # pagina's
 # --------------------------------------------------------------------------
 def pages() -> dict[str, str]:
@@ -1193,7 +1361,10 @@ def pages() -> dict[str, str]:
            "diensten/index.html": services_page(),
            "ndt/index.html": ndt_page(),
            "onze-aanpak/index.html": approach_page(),
-           "over-ons/index.html": about_page()}
+           "over-ons/index.html": about_page(),
+           "nieuws/index.html": news_page()}
+    for article in NL["news"]["articles"]:
+        out["nieuws/" + article["id"] + "/index.html"] = article_page(article)
     for vacancy in VAC:
         out[f'vacatures/{vacancy["slug"]}/index.html'] = vacancy_page(vacancy)
     return out
@@ -1643,6 +1814,17 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .fl li:first-child{border-top:1px solid var(--line)}
 .fl li:before{content:"";position:absolute;left:0;top:22px;width:14px;height:1px;background:var(--o)}
 .dark .fl li{border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.78)}
+
+/* UITGELICHT ARTIKEL */
+.feat{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(420px,52vw,620px);padding:clamp(24px,4vw,56px);color:#fff;background:#000;overflow:hidden}
+.feat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.16,1,.3,1)}
+.feat:hover img{transform:scale(1.05)}
+.feat:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.88))}
+.feat>div{position:relative;z-index:2;max-width:48ch}
+.feat .mono{display:block;color:#fff;opacity:.85;border-left:3px solid var(--o);padding-left:10px}
+.feat h2{font-size:clamp(30px,3.6vw,56px);margin:16px 0 14px}
+.feat p{color:rgba(255,255,255,.8)}
+.feat .go{display:inline-flex;align-items:center;gap:10px;margin-top:26px;font-weight:600}
 
 /* MISSIE & VISIE */
 .mv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.14);margin-top:clamp(32px,4vw,56px)}
