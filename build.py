@@ -78,6 +78,16 @@ PHOTOS: dict[str, dict] = {
         "jobs": ["wind-2", "haven-1", "haven-2", "haven-3", "offshore-3",
                  "scheepsbouw-2"],
     },
+    "onze-aanpak": {
+        "hero": "wind-2",
+        "sticky": "staalbouw-1",
+        "candidate": [("lassen-2", "Lassen in de werkplaats"),
+                      ("haven-1", "Haventerrein met kranen"),
+                      ("offshore-3", "Offshore installatie"),
+                      ("staalbouw-2", "Staalconstructie in aanbouw")],
+        "band": "haven-2",
+        "rows": ["lassen-1", "offshore-2", "wind-3"],
+    },
     # detailpagina per discipline: [hero, fotoband, 3x verwante vacature]
     "vacature": {
         "QA/QC": ["petrochemie-2", "petrochemie-1", "wind-1", "wind-2", "wind-3"],
@@ -203,6 +213,11 @@ REWRITES: dict[str, tuple[str, str]] = {
         "QA/QC professionals voor fabrieksinstallaties en mechanische engineering.",
         "Monteurs, engineers en QA/QC-professionals voor fabrieksinstallaties en"
         " mechanische engineering."),
+    "seo.wayWeWork.description": (
+        "Zo werkt Q4S: van intake en screening tot plaatsing en nazorg. Snel en"
+        " transparant de juiste QA/QC-, NDT- of inspectiespecialist voor uw project.",
+        "Zo werkt Q4S: van intake en screening tot plaatsing en nazorg. Snel en"
+        " transparant de juiste technische vakman of specialist voor uw project."),
     "uploadCv.intro": (
         "Bent u een ervaren QA/QC professional, NDT-inspector, veldinspecteur of"
         " technisch specialist? Laat uw gegevens achter en wij nemen contact op zodra"
@@ -274,7 +289,7 @@ LIVE_URL = {
     "contact/": "https://www.q4s.nl/nl/contact",
     "cv-uploaden/": "https://www.q4s.nl/nl/cv-uploaden",
 }
-BUILT = {"", "vacatures/", "diensten/", "ndt/"}
+BUILT = {"", "vacatures/", "diensten/", "ndt/", "onze-aanpak/"}
 
 
 def link(path: str, depth: int = 0) -> str:
@@ -979,13 +994,88 @@ def ndt_page() -> str:
 
 
 # --------------------------------------------------------------------------
+# taak 5: onze aanpak
+# --------------------------------------------------------------------------
+def approach_page() -> str:
+    w = NL["wayWeWork"]
+    p = PHOTOS["onze-aanpak"]
+    employer_steps = num_rows(
+        [(s["step"], s["title"], s["desc"], "") for s in w["steps"]], story=True)
+    candidate_steps = num_rows(
+        [(s["step"], s["title"], s["desc"], "")
+         for s in w["forCandidates"]["steps"]], depth=1, photos=p["candidate"])
+    cross = [
+        (link("diensten/", 1), NL["nav"]["services"], "Wat wij leveren",
+         "Werving, detachering, inspectie en projectuitvoering", img_src(p["rows"][0], 1)),
+        (link("vacatures/", 1), NL["nav"]["vacancies"], f"{len(VAC)} open posities",
+         "Van monteur tot projectleider", img_src(p["rows"][1], 1)),
+        (link("cv-uploaden/", 1), NL["nav"]["uploadCv"], "Schrijf je in",
+         "Twee klikken, daarna bellen wij", img_src(p["rows"][2], 1)),
+    ]
+
+    body = f"""
+{phero(img_src(p["hero"], 1), eyebrow="Q4S Aanpak",
+       title=esc(w["hero"]["title"]), sub=w["hero"]["subtitle"],
+       alt="Offshore windpark in aanbouw")}
+
+<section><div class="w">
+  <p class="leadtx">{esc(w["intro"])}</p>
+</div></section>
+
+<section class="tight"><div class="w">
+  <div class="sticky">
+    <div class="ph"><img src="{img_src(p["sticky"], 1)}" alt="Staalconstructie op locatie" loading="lazy"></div>
+    <div class="tx">
+      <h2>{esc(w["forEmployersLabel"])}</h2>
+      <p>{esc(NL["contact"]["forEmployers"]["body"])}</p>
+      {employer_steps}
+      <a class="btn o" href="{link("cv-uploaden/#opdrachtgever", 1)}">{esc(NL["home"]["employerCta"]["button"])} <span class="arr">&rarr;</span></a>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="w">
+  <div class="head"><h2>{esc(w["forCandidates"]["title"])}</h2><a class="btn l" href="{link("vacatures/", 1)}">{esc(NL["nav"]["vacancies"])} <span class="arr">&rarr;</span></a></div>
+  {candidate_steps}
+</div></section>
+
+<section class="dark tight">
+  {band(img_src(p["band"], 1), "Kraanwerk in de haven")}
+  <div class="w">
+  <div class="lead">
+    <h2>{esc(NL["uploadCv"]["employer"]["why"]["title"])}</h2>
+    <div><p>{esc(NL["uploadCv"]["employer"]["intro"])}</p></div>
+  </div>
+  <div class="mt">{big_list(NL["uploadCv"]["employer"]["why"]["items"], story=True)}</div>
+  </div>
+</section>
+
+<section><div class="w">
+  <div class="head"><h2>Verder lezen</h2></div>
+  {link_rows(cross)}
+</div></section>
+
+{gjil_block(1)}
+
+{end_cta(1,
+         (w["cta"]["title"], w["cta"]["body"], w["cta"]["contact"], "contact/"),
+         (NL["home"]["cvUpload"]["title"],
+          "Laat je gegevens achter, dan nemen wij contact op.",
+          w["cta"]["uploadCv"], "cv-uploaden/"))}"""
+    return doc(depth=1, title=NL["seo"]["wayWeWork"]["title"],
+               description=NL["seo"]["wayWeWork"]["description"],
+               body=body, active=None)
+
+
+# --------------------------------------------------------------------------
 # pagina's
 # --------------------------------------------------------------------------
 def pages() -> dict[str, str]:
     """pad -> html. Eén bron voor build.py en check.py."""
     out = {"index.html": home(), "vacatures/index.html": vacancies_page(),
            "diensten/index.html": services_page(),
-           "ndt/index.html": ndt_page()}
+           "ndt/index.html": ndt_page(),
+           "onze-aanpak/index.html": approach_page()}
     for vacancy in VAC:
         out[f'vacatures/{vacancy["slug"]}/index.html'] = vacancy_page(vacancy)
     return out
