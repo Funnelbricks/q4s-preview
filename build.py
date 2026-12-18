@@ -88,6 +88,16 @@ PHOTOS: dict[str, dict] = {
         "band": "haven-2",
         "rows": ["lassen-1", "offshore-2", "wind-3"],
     },
+    "over-ons": {
+        "hero": "haven-2",
+        "sticky": "petrochemie-1",
+        "band": "haven-3",
+        "values": [("lassen-1", "Laswerk met de hand"),
+                   ("staalbouw-1", "Zware staalconstructie"),
+                   ("wind-1", "Offshore windturbine"),
+                   ("scheepsbouw-1", "Scheepswerf")],
+        "rows": ["offshore-2", "wind-2", "lassen-3"],
+    },
     # detailpagina per discipline: [hero, fotoband, 3x verwante vacature]
     "vacature": {
         "QA/QC": ["petrochemie-2", "petrochemie-1", "wind-1", "wind-2", "wind-3"],
@@ -218,6 +228,18 @@ REWRITES: dict[str, tuple[str, str]] = {
         " transparant de juiste QA/QC-, NDT- of inspectiespecialist voor uw project.",
         "Zo werkt Q4S: van intake en screening tot plaatsing en nazorg. Snel en"
         " transparant de juiste technische vakman of specialist voor uw project."),
+    "seo.about.description": (
+        "Q4S is een technisch detacherings- en wervingsbureau uit Barendrecht, regio"
+        " Rotterdam. Gespecialiseerd in QA/QC, NDT en inspectie voor industrie en"
+        " offshore.",
+        "Q4S is een technisch detacherings- en wervingsbureau uit Barendrecht, regio"
+        " Rotterdam. Technische vakmensen voor petrochemie, offshore, staalbouw,"
+        " scheepsbouw en haven & infra — inclusief QA/QC, NDT en inspectie."),
+    "about.values.items.2.desc": (
+        "Diepgaande kennis van QA/QC, inspectie en technische recruitment is onze"
+        " kracht.",
+        "Diepgaande kennis van de techniek, inspectie, QA/QC en technische recruitment"
+        " is onze kracht."),
     "uploadCv.intro": (
         "Bent u een ervaren QA/QC professional, NDT-inspector, veldinspecteur of"
         " technisch specialist? Laat uw gegevens achter en wij nemen contact op zodra"
@@ -289,7 +311,7 @@ LIVE_URL = {
     "contact/": "https://www.q4s.nl/nl/contact",
     "cv-uploaden/": "https://www.q4s.nl/nl/cv-uploaden",
 }
-BUILT = {"", "vacatures/", "diensten/", "ndt/", "onze-aanpak/"}
+BUILT = {"", "vacatures/", "diensten/", "ndt/", "onze-aanpak/", "over-ons/"}
 
 
 def link(path: str, depth: int = 0) -> str:
@@ -1067,6 +1089,101 @@ def approach_page() -> str:
                body=body, active=None)
 
 
+def team_grid() -> str:
+    """Teamkaarten uit data/team.ts, foto's van q4s.nl/team."""
+    cards = []
+    for member in TEAM:
+        photo = (f'<img src="{TEAM_URL}{member["photo"]}" alt="{esc(member["name"])}" '
+                 f'loading="lazy">') if member.get("photo") else ""
+        links = ""
+        if member.get("email"):
+            links += f'<a href="mailto:{esc(member["email"])}">{esc(member["email"])}</a>'
+        if member.get("whatsapp"):
+            links += (f'<a class="wa" href="https://wa.me/{esc(member["whatsapp"])}">'
+                      f'WhatsApp {esc(member["phone"])}</a>')
+        cards.append(f'<div class="p">{photo}<h3>{esc(member["name"])}</h3>'
+                     f'<span class="rl">{esc(member["role"])}</span>{links}</div>')
+    return f'<div class="pgrid" data-story>{"".join(cards)}</div>'
+
+
+# --------------------------------------------------------------------------
+# taak 6: over ons
+# --------------------------------------------------------------------------
+def about_page() -> str:
+    a = NL["about"]
+    p = PHOTOS["over-ons"]
+    story = "".join(f"<p>{esc(par)}</p>" for par in a["story"]["body"].split("\n\n"))
+    values = num_rows([(f"{i + 1:02d}", item["title"], item["desc"], "")
+                       for i, item in enumerate(a["values"]["items"])],
+                      depth=1, photos=p["values"])
+    cross = [
+        (link("diensten/", 1), NL["nav"]["services"], "Onze diensten",
+         "Werving, detachering, inspectie en projectuitvoering", img_src(p["rows"][0], 1)),
+        (link("onze-aanpak/", 1), NL["nav"]["wayWeWork"], "Zo werken wij",
+         "Van intake tot nazorg in vijf stappen", img_src(p["rows"][1], 1)),
+        (link("vacatures/", 1), NL["nav"]["vacancies"], f"{len(VAC)} open posities",
+         "Bekijk wie wij nu zoeken", img_src(p["rows"][2], 1)),
+    ]
+
+    body = f"""
+{phero(img_src(p["hero"], 1), eyebrow=NL["nav"]["about"],
+       title=esc(a["hero"]["title"]), sub=a["hero"]["subtitle"],
+       alt="Haven van Rotterdam")}
+
+<section><div class="w">
+  <div class="sticky">
+    <div class="ph"><img src="{img_src(p["sticky"], 1)}" alt="Petrochemische installatie bij avond" loading="lazy"></div>
+    <div class="tx">
+      <h2>{esc(a["story"]["title"])}</h2>
+      {story}
+    </div>
+  </div>
+</div></section>
+
+<section class="dark tight">
+  {band(img_src(p["band"], 1), "Schepen en kades in de haven")}
+  <div class="w">
+  <div class="lead">
+    <h2>{esc(a["mission"]["title"])}</h2>
+    <div><p>{esc(a["team"]["body"])}</p></div>
+  </div>
+  <div class="mv">
+    <div><span class="mono">{esc(a["mission"]["missionLabel"])}</span><p>{esc(a["mission"]["mission"])}</p></div>
+    <div><span class="mono">{esc(a["mission"]["visionLabel"])}</span><p>{esc(a["mission"]["vision"])}</p></div>
+  </div>
+  </div>
+</section>
+
+<section><div class="w">
+  <div class="head"><h2>{esc(a["values"]["title"])}</h2></div>
+  {values}
+</div></section>
+
+<section class="tight"><div class="w">
+  <div class="head"><h2>{esc(a["teamGrid"]["title"])}</h2><a class="btn l" href="{link("contact/", 1)}">{esc(NL["nav"]["contact"])} <span class="arr">&rarr;</span></a></div>
+  {team_grid()}
+</div></section>
+
+<section class="tight">
+  <div class="w"><p class="mono cl">{esc(NL["home"]["clients"]["label"])}</p></div>
+  <div class="logos"><div class="track" id="track"></div></div>
+</section>
+
+<section><div class="w">
+  <div class="head"><h2>Verder lezen</h2></div>
+  {link_rows(cross)}
+</div></section>
+
+{end_cta(1,
+         (NL["home"]["employerCta"]["title"], NL["contact"]["forEmployers"]["body"],
+          NL["home"]["employerCta"]["button"], "cv-uploaden/#opdrachtgever"),
+         (NL["home"]["cvUpload"]["title"], NL["contact"]["forCandidates"]["body"],
+          NL["home"]["cvUpload"]["button"], "cv-uploaden/"))}"""
+    return doc(depth=1, title=NL["seo"]["about"]["title"],
+               description=NL["seo"]["about"]["description"],
+               body=body, active="over-ons/")
+
+
 # --------------------------------------------------------------------------
 # pagina's
 # --------------------------------------------------------------------------
@@ -1075,7 +1192,8 @@ def pages() -> dict[str, str]:
     out = {"index.html": home(), "vacatures/index.html": vacancies_page(),
            "diensten/index.html": services_page(),
            "ndt/index.html": ndt_page(),
-           "onze-aanpak/index.html": approach_page()}
+           "onze-aanpak/index.html": approach_page(),
+           "over-ons/index.html": about_page()}
     for vacancy in VAC:
         out[f'vacatures/{vacancy["slug"]}/index.html'] = vacancy_page(vacancy)
     return out
@@ -1526,6 +1644,14 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .fl li:before{content:"";position:absolute;left:0;top:22px;width:14px;height:1px;background:var(--o)}
 .dark .fl li{border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.78)}
 
+/* MISSIE & VISIE */
+.mv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.14);margin-top:clamp(32px,4vw,56px)}
+.mv>div{background:var(--ink);padding:clamp(22px,3vw,38px) clamp(22px,3vw,38px) clamp(22px,3vw,38px) 0}
+.mv>div+div{padding-left:clamp(22px,3vw,38px)}
+.mv .mono{display:block;color:var(--o);margin-bottom:14px}
+.mv p{font-size:clamp(20px,2vw,29px);font-weight:600;letter-spacing:-.028em;line-height:1.3;color:#fff}
+@media (max-width:760px){.mv{grid-template-columns:1fr}.mv>div,.mv>div+div{padding:26px 0}}
+
 /* FOTOTEGELS */
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
 .tiles>div{position:relative;min-height:clamp(240px,26vw,340px);display:flex;align-items:flex-end;padding:clamp(20px,2.4vw,30px);color:#fff;background:#000;overflow:hidden}
@@ -1634,11 +1760,14 @@ body.go .phero .pmeta{opacity:1;transform:none}
 
 /* TEAMKAARTEN */
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px)}
-.pgrid .p a{display:block;font-size:14px;font-weight:600;margin-top:6px}
+.pgrid .p a{display:block;font-size:14px;font-weight:600;margin-top:8px;overflow-wrap:anywhere}
+.pgrid .p a.wa{display:inline-flex}
 .pgrid .p a:hover{color:var(--o)}
 .pgrid .p .rl{color:var(--g);font-size:14px;display:block;margin-top:2px}
 .dark .pgrid .p .rl{color:rgba(255,255,255,.6)}
 @media (max-width:760px){.pgrid{grid-template-columns:1fr}}
+
+.cl{color:var(--g);margin-bottom:22px;display:block}
 
 /* kleine hulpklassen */
 .tight{padding-top:0}

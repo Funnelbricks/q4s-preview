@@ -412,6 +412,14 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .fl li:before{content:"";position:absolute;left:0;top:22px;width:14px;height:1px;background:var(--o)}
 .dark .fl li{border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.78)}
 
+/* MISSIE & VISIE */
+.mv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.14);margin-top:clamp(32px,4vw,56px)}
+.mv>div{background:var(--ink);padding:clamp(22px,3vw,38px) clamp(22px,3vw,38px) clamp(22px,3vw,38px) 0}
+.mv>div+div{padding-left:clamp(22px,3vw,38px)}
+.mv .mono{display:block;color:var(--o);margin-bottom:14px}
+.mv p{font-size:clamp(20px,2vw,29px);font-weight:600;letter-spacing:-.028em;line-height:1.3;color:#fff}
+@media (max-width:760px){.mv{grid-template-columns:1fr}.mv>div,.mv>div+div{padding:26px 0}}
+
 /* FOTOTEGELS */
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
 .tiles>div{position:relative;min-height:clamp(240px,26vw,340px);display:flex;align-items:flex-end;padding:clamp(20px,2.4vw,30px);color:#fff;background:#000;overflow:hidden}
@@ -520,11 +528,14 @@ body.go .phero .pmeta{opacity:1;transform:none}
 
 /* TEAMKAARTEN */
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px)}
-.pgrid .p a{display:block;font-size:14px;font-weight:600;margin-top:6px}
+.pgrid .p a{display:block;font-size:14px;font-weight:600;margin-top:8px;overflow-wrap:anywhere}
+.pgrid .p a.wa{display:inline-flex}
 .pgrid .p a:hover{color:var(--o)}
 .pgrid .p .rl{color:var(--g);font-size:14px;display:block;margin-top:2px}
 .dark .pgrid .p .rl{color:rgba(255,255,255,.6)}
 @media (max-width:760px){.pgrid{grid-template-columns:1fr}}
+
+.cl{color:var(--g);margin-bottom:22px;display:block}
 
 /* kleine hulpklassen */
 .tight{padding-top:0}
