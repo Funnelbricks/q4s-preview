@@ -21,6 +21,10 @@ Every page of q4s.nl rebuilt as a static page in the exact look of `index.html`,
 12. Git: commit per task with `git add <explicit paths>` (never -A), run git from the repo root without `-C`. NEVER push. Repo-local author is already set.
 13. Verify per task: `python build.py && python check.py` must pass (extend check.py: every generated page exists, every relative href resolves to a file, no `href="#"`, noindex on every page).
 
+14. **Nav active state (Sem):** the active page link is ONLY orange text. Never a border, outline box or background around a nav link (also no visible focus box on mouse click: use `:focus-visible` with a thin underline only).
+15. **Every page = the new layout with MORE information, not a thin copy of the old page (Sem):** each inner page gets at least 5 sections built from the homepage's devices (full-bleed photo hero, big numbered rows, sticky photo + scrolling text, photo band that opens, dark section, typographic lists, Gjil contact block, orange end CTA). Use ALL relevant text in nl.json for that page (every item, step, method, value, FAQ-like text), plus cross-links to related pages and live vacancies from data/vacatures.json filtered to the page's topic (e.g. NDT page shows NDT/QA vacancies). Still never invent facts (rule 3).
+16. **Photos (Sem: 'betere afbeeldingen'):** every section that can carry a photo gets one; no page may reuse the homepage hero photo or repeat the same photo twice on one page. Use `pimg/` (see `pimg/bronnen.tsv` for what each file shows: name = sector/topic). Big photos full-bleed or large crops, never small thumbnails in grey cards. Keep EVERY photo assignment in one `PHOTOS` dict at the top of build.py (page -> section -> file) so photos can be swapped later without touching markup; more photos will be added to `pimg/` after this run.
+
 ## Pages (file names = clean relative paths, every page `<name>/index.html` so links are `diensten/`)
 | Task | Path | Source in nl.json | Content |
 |---|---|---|---|
