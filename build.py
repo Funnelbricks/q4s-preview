@@ -55,6 +55,19 @@ PHOTOS: dict[str, dict] = {
         },
         "rows": ["wind-3", "lassen-1", "offshore-1"],
     },
+    "diensten": {
+        "hero": "scheepsbouw-1",
+        "services": [("lassen-1", "Lassen en montage op locatie"),
+                     ("haven-2", "Werk in de haven van Rotterdam"),
+                     ("petrochemie-1", "Petrochemische installatie"),
+                     ("offshore-2", "Offshore werkzaamheden"),
+                     ("petrochemie-3", "Leidingwerk in een raffinaderij"),
+                     ("staalbouw-2", "Zware staalconstructie in aanbouw")],
+        "band": "wind-1",
+        "sticky": "offshore-1",
+        "rows": ["offshore-3", "wind-2", "lassen-3"],
+        "dark": "staalbouw-3",
+    },
     # detailpagina per discipline: [hero, fotoband, 3x verwante vacature]
     "vacature": {
         "QA/QC": ["petrochemie-2", "petrochemie-1", "wind-1", "wind-2", "wind-3"],
@@ -79,10 +92,13 @@ VARIANT_PAGES = {"vacature", "artikel"}
 
 
 def _flatten(value) -> list[str]:
+    """Alle fotobestanden in een PHOTOS-tak; (bestand, alt)-paren tellen als bestand."""
     if isinstance(value, str):
         return [value]
+    if isinstance(value, tuple):
+        return [value[0]]
     if isinstance(value, list):
-        return list(value)
+        return [f for item in value for f in _flatten(item)]
     return [f for inner in value.values() for f in _flatten(inner)]
 
 
@@ -130,6 +146,53 @@ REWRITES: dict[str, tuple[str, str]] = {
         "Openstaande posities en opdrachten voor technische vakmensen: inspecteurs,"
         " engineers, werkvoorbereiders, projectleiders, fitters en NDO/NDT-specialisten,"
         " in Nederland en internationaal."),
+    "seo.services.description": (
+        "Technische detachering, werving en selectie, NDT-consultancy en source"
+        " inspection. Q4S levert gecertificeerde QA/QC- en NDT-inspecteurs voor uw"
+        " project.",
+        "Technische detachering, werving en selectie, NDT-consultancy en source"
+        " inspection. Q4S levert gecertificeerde technische vakmensen, engineers en"
+        " inspecteurs voor uw project."),
+    "home.why.body": (
+        "Opdrachtgevers kiezen voor Q4S omdat wij waarde toevoegen, geen complexiteit."
+        " Wij begrijpen dat elk project uniek is en passen ons daar volledig op aan."
+        " Van source inspection tot NDT-consultancy — ons netwerk van"
+        " hooggekwalificeerde professionals staat klaar voor uw meest kritieke"
+        " opdrachten.",
+        "Opdrachtgevers kiezen voor Q4S omdat wij waarde toevoegen, geen complexiteit."
+        " Wij begrijpen dat elk project uniek is en passen ons daar volledig op aan."
+        " Van uitvoering op locatie tot source inspection en NDT-consultancy — ons"
+        " netwerk van hooggekwalificeerde vakmensen staat klaar voor uw meest kritieke"
+        " opdrachten."),
+    "home.why.items.0.desc": (
+        "Jarenlange ervaring in QA/QC, source inspection en technische inspectie in"
+        " complexe industriële omgevingen.",
+        "Jarenlange ervaring met technisch personeel, uitvoering, inspectie en QA/QC in"
+        " complexe industriële omgevingen."),
+    "services.items.0.desc": (
+        "Gerichte werving van QA/QC professionals, veldinspecteurs en technische"
+        " specialisten voor vaste en tijdelijke posities. Wij begrijpen uw eisen en"
+        " leveren kandidaten die direct inzetbaar zijn.",
+        "Gerichte werving van technische vakmensen, veldinspecteurs en QA/QC"
+        " professionals voor vaste en tijdelijke posities. Wij begrijpen uw eisen en"
+        " leveren kandidaten die direct inzetbaar zijn."),
+    "home.sectors.items.0.desc": (
+        "Inspecteurs en QC-engineers voor upstream en downstream projecten wereldwijd.",
+        "Vakmensen, engineers en inspecteurs voor upstream- en downstreamprojecten"
+        " wereldwijd."),
+    "home.sectors.items.1.desc": (
+        "NDT-specialisten en kwaliteitsborging voor raffinaderijen en chemische"
+        " installaties.",
+        "Monteurs, lassers, pijpfitters en NDT-specialisten voor raffinaderijen en"
+        " chemische installaties."),
+    "home.sectors.items.2.desc": (
+        "Gecertificeerde inspecteurs voor offshore constructie en FPSO-projecten.",
+        "Gecertificeerde vakmensen en inspecteurs voor offshore constructie en"
+        " FPSO-projecten."),
+    "home.sectors.items.3.desc": (
+        "QA/QC professionals voor fabrieksinstallaties en mechanische engineering.",
+        "Monteurs, engineers en QA/QC-professionals voor fabrieksinstallaties en"
+        " mechanische engineering."),
     "uploadCv.intro": (
         "Bent u een ervaren QA/QC professional, NDT-inspector, veldinspecteur of"
         " technisch specialist? Laat uw gegevens achter en wij nemen contact op zodra"
@@ -201,7 +264,7 @@ LIVE_URL = {
     "contact/": "https://www.q4s.nl/nl/contact",
     "cv-uploaden/": "https://www.q4s.nl/nl/cv-uploaden",
 }
-BUILT = {"", "vacatures/"}
+BUILT = {"", "vacatures/", "diensten/"}
 
 
 def link(path: str, depth: int = 0) -> str:
@@ -364,6 +427,28 @@ def big_list(items, story: bool = False) -> str:
                    for i, text in enumerate(items))
     attr = " data-story" if story else ""
     return f'<ul class="blist"{attr}>{rows}</ul>'
+
+
+def desc_list(items, story: bool = False) -> str:
+    """Typografische titel+omschrijving-rijen, geen kaders (regel 5)."""
+    rows = "".join(f"<li><b>{esc(title)}</b><span>{esc(text)}</span></li>"
+                   for title, text in items)
+    attr = " data-story" if story else ""
+    return f'<ul class="dlist"{attr}>{rows}</ul>'
+
+
+def num_rows(items, depth: int = 0, photos=None, story: bool = False) -> str:
+    """Grote genummerde rijen; items = (nummer, titel, tekst, extra-html)."""
+    out = []
+    for i, (number, title, text, extra) in enumerate(items):
+        pic = ""
+        if photos:
+            pic = (f'<div class="ph"><img src="{img_src(photos[i][0], depth)}" '
+                   f'alt="{esc(photos[i][1])}" loading="lazy"></div>')
+        out.append(f'<div class="nrow"><div class="n">{esc(number)}</div>'
+                   f'<div><h3>{esc(title)}</h3><p>{esc(text)}</p>{extra}</div>{pic}</div>')
+    attr = " data-story" if story else ""
+    return f'<div class="nrows"{attr}>{"".join(out)}</div>'
 
 
 def link_rows(rows, story: bool = True) -> str:
@@ -727,11 +812,99 @@ def vacancy_page(vacancy: dict) -> str:
 
 
 # --------------------------------------------------------------------------
+# taak 3: diensten
+# --------------------------------------------------------------------------
+def services_page() -> str:
+    s = NL["services"]
+    why = NL["home"]["why"]
+    sectors = NL["home"]["sectors"]
+    p = PHOTOS["diensten"]
+
+    rows = num_rows(
+        [(f"{i + 1:02d}", item["title"], item["desc"], feature_list(item["features"]))
+         for i, item in enumerate(s["items"])],
+        depth=1, photos=p["services"])
+    why_rows = num_rows(
+        [(f"{i + 1:02d}", item["title"], item["desc"], "")
+         for i, item in enumerate(why["items"])], story=True)
+    cross = [
+        (link("ndt/", 1), "Specialisme", NL["ndt"]["hero"]["title"],
+         "Gecertificeerde inspecteurs Level II & III", img_src(p["rows"][0], 1)),
+        (link("onze-aanpak/", 1), NL["nav"]["wayWeWork"], "Zo werken wij",
+         "Van intake tot nazorg in vijf stappen", img_src(p["rows"][1], 1)),
+        (link("vacatures/", 1), NL["nav"]["vacancies"], f"{len(VAC)} open posities",
+         "Bekijk wie wij nu zoeken", img_src(p["rows"][2], 1)),
+    ]
+
+    body = f"""
+{phero(img_src(p["hero"], 1), eyebrow=s["hero"]["label"],
+       title=esc(s["hero"]["title"]), sub=s["hero"]["subtitle"],
+       alt="Scheepsbouw op een Nederlandse werf")}
+
+<section><div class="w">
+  <div class="lead">
+    <h2>{esc(NL["home"]["services"]["title"])}</h2>
+    <div><p>{esc(s["intro"])}</p></div>
+  </div>
+  <div class="mt">{rows}</div>
+</div></section>
+
+<section class="dark tight">
+  {band(img_src(p["band"], 1), "Montage van een offshore windturbine")}
+  <div class="w">
+  <div class="lead">
+    <h2>{esc(why["title"])}</h2>
+    <div><p>{esc(why["body"])}</p></div>
+  </div>
+  <div class="mt">{why_rows}</div>
+  </div>
+</section>
+
+<section><div class="w">
+  <div class="sticky">
+    <div class="ph"><img src="{img_src(p["sticky"], 1)}" alt="Offshore platform op zee" loading="lazy"></div>
+    <div class="tx">
+      <h2>{esc(sectors["title"])}</h2>
+      <p>Onze mensen werken in de sectoren waar techniek, veiligheid en planning samenkomen.</p>
+      {desc_list([(i["title"], i["desc"]) for i in sectors["items"]], story=True)}
+    </div>
+  </div>
+</div></section>
+
+<section class="tight"><div class="w">
+  <div class="head"><h2>Verder lezen</h2></div>
+  {link_rows(cross)}
+</div></section>
+
+<section class="dark ph-bg" style="--bg:url({img_src(p["dark"], 1)})"><div class="w">
+  <div class="lead">
+    <h2>{esc(s["cta"]["title"])}</h2>
+    <div><p>{esc(s["cta"]["body"])}</p>
+      <div class="mt"><a class="btn o" href="{link("contact/", 1)}">{esc(s["cta"]["button"])} <span class="arr">&rarr;</span></a></div>
+    </div>
+  </div>
+</div></section>
+
+{gjil_block(1)}
+
+{end_cta(1,
+         (NL["home"]["employerCta"]["title"], s["cta"]["body"],
+          NL["home"]["employerCta"]["button"], "cv-uploaden/#opdrachtgever"),
+         (NL["home"]["cvUpload"]["title"],
+          "We bellen je zodra er een opdracht past bij jouw vak.",
+          NL["home"]["cvUpload"]["button"], "cv-uploaden/"))}"""
+    return doc(depth=1, title=NL["seo"]["services"]["title"],
+               description=NL["seo"]["services"]["description"],
+               body=body, active="diensten/")
+
+
+# --------------------------------------------------------------------------
 # pagina's
 # --------------------------------------------------------------------------
 def pages() -> dict[str, str]:
     """pad -> html. Eén bron voor build.py en check.py."""
-    out = {"index.html": home(), "vacatures/index.html": vacancies_page()}
+    out = {"index.html": home(), "vacatures/index.html": vacancies_page(),
+           "diensten/index.html": services_page()}
     for vacancy in VAC:
         out[f'vacatures/{vacancy["slug"]}/index.html'] = vacancy_page(vacancy)
     return out
@@ -1179,6 +1352,14 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .fl li:first-child{border-top:1px solid var(--line)}
 .fl li:before{content:"";position:absolute;left:0;top:22px;width:14px;height:1px;background:var(--o)}
 .dark .fl li{border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.78)}
+
+/* TITEL + OMSCHRIJVING-RIJEN */
+.dlist{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.dlist li{padding:20px 0;border-bottom:1px solid var(--line)}
+.dlist b{display:block;font-size:clamp(20px,1.9vw,27px);font-weight:600;letter-spacing:-.03em;line-height:1.2}
+.dlist span{display:block;color:var(--g);margin-top:8px;max-width:52ch}
+.dark .dlist,.dark .dlist li{border-color:rgba(255,255,255,.14)}
+.dark .dlist span{color:rgba(255,255,255,.68)}
 
 /* GROTE TYPOGRAFISCHE LIJST */
 .blist{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
