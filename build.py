@@ -98,6 +98,12 @@ PHOTOS: dict[str, dict] = {
                    ("scheepsbouw-1", "Scheepswerf")],
         "rows": ["offshore-2", "wind-2", "lassen-3"],
     },
+    "cv-uploaden": {
+        "hero": "lassen-1",
+        "sticky": "wind-1",
+        "band": "scheepsbouw-1",
+        "rows": ["offshore-3", "wind-2", "haven-2"],
+    },
     "contact": {
         "hero": "haven-3",
         "details": "petrochemie-2",
@@ -267,6 +273,29 @@ REWRITES: dict[str, tuple[str, str]] = {
         " projecten.",
         "Q4S levert gecertificeerde technische vakmensen, engineers en inspecteurs"
         " voor uw kritieke projecten."),
+    "uploadCv.form.disciplines": (
+        ["QA/QC Inspector", "NDT Inspector", "Welding Inspector", "Source Inspector",
+         "Expeditor", "QC Engineer", "Inspection Coordinator", "Anders"],
+        ["Monteur / mechanical fitter", "Lasser", "Pijpfitter",
+         "Elektro / instrumentatie", "Engineer", "Werkvoorbereider",
+         "Uitvoerder / supervisor", "Projectleider", "QA/QC Inspector",
+         "NDT Inspector", "Welding Inspector", "Source Inspector", "Expeditor",
+         "QC Engineer", "Inspection Coordinator", "Anders"]),
+    "uploadCv.employer.form.sectors": (
+        ["Oil & Gas", "Petrochemie", "Offshore", "Industrie", "Infrastructuur",
+         "Energie", "Anders"],
+        ["Petrochemie", "Offshore olie & gas", "Offshore wind", "Staalbouw",
+         "Scheepsbouw", "Haven & infra", "Industrie", "Anders"]),
+    "seo.uploadCv.title": (
+        "CV Uploaden | Werk als QA/QC- of NDT-inspecteur | Q4S",
+        "CV Uploaden | Werk als technisch vakman of specialist | Q4S"),
+    "seo.uploadCv.description": (
+        "Upload je CV bij Q4S en vind je volgende opdracht als QA/QC-inspecteur,"
+        " NDT-specialist, lasinspecteur of technisch specialist. Opdrachtgevers melden"
+        " hier hun vraag.",
+        "Upload je CV bij Q4S en vind je volgende opdracht als monteur, lasser,"
+        " engineer, werkvoorbereider, projectleider of inspecteur. Opdrachtgevers"
+        " melden hier hun vraag."),
     "uploadCv.intro": (
         "Bent u een ervaren QA/QC professional, NDT-inspector, veldinspecteur of"
         " technisch specialist? Laat uw gegevens achter en wij nemen contact op zodra"
@@ -339,7 +368,7 @@ LIVE_URL = {
     "cv-uploaden/": "https://www.q4s.nl/nl/cv-uploaden",
 }
 BUILT = {"", "vacatures/", "diensten/", "ndt/", "onze-aanpak/",
-         "over-ons/", "nieuws/", "contact/"}
+         "over-ons/", "nieuws/", "contact/", "cv-uploaden/"}
 
 
 def link(path: str, depth: int = 0) -> str:
@@ -1367,18 +1396,20 @@ MAPS = ("https://www.google.com/maps/search/?api=1&amp;"
 
 def field(name: str, label: str, *, kind: str = "text", required: bool = True,
           options=None, note: str = "", full: bool = False,
-          readonly: bool = False, field_id: str = "") -> str:
+          attrs: str = "", field_id: str = "") -> str:
     ident = field_id or "f-" + name
     cls = "f full" if full else "f"
     req = " required" if required else ""
-    extra = " readonly" if readonly else ""
     if options is not None:
         inner = "".join(f"<option>{esc(o)}</option>" for o in options)
         control = f'<select id="{ident}" name="{name}"{req}>{inner}</select>'
     elif kind == "textarea":
         control = f'<textarea id="{ident}" name="{name}"{req}></textarea>'
+    elif kind == "file":
+        control = (f'<input id="{ident}" name="{name}" type="file" '
+                   f'accept=".pdf,.doc,.docx"{req}>')
     else:
-        control = f'<input id="{ident}" name="{name}" type="{kind}"{req}{extra}>'
+        control = f'<input id="{ident}" name="{name}" type="{kind}"{req}{attrs}>'
     hint = f"<small>{esc(note)}</small>" if note else ""
     return (f'<div class="{cls}"><label for="{ident}">{esc(label)}</label>'
             f"{control}{hint}</div>")
@@ -1465,6 +1496,122 @@ def contact_page() -> str:
 
 
 # --------------------------------------------------------------------------
+# taak 9: CV uploaden
+# --------------------------------------------------------------------------
+def upload_page() -> str:
+    u = NL["uploadCv"]
+    f = u["form"]
+    e = u["employer"]
+    ef = e["form"]
+    p = PHOTOS["cv-uploaden"]
+    cross = [
+        (link("vacatures/", 1), NL["nav"]["vacancies"], f"{len(VAC)} open posities",
+         "Misschien staat jouw volgende project er al tussen", img_src(p["rows"][0], 1)),
+        (link("onze-aanpak/", 1), NL["nav"]["wayWeWork"], "Zo werken wij",
+         "Van kennismaking tot start op locatie", img_src(p["rows"][1], 1)),
+        (link("diensten/", 1), NL["nav"]["services"], "Onze diensten",
+         "Werving, detachering, inspectie en projectuitvoering", img_src(p["rows"][2], 1)),
+    ]
+    team_rows = "".join(
+        f'<dt>{esc(m["role"])}</dt><dd>{esc(m["name"])} &middot; '
+        f'<a href="tel:+{esc(m["whatsapp"])}">{esc(m["phone"])}</a> &middot; '
+        f'<a href="https://wa.me/{esc(m["whatsapp"])}">WhatsApp</a></dd>' for m in TEAM)
+
+    body = f"""
+{phero(img_src(p["hero"], 1), eyebrow=u["heroEyebrow"],
+       title=esc(u["hero"]["title"]), sub=u["hero"]["subtitle"],
+       alt="Lasser aan het werk")}
+
+<section><div class="w">
+  <p class="leadtx">{esc(u["intro"])}</p>
+</div></section>
+
+<section class="tight"><div class="w">
+  <div class="tabs" id="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true">{esc(u["tabs"]["candidate"])}</button>
+    <button type="button" role="tab" aria-selected="false">{esc(u["tabs"]["employer"])}</button>
+  </div>
+
+  <div data-pane>
+    <div class="head"><h2>{esc(u["candidateTitle"])}</h2></div>
+    <form class="form" data-preview>
+      <p class="prefill" id="prefill" hidden>{esc(f["applyingFor"])}: <b></b><input id="f-vacature" name="vacature" type="hidden"></p>
+      {field("voornaam", f["firstName"])}
+      {field("achternaam", f["lastName"])}
+      {field("email", f["email"], kind="email")}
+      {field("telefoon", f["phone"], kind="tel")}
+      {field("discipline", f["discipline"], options=f["disciplines"])}
+      {field("ervaring", f["experience"], kind="number", attrs=' min="0" max="60"')}
+      {field("beschikbaarheid", f["availability"], options=f["availabilities"])}
+      {field("locatie", f["location"])}
+      {field("cv", f["cvUpload"], kind="file", note=f["cvUploadDesc"], full=True)}
+      {field("bericht", f["message"], kind="textarea", required=False, full=True)}
+      <button class="btn o" type="submit">{esc(f["submit"])} <span class="arr">&rarr;</span></button>
+      {preview_note("https://www.q4s.nl/nl/cv-uploaden")}
+    </form>
+  </div>
+
+  <div data-pane id="opdrachtgever" hidden>
+    <div class="head"><h2>{esc(e["title"])}</h2></div>
+    <p class="leadtx">{esc(e["intro"])}</p>
+    <form class="form mt" data-preview>
+      {field("og-voornaam", ef["firstName"])}
+      {field("og-achternaam", ef["lastName"])}
+      {field("og-bedrijf", ef["company"])}
+      {field("og-email", ef["email"], kind="email")}
+      {field("og-telefoon", ef["phone"], kind="tel")}
+      {field("og-sector", ef["sector"], options=ef["sectors"])}
+      {field("og-aanvraag", ef["request"], kind="textarea", full=True)}
+      {field("og-bestand", ef["fileUpload"], kind="file", required=False,
+             note=ef["fileUploadDesc"], full=True)}
+      <button class="btn o" type="submit">{esc(ef["submit"])} <span class="arr">&rarr;</span></button>
+      {preview_note("https://www.q4s.nl/nl/cv-uploaden#opdrachtgever")}
+    </form>
+  </div>
+</div></section>
+
+<section><div class="w">
+  <div class="sticky">
+    <div class="ph"><img src="{img_src(p["sticky"], 1)}" alt="Offshore windturbine" loading="lazy"></div>
+    <div class="tx">
+      <h2>{esc(u["why"]["title"])}</h2>
+      {big_list(u["why"]["items"], story=True)}
+      <h2>{esc(e["why"]["title"])}</h2>
+      {big_list(e["why"]["items"], story=True)}
+    </div>
+  </div>
+</div></section>
+
+<section class="dark tight">
+  {band(img_src(p["band"], 1), "Scheepswerf aan het water")}
+  <div class="w">
+  <div class="lead">
+    <h2>{esc(u["callTitle"])}</h2>
+    <div><p>{esc(u["callBody"])}</p></div>
+  </div>
+  <dl class="cdl">{team_rows}</dl>
+  </div>
+</section>
+
+<section><div class="w">
+  <div class="head"><h2>Verder lezen</h2></div>
+  {link_rows(cross)}
+</div></section>
+
+{gjil_block(1)}
+
+{end_cta(1,
+         (NL["vacancies"]["hero"]["title"],
+          "Bekijk alle openstaande posities en opdrachten.",
+          NL["vacancies"]["detail"]["allVacanciesBtn"], "vacatures/"),
+         (NL["home"]["employerCta"]["title"], e["intro"].split(". ")[0] + ".",
+          NL["home"]["employerCta"]["button"], "contact/"))}"""
+    return doc(depth=1, title=NL["seo"]["uploadCv"]["title"],
+               description=NL["seo"]["uploadCv"]["description"],
+               body=body, active=None)
+
+
+# --------------------------------------------------------------------------
 # pagina's
 # --------------------------------------------------------------------------
 def pages() -> dict[str, str]:
@@ -1475,7 +1622,8 @@ def pages() -> dict[str, str]:
            "onze-aanpak/index.html": approach_page(),
            "over-ons/index.html": about_page(),
            "nieuws/index.html": news_page(),
-           "contact/index.html": contact_page()}
+           "contact/index.html": contact_page(),
+           "cv-uploaden/index.html": upload_page()}
     for article in NL["news"]["articles"]:
         out["nieuws/" + article["id"] + "/index.html"] = article_page(article)
     for vacancy in VAC:
@@ -2039,7 +2187,9 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .note{grid-column:1/-1;border-left:3px solid var(--o);background:var(--soft);padding:15px 18px;font-size:15px}
 .note a{text-decoration:underline;font-weight:600}
 .note[hidden]{display:none}
-.prefill{border-left:3px solid var(--o);padding:12px 16px;background:var(--soft);margin-bottom:26px;font-size:15px}
+.prefill{border-left:3px solid var(--o);padding:13px 16px;background:var(--soft);font-size:15px}
+.prefill b{font-weight:600}
+.form .prefill{grid-column:1/-1}
 .prefill[hidden]{display:none}
 @media (max-width:760px){.form{grid-template-columns:1fr}.form .btn{width:100%;justify-content:center}}
 

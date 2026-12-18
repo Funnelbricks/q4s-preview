@@ -523,7 +523,9 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .note{grid-column:1/-1;border-left:3px solid var(--o);background:var(--soft);padding:15px 18px;font-size:15px}
 .note a{text-decoration:underline;font-weight:600}
 .note[hidden]{display:none}
-.prefill{border-left:3px solid var(--o);padding:12px 16px;background:var(--soft);margin-bottom:26px;font-size:15px}
+.prefill{border-left:3px solid var(--o);padding:13px 16px;background:var(--soft);font-size:15px}
+.prefill b{font-weight:600}
+.form .prefill{grid-column:1/-1}
 .prefill[hidden]{display:none}
 @media (max-width:760px){.form{grid-template-columns:1fr}.form .btn{width:100%;justify-content:center}}
 
