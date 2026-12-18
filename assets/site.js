@@ -1,0 +1,121 @@
+// Gedeelde scripts voor alle previewpagina's. Gegenereerd door build.py.
+const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integrity-engineer-ndt-inspecteur-2": "Integrity Engineer / NDT Inspecteur", "senior-inspector-2": "(Senior) Inspector", "senior-integrity-engineer": "(Senior) Integrity Engineer", "project-engineer": "Project Engineer", "production-coordinator-assembly-2": "Production Coördinator Assembly", "transport-engineer-2": "Transport Engineer", "administrator-bedrijfsbureau": "Administrator Bedrijfsbureau", "project-leader-production": "Project Leader Production", "production-leader-subcontracting": "Production Leader Subcontracting", "engineer": "Engineer", "planner": "Planner", "assembler": "Assembler", "turn-around-team-2": "Turn Around Team", "qa-lead-auditor": "QA Lead Auditor", "qc-manager": "QC Manager", "qc-offshore": "QC Offshore", "coating-inspector": "Coating Inspector", "senior-welding-fabrication-qc-inspector": "Senior Welding & Fabrication QC Inspector", "qc-engineer": "QC Engineer", "qc-inspecteur-2": "QC Inspecteur", "las-inspecteur-2": "Las inspecteur", "mechanisch-inspecteur": "Mechanisch inspecteur", "plant-inspecteur": "Plant Inspecteur", "ndo-documentatie": "NDO Documentatie", "quality-manager-csa-2": "Quality Manager (CSA)", "supervisor-aanbouw-2": "Supervisor aanbouw", "mechanical-hydraulic-inspectors": "Mechanical/ Hydraulic Inspectors", "construction-manager": "Construction Manager", "voorman-ndo-2": "Voorman / NDO"};
+
+(()=>{const track=document.getElementById("track");if(!track)return;
+ const L="bilfinger smulders damen deme ihc intero J-de-jonge kiwa hollandia one-dyas elia feadship mercon verwater sew spie strukton van-oord im-offshore robust-structures".split(" ");
+ const h=L.map(s=>`<img src="https://www.q4s.nl/logos/${s}.svg" alt="${s}">`).join("");
+ track.innerHTML=h+h.replace(/<img/g,'<img aria-hidden="true"');})();
+
+(()=>{const nav=document.getElementById("nav"),top=document.querySelector(".hero h1,.phero h1");if(!nav||!top)return;
+ new IntersectionObserver(([e])=>nav.classList.toggle("solid",!e.isIntersecting),{rootMargin:"-80px 0px 0px 0px"}).observe(top);})();
+
+// Intro: logo + draaiende plusjes, logo smelt weg, site komt op. Eén keer per sessie, klik = overslaan.
+(()=>{
+  const intro=document.getElementById("intro");
+  const reveal=()=>requestAnimationFrame(()=>document.body.classList.add("go"));
+  if(!intro){reveal();return}
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.q4sIntro){intro.remove();reveal();return}
+  sessionStorage.q4sIntro=1;
+  const ring=intro.querySelector(".ring");
+  [[0,170],[33,240],[70,150],[105,290],[140,200],[180,165],[215,260],[250,185],[290,230],[325,155],[20,330],[200,340]].forEach(([a,r],k)=>{
+    const i=document.createElement("i");if(k%5==2)i.className="o";
+    i.style.setProperty("--a",a+"deg");i.style.setProperty("--r",`min(${r}px,${r/4.2}vw)`);i.style.setProperty("--d",(k*.06)+"s");
+    i.innerHTML="<b>+</b>";ring.append(i)});
+  const disp=document.getElementById("disp"),img=intro.querySelector(".lg");let done=false;
+  const end=()=>{if(done)return;done=true;intro.classList.add("out");reveal();setTimeout(()=>intro.remove(),800)};
+  setTimeout(()=>{intro.classList.add("melt");const t0=performance.now();
+    (function f(t){const p=Math.min((t-t0)/900,1);disp.setAttribute("scale",(p*p*160).toFixed(1));img.style.opacity=1-p;
+      if(p<1&&!done)requestAnimationFrame(f)})(t0);
+    setTimeout(end,650)},1700);
+  intro.addEventListener("click",end);
+})();
+
+
+// Sectorshowcase: loopt elke 6s door, hover/klik op een naam = die sector
+(()=>{const root=document.getElementById("sx");if(!root)return;
+ const li=[...root.querySelectorAll("li")],bg=[...root.querySelectorAll(".sxbg img")],inf=[...root.querySelectorAll(".sxi")];
+ const set=k=>[li,bg,inf].forEach(l=>l.forEach((e,j)=>e.classList.toggle("on",j===k)));
+ li.forEach((e,k)=>{e.addEventListener("mouseenter",()=>set(k));e.addEventListener("click",()=>set(k));
+   e.querySelector("em").addEventListener("animationend",()=>set((k+1)%li.length))});})();
+
+// Vacaturelijst: foto zweeft mee met de muis (alleen met muis)
+(()=>{const fl=document.getElementById("vfloat");if(!fl||!matchMedia("(hover:hover)").matches)return;
+ const rows=[...document.querySelectorAll(".vr")].filter(r=>r.querySelector("img"));
+ if(!rows.length)return;
+ rows.forEach(r=>{const i=r.querySelector("img").cloneNode();i.loading="eager";fl.append(i)});
+ const imgs=[...fl.children];let x=0,y=0,cx=0,cy=0,raf=0;
+ const loop=()=>{cx+=(x-cx)*.15;cy+=(y-cy)*.15;fl.style.left=cx+"px";fl.style.top=cy+"px";raf=requestAnimationFrame(loop)};
+ rows.forEach((r,k)=>{r.addEventListener("mouseenter",e=>{if(!fl.classList.contains("on")){cx=e.clientX;cy=e.clientY}
+   fl.classList.add("on");imgs.forEach((im,j)=>im.classList.toggle("on",j===k));if(!raf)loop()});
+   r.addEventListener("mouseleave",()=>{fl.classList.remove("on")})});
+ addEventListener("pointermove",e=>{x=e.clientX;y=e.clientY},{passive:true});})();
+
+// Fotoband opent zodra hij in beeld komt
+(()=>{const bands=document.querySelectorAll(".band");if(!bands.length)return;
+ const io=new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");o.unobserve(e.target)}}),{threshold:.25});
+ bands.forEach(b=>io.observe(b));})();
+
+// Story-sliders (mobiel): segmentbalk, loopt zelf door, vasthouden = pauze, swipen mag altijd
+(()=>{const mq=matchMedia("(max-width:760px)"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ document.querySelectorAll("[data-story]").forEach(tr=>{
+  const sl=[...tr.children],segs=document.createElement("div");segs.className="segs";
+  if(!sl.length)return;
+  segs.innerHTML=sl.map(()=>"<i></i>").join("");tr.before(segs);
+  const box=tr.parentElement,bars=[...segs.children];if(tr.dataset.t)segs.style.setProperty("--t",tr.dataset.t);
+  let cur=-1;
+  const set=k=>{if(k===cur)return;cur=k;bars.forEach((b,j)=>{b.className=j<k?"done":""});
+    void bars[k].offsetWidth;if(!still)bars[k].className="on";sl.forEach((s,j)=>s.classList.toggle("act",j===k))};
+  const go=k=>{k=(k+sl.length)%sl.length;tr.scrollTo({left:sl[k].offsetLeft-tr.offsetLeft-parseFloat(getComputedStyle(tr).paddingLeft||0),behavior:"smooth"});set(k)};
+  bars.forEach((b,k)=>b.addEventListener("animationend",()=>{if(k===cur&&mq.matches)go(k+1)}));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(sl.indexOf(e.target))}),{root:tr,threshold:.6});
+  const on=()=>{tr.classList.toggle("st",mq.matches);if(mq.matches){sl.forEach(s=>io.observe(s));if(cur<0)set(0)}else io.disconnect()};
+  mq.addEventListener("change",on);on();
+  tr.addEventListener("touchstart",()=>box.classList.add("hold"),{passive:true});
+  tr.addEventListener("touchend",()=>box.classList.remove("hold"));
+  new IntersectionObserver(([e])=>box.classList.toggle("hold",!e.isIntersecting)).observe(tr);
+  tr.querySelectorAll(".tap").forEach(t=>t.addEventListener("click",()=>go(cur+(t.classList.contains("r")?1:-1))));
+ });})();
+
+addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;v.src="media/hero.mp4";v.play().catch(()=>{})});
+
+(()=>{const b=document.querySelector(".burger"),m=document.getElementById("mmenu");if(!b||!m)return;
+ b.addEventListener("click",()=>{const o=m.hidden;m.hidden=!o;b.setAttribute("aria-expanded",o)});
+ m.addEventListener("click",e=>{if(e.target.closest("a")){m.hidden=true;b.setAttribute("aria-expanded","false")}});})();
+
+// Vacaturefilter: zoekveld + disciplinerij werken op de typografische rijen
+(()=>{const root=document.getElementById("vfilter");if(!root)return;
+ const q=root.querySelector("input"),chips=[...root.querySelectorAll(".chip")],
+  rows=[...document.querySelectorAll("#vlist .vr")],cnt=document.getElementById("vcount"),
+  empty=document.getElementById("vempty");
+ let disc="";
+ const apply=()=>{const t=q.value.trim().toLowerCase();let n=0;
+  rows.forEach(r=>{const ok=(!disc||r.dataset.d===disc)&&(!t||r.dataset.q.includes(t));
+   r.hidden=!ok;if(ok)n++});
+  cnt.textContent=n;empty.hidden=n>0};
+ q.addEventListener("input",apply);
+ chips.forEach(c=>c.addEventListener("click",()=>{disc=c.dataset.d||"";
+  chips.forEach(x=>x.classList.toggle("on",x===c));apply()}));
+ apply();})();
+
+// Tabs kandidaat / opdrachtgever (#opdrachtgever opent de tweede tab)
+(()=>{const t=document.getElementById("tabs");if(!t)return;
+ const btns=[...t.querySelectorAll("button")],panes=[...document.querySelectorAll("[data-pane]")];
+ const go=k=>{btns.forEach((b,j)=>b.setAttribute("aria-selected",j===k));
+  panes.forEach((p,j)=>{p.hidden=j!==k})};
+ btns.forEach((b,k)=>b.addEventListener("click",()=>{go(k);
+  history.replaceState(null,"",k?"#opdrachtgever":location.pathname+location.search)}));
+ go(location.hash==="#opdrachtgever"?1:0);})();
+
+// ?vacature=<slug> vult de functietitel voor
+(()=>{const w=document.getElementById("prefill");if(!w)return;
+ const slug=new URLSearchParams(location.search).get("vacature"),title=slug&&VACT[slug];
+ if(!title)return;
+ w.hidden=false;w.querySelector("b").textContent=title;
+ const f=document.getElementById("f-vacature");if(f)f.value=title;})();
+
+// Regel 10: formulieren versturen niets in de preview
+document.querySelectorAll("form[data-preview]").forEach(f=>{
+ f.addEventListener("submit",e=>{e.preventDefault();
+  const n=f.querySelector(".note");if(!n)return;
+  n.hidden=false;n.scrollIntoView({block:"center",behavior:"smooth"})});
+});

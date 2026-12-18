@@ -1,0 +1,1143 @@
+#!/usr/bin/env python3
+"""Bouwt alle pagina's van de Q4S-preview uit data/ + gedeelde onderdelen.
+
+Python 3.11 stdlib only, geen dependencies. Run: python build.py
+
+De homepage index.html IS het ontwerpsysteem: de CSS en JS hieronder zijn er
+letterlijk uit overgenomen (SHARED_CSS = originele CSS + extra componenten voor
+de binnenpagina's) en worden naar assets/site.css + assets/site.js geschreven,
+zodat iedere pagina dezelfde kop, nav, zijknoppen, footer en scripts deelt.
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+PIMG = "pimg/"
+TEAM_URL = "https://www.q4s.nl/team/"
+LOGO = "https://www.q4s.nl/q4slogoOriginalNEW.jpg"
+
+# --------------------------------------------------------------------------
+# PHOTOS: pagina -> sectie -> bestand in pimg/ (regel 16).
+# Alle foto-toewijzingen staan hier, zodat ze te wisselen zijn zonder de markup
+# aan te raken. Binnen een pagina komt een foto nooit twee keer voor
+# (_check_photos() bewaakt dat); hero.jpg blijft exclusief voor de homepage.
+# --------------------------------------------------------------------------
+PHOTOS: dict[str, dict] = {
+    "home": {  # ongewijzigd t.o.v. de bestaande index.html
+        "hero": "../hero.jpg",
+        "sectors": ["petrochemie-1", "offshore-2", "wind-2", "staalbouw-1",
+                    "scheepsbouw-1", "lassen-1", "haven-2"],
+        "vacancies": ["lassen-3", "petrochemie-2", "staalbouw-3", "offshore-3"],
+        "case": "offshore-1",
+        "band": "staalbouw-2",
+    },
+}
+
+
+def _check_photos() -> None:
+    """Geen enkele pagina mag dezelfde foto twee keer tonen (regel 16)."""
+    for page, sections in PHOTOS.items():
+        used: list[str] = []
+        for value in sections.values():
+            if isinstance(value, str):
+                used.append(value)
+            elif isinstance(value, list):
+                used += value
+            elif isinstance(value, dict):
+                for inner in value.values():
+                    used += [inner] if isinstance(inner, str) else list(inner)
+        dupes = {f for f in used if used.count(f) > 1}
+        assert not dupes, f"foto twee keer op pagina {page}: {sorted(dupes)}"
+
+
+# --------------------------------------------------------------------------
+# POSITIONERING (regel 4): nl.json presenteert Q4S soms als QA/QC-/NDT-bureau.
+# Die teksten worden hier neutraal herschreven naar technisch personeel in het
+# algemeen; QA/QC en NDT blijven staan als één discipline tussen de andere.
+# pad -> (originele tekst, nieuwe tekst). De originele tekst wordt gecheckt.
+# --------------------------------------------------------------------------
+REWRITES: dict[str, tuple[str, str]] = {
+    "seo.home.description": (
+        "Q4S detacheert en werft QA/QC-inspecteurs, NDT-specialisten, lasinspecteurs"
+        " en technisch personeel voor staalbouw, offshore en industrie. Vanuit Barendrecht.",
+        "Q4S detacheert en werft technische vakmensen — van monteurs, lassers en"
+        " pijpfitters tot engineers, werkvoorbereiders, uitvoerders, projectleiders en"
+        " inspecteurs — voor petrochemie, offshore, staalbouw, scheepsbouw en haven"
+        " & infra. Vanuit Barendrecht."),
+}
+
+
+def _walk(path: str):
+    node = NL
+    keys = path.split(".")
+    for key in keys[:-1]:
+        node = node[int(key)] if key.isdigit() else node[key]
+    return node, keys[-1]
+
+
+def _apply_rewrites() -> None:
+    for path, (old, new) in REWRITES.items():
+        node, key = _walk(path)
+        key = int(key) if key.isdigit() else key
+        assert node[key] == old, f"nl.json tekst gewijzigd op {path}"
+        node[key] = new
+
+
+def parse_team(src: str) -> list[dict[str, str]]:
+    """Leest data/team.ts (TypeScript) met de stdlib: alleen de team-array."""
+    body = src.split("team: TeamMember[] = [", 1)[1]
+    members = []
+    for block in re.finditer(r"\{(.*?)\}", body, re.S):
+        fields = dict(re.findall(r'(\w+):\s*"([^"]*)"', block.group(1)))
+        if fields.get("name"):
+            members.append(fields)
+    return members
+
+
+NL = json.loads((ROOT / "data/nl.json").read_text("utf8"))
+VAC = json.loads((ROOT / "data/vacatures.json").read_text("utf8"))
+TEAM = parse_team((ROOT / "data/team.ts").read_text("utf8"))
+GJIL = next(m for m in TEAM if m["name"] == "Gjil de Jong")
+YEAR = date.today().year
+MONTHS = ("januari februari maart april mei juni juli augustus september "
+          "oktober november december").split()
+
+
+# --------------------------------------------------------------------------
+# helpers
+# --------------------------------------------------------------------------
+def esc(value) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def rel(depth: int) -> str:
+    return "../" * depth
+
+
+#: Routes van de preview. Een route die nog niet gegenereerd is (BUILT) valt
+#: terug op de live pagina, zodat check.py na iedere taak groen blijft.
+LIVE_URL = {
+    "": "https://www.q4s.nl/nl",
+    "vacatures/": "https://www.q4s.nl/nl/vacatures",
+    "diensten/": "https://www.q4s.nl/nl/diensten",
+    "ndt/": "https://www.q4s.nl/nl/ndt",
+    "onze-aanpak/": "https://www.q4s.nl/nl/onze-aanpak",
+    "over-ons/": "https://www.q4s.nl/nl/over-ons",
+    "nieuws/": "https://www.q4s.nl/nl/nieuws",
+    "contact/": "https://www.q4s.nl/nl/contact",
+    "cv-uploaden/": "https://www.q4s.nl/nl/cv-uploaden",
+}
+BUILT = {""}
+
+
+def link(path: str, depth: int = 0) -> str:
+    """Relatief pad naar een previewpagina, of de live URL zolang die nog niet bestaat."""
+    base = path.split("#")[0].split("?")[0]
+    tail = path[len(base):]
+    route = base if base in LIVE_URL else base.split("/")[0] + "/"
+    assert route in LIVE_URL, f"onbekende route: {path}"
+    if route in BUILT:
+        return (rel(depth) + path) or "./"
+    return LIVE_URL[route] + tail
+
+
+def nl_date(stamp: str) -> str:
+    """'2026-03-15' / ISO-timestamp -> '15 maart 2026'."""
+    y, m, d = stamp[:10].split("-")
+    return f"{int(d)} {MONTHS[int(m) - 1]} {y}"
+
+
+def ph(page: str, section: str, depth: int = 0) -> str:
+    """Pad naar de foto uit PHOTOS, relatief aan de pagina."""
+    return img_src(PHOTOS[page][section], depth)
+
+
+def img_src(file: str, depth: int = 0) -> str:
+    """'lassen-1' -> 'pimg/lassen-1.webp'; '../hero.jpg' -> 'hero.jpg'."""
+    if file.startswith("../"):
+        return rel(depth) + file[3:]
+    return rel(depth) + PIMG + file + ".webp"
+
+
+# --------------------------------------------------------------------------
+# gedeelde onderdelen: nav, zijknoppen, footer, Gjil-blok, CTA, foto-hero
+# --------------------------------------------------------------------------
+NAVLINKS = [("Diensten", "diensten/"), ("Over ons", "over-ons/"),
+            ("Nieuws", "nieuws/"), ("Contact", "contact/")]
+MENULINKS = [("Vacatures", "vacatures/")] + NAVLINKS
+
+
+def nav(depth: int, active: str | None) -> str:
+    on = ' class="on"'
+    links = "".join(
+        f'<a href="{link(href, depth)}"{on if href == active else ""}>{esc(label)}</a>'
+        for label, href in NAVLINKS)
+    menu = "".join(
+        f'<a href="{link(href, depth)}"{on if href == active else ""}>{esc(label)}</a>'
+        for label, href in MENULINKS)
+    return f"""<nav id="nav"><div class="w">
+  <a class="logo" href="{link("", depth)}"><img src="{LOGO}" alt="Q4S Project Partners"></a>
+  <div class="links">{links}</div>
+  <div class="navcta"><a class="vbtn" href="{link("vacatures/", depth)}">{len(VAC)}<i></i>Vacatures</a><a class="lang" href="https://www.q4s.nl/en">EN</a><button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button></div>
+</div>
+<div class="mmenu" id="mmenu" hidden>{menu}<a class="vbtn" href="{link("cv-uploaden/", depth)}">Upload je CV</a></div></nav>"""
+
+
+SIDE_BUTTONS = """<div class="fc">
+  <a href="tel:+31857826818" title="+31 (0) 85 782 6818" aria-label="Bellen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+  <a href="mailto:info@q4s.nl" title="info@q4s.nl" aria-label="Mailen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></a>
+  <a href="https://www.linkedin.com/company/q4s/" target="_blank" rel="noopener" aria-label="Q4S op LinkedIn"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+</div>"""
+
+
+def footer(depth: int) -> str:
+    f = NL["footer"]
+    nav_links = [(f["links"]["home"], ""), (f["links"]["about"], "over-ons/"),
+                 (f["links"]["services"], "diensten/"),
+                 (f["links"]["wayWeWork"], "onze-aanpak/"),
+                 (f["links"]["vacancies"], "vacatures/"),
+                 (f["links"]["ndt"], "ndt/"), (f["links"]["news"], "nieuws/"),
+                 (f["links"]["contact"], "contact/")]
+    employers = [(f["forEmployers"]["findTalent"], "cv-uploaden/#opdrachtgever"),
+                 (f["forEmployers"]["services"], "diensten/"),
+                 (f["forEmployers"]["contact"], "contact/")]
+    candidates = [(f["forCandidates"]["vacancies"], "vacatures/"),
+                  (f["forCandidates"]["uploadCv"], "cv-uploaden/"),
+                  (f["forCandidates"]["ndt"], "ndt/")]
+
+    def column(title: str, items) -> str:
+        rows = "".join(f'<li><a href="{link(href, depth)}">{esc(label)}</a></li>'
+                       for label, href in items)
+        return f'<div><h3>{esc(title)}</h3><ul>{rows}</ul></div>'
+
+    return f"""<footer><div class="w">
+  <div class="ft">
+    <div>
+      <img class="ft-logo" src="{LOGO}" alt="Q4S Project Partners">
+      <p class="tg">{esc(f["tagline"])}</p>
+      <address>{esc(f["company"])}<br>{esc(f["address"])}<br>{esc(f["netherlands"])}<br>
+        <a href="mailto:{esc(f["email"])}">{esc(f["email"])}</a><br>
+        <a href="tel:+31857826818">{esc(f["phone"])}</a><br>
+        {esc(f["kvk"])}<br>{esc(f["btw"])}</address>
+    </div>
+    {column(f["links"]["title"], nav_links)}
+    {column(f["forEmployers"]["title"], employers)}
+    {column(f["forCandidates"]["title"], candidates)}
+  </div>
+  <div class="ft-cert"><h3>{esc(f["certificationsTitle"])}</h3>
+    <a href="https://www.q4s.nl/SNA_VerklaringVanRegistratie.pdf" target="_blank" rel="noopener"><img src="https://www.q4s.nl/logos/cert/sna-white.png" alt="SNA">SNA &middot; {esc(f["snaSub"])}</a>
+    <span><img src="https://www.q4s.nl/logos/cert/vcu-white.png" alt="VCU">VCU &middot; {esc(f["vcuSub"])}</span>
+    <span>ISO 9001 &middot; {esc(f["iso9001Sub"])}</span>
+  </div>
+  <div class="ft-bot"><span>{esc(f["copyright"].replace("{year}", str(YEAR)))}</span><span>Preview &middot; niet voor publicatie</span></div>
+</div></footer>"""
+
+
+def gjil_block(depth: int, anchor: str = "") -> str:
+    """Het Gjil-contactblok van de homepage, letterlijk hergebruikt."""
+    ident = f' id="{anchor}"' if anchor else ""
+    return f"""<section class="gj"{ident}><div class="gj-in">
+  <div class="gj-ph"><img src="{TEAM_URL}{GJIL["photo"]}" alt="Gjil de Jong, Talent &amp; Business Consultant bij Q4S" loading="lazy"></div>
+  <div class="gj-tx">
+    <h2>Echt contact met Q4S? Praat met Gjil.</h2>
+    <p>Of je nu je volgende project zoekt of een specialist nodig hebt: Gjil kent de vakmensen, de opdrachtgevers en de sector. Geen callcenter, gewoon direct.</p>
+    <div class="gj-who"><b>{esc(GJIL["name"])}</b><span>{esc(GJIL["role"])}</span></div>
+    <div class="gj-btns">
+      <a class="btn o" href="https://wa.me/{esc(GJIL["whatsapp"])}">WhatsApp Gjil <span class="arr">&rarr;</span></a>
+      <a class="btn k" href="tel:+{esc(GJIL["whatsapp"])}">Bel {esc(GJIL["phone"])}</a>
+      <a class="btn l" href="mailto:{esc(GJIL["email"])}">{esc(GJIL["email"])}</a>
+    </div>
+  </div>
+</div></section>"""
+
+
+def end_cta(depth: int, left: tuple, right: tuple) -> str:
+    def half(item) -> str:
+        title, body, label, href = item
+        return (f'<a href="{link(href, depth)}"><h2>{esc(title)}</h2><p>{esc(body)}</p>'
+                f'<span class="btn">{esc(label)} <span class="arr">&rarr;</span></span></a>')
+
+    return f'<div class="end"><div class="w">{half(left)}{half(right)}</div></div>'
+
+
+def phero(src: str, *, title: str, eyebrow: str = "", sub: str = "",
+          meta: list[str] | None = None, alt: str = "") -> str:
+    """Full-bleed fotohero met donker verloop en grote h1 links (regel 7)."""
+    out = [f'<header class="phero"><img src="{src}" alt="{esc(alt)}" fetchpriority="high"><div class="w">']
+    if eyebrow:
+        out.append(f'<span class="mono">{esc(eyebrow)}</span>')
+    out.append(f"<h1>{title}</h1>")
+    if sub:
+        out.append(f'<p class="sub">{esc(sub)}</p>')
+    if meta:
+        cells = "".join(f"<span>{esc(m)}</span>" for m in meta if m)
+        out.append(f'<div class="pmeta">{cells}</div>')
+    out.append("</div></header>")
+    return "".join(out)
+
+
+def band(src: str, alt: str = "") -> str:
+    return f'<div class="band"><img src="{src}" alt="{esc(alt)}" loading="lazy"></div>'
+
+
+def feature_list(items) -> str:
+    rows = "".join(f"<li>{esc(i)}</li>" for i in items)
+    return f'<ul class="fl">{rows}</ul>'
+
+
+def big_list(items, story: bool = False) -> str:
+    rows = "".join(f"<li><b>{i + 1:02d}</b><span>{esc(text)}</span></li>"
+                   for i, text in enumerate(items))
+    attr = " data-story" if story else ""
+    return f'<ul class="blist"{attr}>{rows}</ul>'
+
+
+def link_rows(rows, story: bool = True) -> str:
+    """Typografische rijen (zoals de vacaturelijst) met zwevende foto."""
+    out = []
+    for href, kicker, title, meta, src in rows:
+        out.append(
+            f'<a class="vr" href="{href}"><img src="{src}" alt="" loading="lazy">'
+            f'<span class="vd">{esc(kicker)}</span><span class="vt">{esc(title)}</span>'
+            f'<span class="vm">{esc(meta)}</span><span class="va">&rarr;</span></a>')
+    attr = " data-story" if story else ""
+    return (f'<div class="vlist"{attr}>{"".join(out)}</div>'
+            '<div class="vfloat" id="vfloat"></div>')
+
+
+def preview_note(live_path: str) -> str:
+    """Regel 10: formulieren versturen niets, maar tonen deze melding."""
+    return (f'<div class="note" hidden role="status">Dit is een preview: er is niets '
+            f'verzonden. Gebruik het formulier op <a href="{live_path}" target="_blank" '
+            f'rel="noopener">q4s.nl</a>.</div>')
+
+
+# --------------------------------------------------------------------------
+# document
+# --------------------------------------------------------------------------
+def doc(*, depth: int, title: str, description: str, body: str,
+        active: str | None = None, body_class: str = "sub",
+        head_extra: str = "") -> str:
+    r = rel(depth)
+    cls = f' class="{body_class}"' if body_class else ""
+    return f"""<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(description)}">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{r}assets/site.css">
+{head_extra}</head>
+<body{cls}>
+{nav(depth, active)}
+{SIDE_BUTTONS}
+{body}
+{footer(depth)}
+<script src="{r}assets/site.js"></script>
+</body>
+</html>
+"""
+
+
+# --------------------------------------------------------------------------
+# homepage: markup letterlijk uit de bestaande index.html, alleen de links
+# wijzen nu naar de previewpagina's (taak 10) en de footer is nieuw (taak 1).
+# --------------------------------------------------------------------------
+def home() -> str:
+    p = PHOTOS["home"]
+    sector_photos = [img_src(f) for f in p["sectors"]]
+    vac_photos = [img_src(f) for f in p["vacancies"]]
+    to_vac = link("vacatures/")
+    to_emp = link("cv-uploaden/#opdrachtgever")
+    row_links = [link("vacatures/" + slug + "/") for slug in (
+        "project-engineer", "production-coordinator-assembly-2",
+        "construction-manager", "3d-laser-scanning-engineer-2")]
+    body = f"""
+<div id="intro" aria-hidden="true">
+  <svg width="0" height="0" style="position:absolute"><filter id="melt" x="-30%" y="-30%" width="160%" height="160%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="4"/>
+    <feDisplacementMap id="disp" in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+  <div class="ring"></div>
+  <div class="lg"><img src="{LOGO}" alt=""></div>
+</div>
+HERO_AND_REST
+"""
+    hero = f"""<header class="hero"><div class="bg"><video id="hv" muted loop playsinline autoplay preload="none" poster="hero.jpg"></video></div><div class="w">
+  <h1>Elk project begint met <em>de juiste mensen.</em></h1>
+  <div class="routes">
+    <a class="route" href="#vac"><div><span class="mono">Voor vakmensen</span><h3>Ik zoek werk</h3><small>{len(VAC)} open vacatures en opdrachten</small></div><span class="circ arr">&rarr;</span></a>
+    <a class="route c" href="#og"><div><span class="mono">Voor opdrachtgevers</span><h3>Ik zoek personeel</h3><small>Vraag een specialist aan</small></div><span class="circ arr">&rarr;</span></a>
+  </div>
+</div></header>
+
+<div class="logos"><div class="track" id="track"></div></div>
+
+<section class="sec">
+  <div class="sx" id="sx">
+    <div class="sxbg"><img src="{sector_photos[0]}" alt="" class="on" loading="eager"><img src="{sector_photos[1]}" alt="" class="" loading="eager"><img src="{sector_photos[2]}" alt="" class="" loading="lazy"><img src="{sector_photos[3]}" alt="" class="" loading="lazy"><img src="{sector_photos[4]}" alt="" class="" loading="lazy"><img src="{sector_photos[5]}" alt="" class="" loading="lazy"><img src="{sector_photos[6]}" alt="" class="" loading="lazy"></div>
+    <div class="sxin">
+      <div class="sxl"><h2>Waar onze mensen werken.</h2><ol><li data-i="0" class=on><b>01</b><span>Petrochemie</span><em></em></li><li data-i="1"><b>02</b><span>Offshore olie &amp; gas</span><em></em></li><li data-i="2"><b>03</b><span>Offshore wind</span><em></em></li><li data-i="3"><b>04</b><span>Staalbouw</span><em></em></li><li data-i="4"><b>05</b><span>Scheepsbouw</span><em></em></li><li data-i="5"><b>06</b><span>Lassen &amp; montage</span><em></em></li><li data-i="6"><b>07</b><span>Haven &amp; infra</span><em></em></li></ol></div>
+      <div class="sxr"><div class="sxi on"><p>Raffinaderijen en chemische sites. Wij leveren de mensen voor onderhoud, turnarounds en nieuwbouw.</p></div><div class="sxi"><p>Op het platform of in de yard: de juiste vakman op de juiste plek.</p></div><div class="sxi"><p>Monopiles, jackets en substations voor de energietransitie.</p></div><div class="sxi"><p>Zware constructies, van werkplaats tot montage op locatie.</p></div><div class="sxi"><p>Van casco tot oplevering op Nederlandse en internationale werven.</p></div><div class="sxi"><p>Vakmensen voor laswerk, pijpleidingen en montage.</p></div><div class="sxi"><p>Kades, kranen, bruggen en installaties in en rond de haven.</p></div><a class="btn o" href="#vac">Bekijk vacatures <span class="arr">&rarr;</span></a></div>
+    </div>
+  </div>
+  <div class="mob story-sec"><div class="st full" data-story data-t="5s"><div class="ms"><img src="{sector_photos[0]}" alt="Petrochemie" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Petrochemie</h3><p>Raffinaderijen en chemische sites. Wij leveren de mensen voor onderhoud, turnarounds en nieuwbouw.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[1]}" alt="Offshore olie &amp; gas" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Offshore olie &amp; gas</h3><p>Op het platform of in de yard: de juiste vakman op de juiste plek.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[2]}" alt="Offshore wind" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Offshore wind</h3><p>Monopiles, jackets en substations voor de energietransitie.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[3]}" alt="Staalbouw" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Staalbouw</h3><p>Zware constructies, van werkplaats tot montage op locatie.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[4]}" alt="Scheepsbouw" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Scheepsbouw</h3><p>Van casco tot oplevering op Nederlandse en internationale werven.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[5]}" alt="Lassen &amp; montage" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Lassen &amp; montage</h3><p>Vakmensen voor laswerk, pijpleidingen en montage.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[6]}" alt="Haven &amp; infra" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Haven &amp; infra</h3><p>Kades, kranen, bruggen en installaties in en rond de haven.</p></div><span class="tap l"></span><span class="tap r"></span></div></div></div>
+</section>
+<section id="vac"><div class="w">
+  <div class="head"><h2>Nieuwste vacatures en opdrachten</h2><a class="btn l" href="{to_vac}">Alle {len(VAC)} vacatures <span class="arr">&rarr;</span></a></div>
+  <div class="chips"><span class="chip on">Alles</span><span class="chip">Engineering</span><span class="chip">Werkvoorbereiding</span><span class="chip">Projectmanagement</span><span class="chip">NDO / NDT</span><span class="chip">QA/QC</span></div>
+  <div class="vlist" data-story><a class="vr" href="{row_links[0]}"><img src="{vac_photos[0]}" alt="" loading="lazy"><span class="vd">Engineering</span><span class="vt">Project Engineer</span><span class="vm">Nederland &middot; Scheeps- en jachtbouw</span><span class="va">&rarr;</span></a><a class="vr" href="{row_links[1]}"><img src="{vac_photos[1]}" alt="" loading="lazy"><span class="vd">Werkvoorbereiding</span><span class="vt">Production Co&ouml;rdinator Assembly</span><span class="vm">Nederland &middot; Scheepsbouw</span><span class="va">&rarr;</span></a><a class="vr" href="{row_links[2]}"><img src="{vac_photos[2]}" alt="" loading="lazy"><span class="vd">Projectmanagement</span><span class="vt">Construction Manager</span><span class="vm">Duitsland &middot; 12+ maanden</span><span class="va">&rarr;</span></a><a class="vr" href="{row_links[3]}"><img src="{vac_photos[3]}" alt="" loading="lazy"><span class="vd">Engineering</span><span class="vt">3D Laser Scanning Engineer</span><span class="vm">Zuid-Holland &middot; Loondienst</span><span class="va">&rarr;</span></a></div><div class="vfloat" id="vfloat"></div>
+</div></section>
+
+<section class="dark" id="og"><div class="band rv"><img src="{img_src(p["band"])}" alt="Offshore constructie in aanbouw" loading="lazy"></div><div class="w">
+  <div class="split">
+    <h2 style="font-size:clamp(34px,4.4vw,64px)">Specialist nodig op je project? Wij regelen het hele traject.</h2>
+    <div><p>Van werving tot detachering en complete projectuitvoering. Jij krijgt een shortlist van gescreende vakmensen, wij doen de rest.</p>
+      </div>
+  </div>
+  <div class="steps" data-story>
+    <div class="step"><div class="n">Aanvraag</div><h3>Je vertelt wat je zoekt</h3><p>Functie, certificaten, locatie en looptijd. E&eacute;n gesprek is genoeg.</p></div>
+    <div class="step"><div class="n">Shortlist</div><h3>Wij leveren kandidaten</h3><p>Gescreend op vakkennis, ervaring en referenties uit ons eigen netwerk.</p></div>
+    <div class="step"><div class="n">Op locatie</div><h3>Je specialist start</h3><p>Contract, planning en verloning regelen wij. Jij focust op je project.</p></div>
+  </div>
+  <div style="margin-top:56px"><a class="btn o" href="{to_emp}">Vraag een specialist aan <span class="arr">&rarr;</span></a></div>
+</div></section>
+
+<section><div class="w">
+  <div class="head"><h2>Bewezen op de werkvloer</h2></div>
+  <div class="bento" data-story>
+    <div class="case big"><div class="mono" style="opacity:.8">Case &middot; Document control</div><div><div class="k">4 document controllers in 1 week</div><p style="margin-top:16px;opacity:.85;max-width:44ch">De opdracht: binnen &eacute;&eacute;n week vier document controllers vinden die niet alleen het vak beheersen, maar ook alle vereiste papieren op orde hebben. Na zeven dagen stonden ze er alle vier. Zo snel schakelen we als het erop aankomt.</p></div></div>
+    <div class="case"><blockquote>&ldquo;Drie zeer gekwalificeerde inspecteurs binnen twee weken. Professioneel, snel en betrouwbaar.&rdquo;</blockquote><cite>Project Manager, Technip Energies</cite></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+  <div class="trust" data-story>
+    <div><b>10+</b><span>jaar ervaring</span></div>
+    <div><b>200+</b><span>plaatsingen</span></div>
+    <div><b>50+</b><span>opdrachtgevers</span></div>
+    <div><b>{len(VAC)}</b><span>open vacatures, live</span></div>
+  </div>
+  <div class="certs">
+    <a href="https://www.q4s.nl/SNA_VerklaringVanRegistratie.pdf" target="_blank" rel="noopener"><img src="https://www.q4s.nl/logos/cert/sna-white.png" alt="SNA">SNA-geregistreerd &middot; bekijk verklaring</a>
+    <a><img src="https://www.q4s.nl/logos/cert/vcu-white.png" alt="VCU">VCU</a>
+    <a><img src="https://www.q4s.nl/logos/cert/dnv-white.png" alt="DNV">DNV</a>
+  </div>
+</div></section>
+
+{gjil_block(0, "contact")}
+
+{end_cta(0,
+         ("Op zoek naar je volgende project?",
+          "Upload je CV in twee klikken. We bellen je zodra er iets past.",
+          "Upload je CV", "cv-uploaden/"),
+         ("Specialist nodig?",
+          "Vertel wat je zoekt, dan stellen wij een shortlist samen.",
+          "Vraag een specialist aan", "cv-uploaden/#opdrachtgever"))}"""
+    return doc(depth=0,
+               title="Q4S Project Partners | Technische vakmensen (preview)",
+               description=NL["seo"]["home"]["description"],
+               body=body.replace("HERO_AND_REST", hero),
+               body_class="")
+
+
+# --------------------------------------------------------------------------
+# pagina's
+# --------------------------------------------------------------------------
+def pages() -> dict[str, str]:
+    """pad -> html. Eén bron voor build.py en check.py."""
+    return {"index.html": home()}
+
+
+def page_paths() -> list[str]:
+    return sorted(pages())
+
+
+# --------------------------------------------------------------------------
+# assets
+# --------------------------------------------------------------------------
+def write_assets() -> None:
+    (ROOT / "assets").mkdir(exist_ok=True)
+    (ROOT / "assets/site.css").write_text(SHARED_CSS, "utf8", newline="\n")
+    js = SHARED_JS.replace("__VACT__", json.dumps(
+        {v["slug"]: v["title"] for v in VAC}, ensure_ascii=False))
+    (ROOT / "assets/site.js").write_text(js, "utf8", newline="\n")
+
+
+def main() -> None:
+    _check_photos()
+    write_assets()
+    for path, markup in pages().items():
+        target = ROOT / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(markup, "utf8", newline="\n")
+    print(f"ok {len(pages())} pagina's + assets/site.css + assets/site.js")
+
+
+_apply_rewrites()
+
+# --------------------------------------------------------------------------
+# SHARED_CSS = de complete CSS uit index.html (ongewijzigd, alleen url()'s zijn
+# nu relatief aan assets/) + de componenten voor de binnenpagina's daarachter.
+# --------------------------------------------------------------------------
+SHARED_CSS = r""":root{color-scheme:only light;--o:#e8430a;--o2:#c73508;--ink:#0b0b0c;--ink2:#151517;--g:#6b6b70;--line:#e6e6e8;--soft:#f5f5f4;--pad:clamp(20px,4.5vw,88px)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Geist,system-ui,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.w{width:calc(100% - 2*var(--pad));margin:0 auto}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.02;font-weight:700}
+.mono{font-family:"Geist Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;font-weight:600;font-size:15px;white-space:nowrap;transition:transform .2s,background .2s}
+.btn:active{transform:translateY(1px)}
+.btn.o{background:var(--o);color:#fff}.btn.o:hover{background:var(--o2)}
+.btn.k{background:var(--ink);color:#fff}.btn.k:hover{background:#2a2a2d}
+.btn.l{border:1px solid var(--line)}.btn.l:hover{border-color:var(--ink)}
+.arr{transition:transform .25s}a:hover .arr{transform:translateX(4px)}
+
+
+/* NAV = bestaande Q4S-balk (wit, logo links, links midden, 30 | VACATURES rechts) + zijknoppen */
+nav{position:fixed;inset:0 0 auto;z-index:50;height:68px;background:#fff;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;transition:box-shadow .3s}
+nav.solid{box-shadow:0 2px 24px rgba(0,0,0,.09)}
+nav .w{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1280px}
+.logo img{height:56px;width:auto;display:block}
+.links{display:flex;gap:0;color:#4b5563;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.links a{padding:8px 16px;transition:color .2s}.links a:hover{color:var(--o)}
+.navcta{display:flex;align-items:center;gap:12px}
+.vbtn{display:inline-flex;align-items:center;gap:10px;padding:8px 20px;background:var(--o);color:#fff;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:background .2s}
+.vbtn:hover{background:var(--o2)}.vbtn i{width:1px;height:14px;background:rgba(255,255,255,.6)}
+.lang{font-size:12px;font-weight:600;letter-spacing:.12em;color:#6b7280;padding:4px 8px}
+.burger{display:none;background:none;border:0;padding:6px;cursor:pointer}
+.burger span{display:block;width:20px;height:2px;background:#374151;margin:4px 0}
+.fc{position:fixed;right:0;top:33%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:6px}
+.fc a{width:48px;height:48px;display:grid;place-items:center;background:var(--o);transition:background .2s}
+.fc a:hover{background:var(--o2)}
+@media (max-width:1023px){nav{height:56px}.logo img{height:46px}.links,.vbtn{display:none}.burger{display:block}.fc a{width:32px;height:32px}.fc svg{width:16px;height:16px}}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;overflow:clip;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;padding-top:68px}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.25) 35%,rgba(0,0,0,.88) 78%,#0b0b0c 100%)}
+.hero .w{position:relative}
+.hero h1{font-size:clamp(44px,6.6vw,112px);max-width:14ch;font-weight:700;margin-bottom:clamp(36px,4vw,56px)}
+.hero h1 em{font-style:normal;color:var(--o)}
+.hero p.sub{max-width:52ch;margin:24px 0 48px;color:rgba(255,255,255,.78);font-size:clamp(17px,1.3vw,20px)}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.14);margin-bottom:var(--pad)}
+.route{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:28px 32px;background:rgba(11,11,12,.72);backdrop-filter:blur(14px);transition:background .25s}
+.route:hover{background:rgba(11,11,12,.9)}
+.route.c{background:var(--o)}.route.c:hover{background:var(--o2)}
+.route .mono{opacity:.75;display:block;margin-bottom:10px}
+.route h3{font-size:clamp(24px,2.3vw,34px)}
+.route small{display:block;margin-top:6px;font-size:15px;opacity:.8}
+.route .circ{width:54px;height:54px;flex:none;border:1px solid rgba(255,255,255,.4);display:grid;place-items:center}
+
+/* LOGOS */
+.logos{padding:34px 0;border-bottom:1px solid var(--line);overflow:hidden;mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;align-items:center;gap:64px;width:max-content;animation:mq 50s linear infinite}
+.track img{height:56px;max-width:190px;width:auto;object-fit:contain;filter:grayscale(1);opacity:.75}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+section{padding:clamp(80px,10vw,140px) 0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:48px}
+.head h2{font-size:clamp(34px,4.4vw,64px);max-width:16ch}
+
+/* VACATURES */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.chip{padding:8px 14px;border:1px solid var(--line);font-size:14px;font-weight:500;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.vac{display:flex;flex-direction:column;justify-content:space-between;min-height:250px;padding:26px;background:var(--soft);transition:background .25s,transform .25s}
+.vac:hover{background:#ededeb;transform:translateY(-3px)}
+.vac .mono{color:var(--o)}
+.vac h3{font-size:23px;margin:14px 0 10px}
+.vac .meta{font-size:14px;color:var(--g)}
+.vac .go{display:flex;justify-content:space-between;align-items:center;margin-top:24px;font-weight:600;font-size:15px}
+
+/* OPDRACHTGEVERS */
+.dark{background:var(--ink);color:#fff}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.14)}
+.step{padding:34px 34px 0 0}
+.step+.step{padding-left:34px;border-left:1px solid rgba(255,255,255,.14)}
+.step .n{font-size:15px;font-weight:600;color:var(--o)}
+.step h3{font-size:28px;margin:16px 0 12px}
+.step p{color:rgba(255,255,255,.65);max-width:34ch}
+.split{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(32px,6vw,96px);align-items:end;margin-bottom:72px}
+.split p{color:rgba(255,255,255,.7);max-width:46ch}
+.disc{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.disc span{border:1px solid rgba(255,255,255,.2);padding:7px 12px;font-size:14px}
+
+/* CASES */
+.bento{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:auto auto;gap:16px}
+.case{padding:34px;background:var(--soft);display:flex;flex-direction:column;justify-content:space-between;min-height:260px;position:relative}
+.case.big{grid-row:span 2;background:#000 url(../pimg/offshore-1.webp) center/cover;color:#fff;min-height:540px}
+.case.big:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.85))}
+.case>*{position:relative}
+.case .k{font-size:clamp(40px,4.4vw,64px);font-weight:700;letter-spacing:-.04em;line-height:1}
+.case blockquote{font-size:clamp(22px,2vw,28px);font-weight:600;letter-spacing:-.02em;line-height:1.25;max-width:26ch}
+.case cite{font-style:normal;font-size:14px;color:var(--g);margin-top:20px;display:block}
+.case.big cite{color:rgba(255,255,255,.7)}
+.todo{position:absolute;top:14px;right:14px;background:#fff3c4;color:#6b5200;font:600 11px/1 "Geist Mono",monospace;padding:6px 8px;letter-spacing:.04em}
+
+/* TRUST */
+.trust{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.trust div{padding:34px 28px;background:#fff}
+.trust div+div{border-left:1px solid var(--line)}
+.trust b{display:block;font-size:clamp(40px,4vw,60px);letter-spacing:-.04em;line-height:1}
+.trust span{color:var(--g);font-size:15px}
+.certs{display:flex;gap:16px;margin-top:28px;align-items:center;flex-wrap:wrap}
+.certs a{display:flex;align-items:center;gap:14px;background:var(--ink);padding:14px 20px;color:#fff;font-size:14px;font-weight:500}
+.certs img{height:28px}
+
+/* TEAM */
+.team{display:grid;grid-template-columns:1fr 2fr;gap:clamp(32px,6vw,96px)}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.p img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(.15)}
+.p h3{font-size:20px;margin-top:14px}
+.p span{color:var(--g);font-size:14px}
+.p .wa{display:inline-flex;margin-top:12px;font-weight:600;font-size:14px;gap:8px;border-bottom:2px solid var(--o);padding-bottom:2px}
+
+/* CTA FOOT */
+.end{background:var(--o);color:#fff;padding:clamp(80px,9vw,130px) 0}
+.end .w{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.25)}
+.end a{background:var(--o);padding:8px 40px 8px 0;display:block}
+.end a+a{padding-left:40px}
+.end h2{font-size:clamp(34px,4vw,60px)}
+.end p{margin-top:14px;opacity:.85;max-width:36ch}
+.end .btn{margin-top:28px;background:#fff;color:var(--ink)}
+footer{background:var(--ink);color:rgba(255,255,255,.6);font-size:14px;padding:40px 0}
+
+@media (max-width:1000px){.links{display:none}.vgrid{grid-template-columns:1fr 1fr}.people{grid-template-columns:repeat(3,1fr)}.team{grid-template-columns:1fr}}
+@media (max-width:760px){
+ .navcta .ghost{display:none}
+ .routes,.steps,.split,.bento,.trust,.end .w{grid-template-columns:1fr}
+ .route{padding:22px}
+ .vgrid{grid-template-columns:1fr;}
+ .step,.step+.step{padding:26px 0;border-left:0;border-top:1px solid rgba(255,255,255,.14)}
+ .case.big{grid-row:auto;min-height:420px}
+ .trust div+div{border-left:0;border-top:1px solid var(--line)}
+ .people{grid-template-columns:1fr 1fr 1fr;gap:10px}.p h3{font-size:15px}.p span{display:none}
+ .end a,.end a+a{padding:28px 0}
+ .head{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.track{animation:none}}
+
+/* SECTOREN: desktop = fotopanelen die openschuiven, mobiel = story-slider */
+.sec{padding:0;background:#000;color:#fff}
+.sec .intro{padding:clamp(70px,8vw,120px) 0 40px}
+.sec .intro h2{font-size:clamp(34px,4.4vw,64px);max-width:18ch}
+.sec .intro p{color:rgba(255,255,255,.65);margin-top:16px;max-width:52ch}
+.acc{display:flex;height:min(78vh,720px);gap:2px}
+.pan{position:relative;flex:1;overflow:hidden;cursor:pointer;transition:flex .9s cubic-bezier(.7,0,.2,1)}
+.pan.on{flex:5}
+.pan img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15);filter:grayscale(.6) brightness(.55);transition:transform 6s ease-out,filter .9s}
+.pan.on img{transform:scale(1);filter:none}
+.pan:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.85))}
+.pan .nm{position:absolute;z-index:2;left:50%;bottom:34px;translate:-50% 0;writing-mode:vertical-rl;rotate:180deg;white-space:nowrap;font-weight:600;font-size:20px;letter-spacing:-.02em;transition:opacity .4s}
+.pan.on .nm{opacity:0}
+.pan .tx{position:absolute;z-index:2;left:clamp(24px,3vw,48px);right:24px;bottom:clamp(24px,3vw,44px);opacity:0;transform:translateY(20px);transition:opacity .5s .35s,transform .7s .35s}
+.pan.on .tx{opacity:1;transform:none}
+.pan .tx .mono{color:#fff;opacity:.85;border-left:3px solid var(--o);padding-left:8px}
+.pan .tx h3{font-size:clamp(36px,4.6vw,76px);margin:10px 0 12px}
+.pan .tx p{max-width:44ch;color:rgba(255,255,255,.8)}
+.pan .tx .roles{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pan .tx .roles span{background:rgba(255,255,255,.12);backdrop-filter:blur(8px);padding:6px 11px;font-size:13px}
+.pan .bar{position:absolute;z-index:3;left:0;top:0;height:3px;width:100%;background:var(--o);transform:scaleX(0);transform-origin:left}
+.pan.on .bar{animation:fill 5s linear forwards}
+.acc:hover .pan.on .bar{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+
+/* foto's in vacaturekaarten */
+.vac{padding:0;overflow:hidden}
+.vac .ph{aspect-ratio:16/10;overflow:hidden;margin-bottom:4px}
+.vac .ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.vac:hover .ph img{transform:scale(1.06)}
+.vac>div{padding:0 22px}.vac .go{padding:0 22px 22px}
+.dark.ph-bg{position:relative;background:#000}
+.dark.ph-bg:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.95) 30%,rgba(0,0,0,.6)),var(--bg,none) center/cover}
+.dark.ph-bg>.w{position:relative}
+.end a{position:relative;overflow:hidden}
+
+/* STORY-SLIDER (alleen mobiel): segmentbalk bovenaan, loopt zelf door, vasthouden = pauze */
+.segs{display:none}
+@media (max-width:760px){
+ .acc{display:none}
+ .st{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;margin-right:calc(-1*var(--pad));padding-right:var(--pad);background:none!important;border:0!important}
+ .st::-webkit-scrollbar{display:none}
+ .st>*{flex:0 0 84%;scroll-snap-align:start;min-width:0;border:0!important}
+ .st.full{margin:0;padding:0;gap:0}
+ .st.full>*{flex-basis:100%}
+ .segs{display:flex;gap:5px;margin:0 0 16px}
+ .segs i{flex:1;height:3px;background:rgba(127,127,127,.28);overflow:hidden;font-style:normal}
+ .segs i:before{content:"";display:block;height:100%;background:var(--o);transform:scaleX(0);transform-origin:left}
+ .segs i.done:before{transform:none}
+ .segs i.on:before{animation:fill var(--t,4.5s) linear forwards}
+ .hold .segs i.on:before{animation-play-state:paused}
+ .story-sec{position:relative}
+ .story-sec .segs{position:absolute;z-index:4;top:84px;left:20px;right:20px}
+ .ms .tx{text-shadow:0 1px 12px rgba(0,0,0,.5)}
+ .story-sec .segs i{background:rgba(255,255,255,.3)}
+ .ms{position:relative;height:82svh;overflow:hidden;color:#fff}
+ .ms img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.25) translate(3%,2%)}
+ .ms.act img{transform:scale(1) translate(0,0);transition:transform 6s ease-out}
+ .ms:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 45%,rgba(0,0,0,.9))}
+ .ms .tx{position:absolute;z-index:2;left:20px;right:20px;bottom:30px}
+ .ms .tx>*{opacity:0;transform:translateY(24px)}
+ .ms.act .tx>*{opacity:1;transform:none;transition:opacity .6s,transform .8s cubic-bezier(.22,1,.36,1)}
+ .ms.act .tx>*:nth-child(2){transition-delay:.12s}.ms.act .tx>*:nth-child(3){transition-delay:.24s}.ms.act .tx>*:nth-child(4){transition-delay:.36s}
+ .ms .mono{color:#fff;opacity:.9;border-left:3px solid var(--o);padding-left:8px}
+ .ms h3{font-size:46px;margin:8px 0 10px}
+ .ms p{color:rgba(255,255,255,.8);font-size:16px}
+ .ms .roles{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+ .ms .roles span{background:rgba(255,255,255,.14);backdrop-filter:blur(8px);padding:5px 10px;font-size:13px}
+ .ms .tap{position:absolute;z-index:3;top:0;bottom:0;width:35%}
+ .ms .tap.l{left:0}.ms .tap.r{right:0}
+ .vac{min-height:0}
+ .case.big{min-height:600px}
+}
+@media (min-width:761px){.mob{display:none}}
+
+
+/* GJIL contact */
+.gj{padding:clamp(80px,10vw,140px) 0;background:var(--soft)}
+.gj-in{width:calc(100% - 2*var(--pad));margin:0 auto;display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(32px,6vw,96px);align-items:center}
+.gj-ph{position:relative;overflow:hidden;aspect-ratio:1}
+.gj-ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s}
+.gj-ph:hover img{transform:scale(1.04)}
+.gj-ph:after{content:"";position:absolute;left:0;bottom:0;width:38%;height:6px;background:var(--o)}
+.gj-tx h2{font-size:clamp(38px,4.8vw,72px);max-width:13ch}
+.gj-tx p{color:var(--g);margin:22px 0 30px;max-width:46ch}
+.gj-who{border-left:3px solid var(--o);padding-left:14px;margin-bottom:28px}
+.gj-who b{display:block;font-size:22px;letter-spacing:-.02em}.gj-who span{color:var(--g);font-size:15px}
+.gj-btns{display:flex;flex-wrap:wrap;gap:10px}
+.gj-btns .btn.l{background:#fff}
+@media (max-width:760px){.gj-in{grid-template-columns:1fr}.gj-ph{aspect-ratio:4/5}.gj-btns .btn{width:100%;justify-content:center}}
+
+
+/* HERO SLIDE-IN: alles start buiten beeld, body.go laat het in volgorde binnenschuiven */
+.hero{background:#000}
+.hero .bg video{width:100%;height:100%;object-fit:cover;display:block}
+.hero .bg{position:absolute;inset:0;background:url(../hero.jpg) center/cover;transform:scale(1.25) translateX(6%);opacity:0;transition:transform 2.2s cubic-bezier(.16,1,.3,1),opacity 1.2s}
+.hero:before{z-index:1}.hero .w{z-index:2}
+body.go .hero .bg{transform:none;opacity:1}
+nav{transform:translateY(-110%);transition:transform .9s cubic-bezier(.16,1,.3,1) .9s,background .3s}
+body.go nav{transform:none}
+.hero h1{opacity:0;transform:translateX(-70vw);transition:opacity .7s .15s,transform 1.2s cubic-bezier(.16,1,.3,1) .15s}
+body.go .hero h1{opacity:1;transform:none}
+.hero .sub{opacity:0;transform:translateX(-60px);transition:opacity .8s .7s,transform 1s cubic-bezier(.16,1,.3,1) .7s}
+.route{opacity:0;transition:transform 1s cubic-bezier(.16,1,.3,1),opacity .6s,background .25s}
+.route:nth-child(1){transform:translateX(-100vw);transition-delay:.9s,.9s,0s}.route:nth-child(2){transform:translateX(100vw);transition-delay:1.05s,1.05s,0s}
+.routes{background:transparent!important;gap:2px}
+body.go .hero .sub,body.go .route{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.hero .bg,nav,.hero h1,.route{transition:none!important}}
+
+
+/* SECTOR SHOWCASE (desktop) */
+.sx{position:relative;height:max(100svh,720px);overflow:hidden;color:#fff}
+.sxbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity 1.4s ease,transform 7s cubic-bezier(.2,.6,.2,1)}
+.sxbg img.on{opacity:1;transform:scale(1)}
+.sx:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,10,.92) 0%,rgba(5,7,10,.7) 34%,rgba(5,7,10,.1) 62%,rgba(5,7,10,.45)),linear-gradient(0deg,rgba(5,7,10,.75),transparent 40%)}
+.sxin{position:relative;z-index:2;height:100%;width:calc(100% - 2*var(--pad));margin:0 auto;display:grid;grid-template-columns:1fr minmax(300px,420px);align-items:end;padding:clamp(60px,8vh,110px) 0}
+.sxl{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
+.sxl h2{font-size:clamp(16px,1.2vw,18px);font-weight:500;letter-spacing:.02em;color:rgba(255,255,255,.65)}
+.sxl ol{list-style:none;padding:0}
+.sxl li{position:relative;display:flex;align-items:baseline;gap:18px;padding:6px 0;cursor:pointer;font-size:clamp(28px,3.2vw,50px);font-weight:600;letter-spacing:-.04em;line-height:1.08;color:rgba(255,255,255,.28);transition:color .5s}
+.sxl li b{font:500 13px/1 "Geist Mono",monospace;letter-spacing:.06em;color:rgba(255,255,255,.4);width:26px;transform:translateY(-.9em)}
+.sxl li span{transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.sxl li:hover{color:rgba(255,255,255,.6)}
+.sxl li.on{color:#fff}.sxl li.on b{color:var(--o)}.sxl li.on span{transform:translateX(10px)}
+.sxl li em{position:absolute;left:44px;bottom:2px;height:2px;width:0;background:var(--o)}
+.sxl li.on em{animation:grow 6s linear forwards}
+.sx:hover li.on em{animation-play-state:paused}
+@keyframes grow{to{width:min(260px,40%)}}
+.sxr{display:grid;padding:28px;background:rgba(5,7,10,.55);backdrop-filter:blur(14px);border-top:2px solid var(--o)}
+.sxi{grid-area:1/1;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .7s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.sxi.on{opacity:1;transform:none;transition-delay:.2s}
+.sxi p{font-size:19px;line-height:1.5;color:rgba(255,255,255,.88);margin-bottom:18px}
+.sxi .roles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:28px}
+.sxi .roles span{border:1px solid rgba(255,255,255,.28);padding:7px 12px;font-size:13px;color:rgba(255,255,255,.9)}
+.sxr .btn{grid-row:2;justify-self:start}
+
+/* VACATURES: typografische lijst, foto zweeft mee met de muis */
+.vlist{border-top:1px solid var(--ink)}
+.vr{position:relative;display:grid;grid-template-columns:200px 1fr 280px 40px;align-items:center;gap:24px;padding:30px 0;border-bottom:1px solid var(--line);transition:padding .4s cubic-bezier(.16,1,.3,1)}
+.vr img{display:none}
+.vd{font:500 12px/1 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
+.vt{font-size:clamp(24px,2.4vw,38px);font-weight:600;letter-spacing:-.035em;line-height:1.1}
+.vm{color:var(--g);font-size:15px}
+.va{font-size:22px;justify-self:end;transition:transform .3s,color .3s}
+.vr:hover{padding-left:18px}
+.vr:hover .vt,.vr:hover .va{color:var(--o)}
+.vr:hover .va{transform:translateX(6px)}
+.vfloat{position:fixed;z-index:30;left:0;top:0;width:300px;aspect-ratio:4/3;box-shadow:0 30px 60px -20px rgba(5,7,10,.5);pointer-events:none;overflow:hidden;opacity:0;transform:translate(36px,-50%) scale(.85) rotate(-2deg);transition:opacity .3s,transform .4s cubic-bezier(.16,1,.3,1)}
+.vfloat.on{opacity:1;transform:translate(36px,-50%) scale(1) rotate(0)}
+.vfloat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.vfloat img.on{opacity:1}
+
+/* OPDRACHTGEVERS: cinematische fotoband die opent bij scrollen */
+#og{padding-top:0}
+.band{position:relative;height:clamp(260px,38vw,520px);overflow:hidden;margin-bottom:clamp(70px,8vw,120px);clip-path:inset(0 18% 0 18%);transition:clip-path 1.4s cubic-bezier(.16,1,.3,1)}
+.band img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 2.2s cubic-bezier(.16,1,.3,1)}
+.band:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,12,.15),transparent 40%,#0b0b0c)}
+.band.in{clip-path:inset(0 0 0 0)}.band.in img{transform:none}
+
+@media (max-width:760px){
+ .sx{display:none}
+ .vlist{border:0}
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--pad));padding-right:var(--pad)}
+ .chips::-webkit-scrollbar{display:none}
+ .chip{flex:none;white-space:nowrap}
+ .vr{isolation:isolate;display:flex!important;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:8px;min-height:440px;padding:22px!important;color:#fff;border:0;overflow:hidden}
+ .vr img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+ .vr:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 35%,rgba(5,7,10,.9))}
+ .vr .vd,.vr .vm{color:rgba(255,255,255,.75)}.vr .vt{font-size:28px}.vr .va{display:none}
+ .vfloat{display:none}
+ .band{clip-path:none;margin-bottom:56px}
+}
+@media (prefers-reduced-motion:reduce){.band{clip-path:none}.sxbg img{transition:opacity .3s}}
+
+.mmenu{position:absolute;top:100%;left:0;right:0;background:#fff;border-top:1px solid #f3f4f6;box-shadow:0 20px 40px rgba(0,0,0,.12);padding:8px var(--pad) 24px;display:flex;flex-direction:column}
+.mmenu[hidden]{display:none}
+.mmenu a{padding:14px 0;border-bottom:1px solid #f3f4f6;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4b5563}
+.mmenu a.vbtn{display:flex;justify-content:center;margin-top:18px;border:0;color:#fff;padding:14px}
+/* INTRO */
+#intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;overflow:hidden;transition:opacity .7s ease,visibility .7s}
+#intro.out{opacity:0;visibility:hidden}
+#intro .lg{position:relative;width:clamp(170px,26vw,320px);animation:lgIn .6s cubic-bezier(.22,1,.36,1) both,lgGrow 2.4s ease-out both}
+#intro .lg img{width:100%;display:block;filter:invert(1) url(#melt)}
+#intro .ring{position:absolute;left:50%;top:50%;width:0;height:0;animation:spin 9s linear infinite}
+#intro .ring i{position:absolute;font:300 30px/1 Geist,sans-serif;color:rgba(255,255,255,.75);font-style:normal;
+  transform:rotate(var(--a)) translateX(var(--r)) ;animation:fadeIn .8s var(--d) both}
+#intro .ring i b{display:block;font-weight:300;animation:spin 3s linear infinite reverse}
+#intro .ring i.o{color:var(--o)}
+#intro.melt .ring{transition:opacity .6s;opacity:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes lgIn{from{opacity:0;transform:scale(.92)}}
+@keyframes lgGrow{to{scale:1.1}}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
+
+
+/* ====================================================================== */
+/* BINNENPAGINA'S — zelfde taal als hierboven, geen enkele tag/pill       */
+/* ====================================================================== */
+
+/* actieve navlink: alleen oranje tekst, nooit een kader (regel 14) */
+.links a.on,.mmenu a.on{color:var(--o)}
+a:focus,button:focus{outline:none}
+a:focus-visible,button:focus-visible{outline:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.links a:focus-visible,.mmenu a:focus-visible{color:var(--o)}
+
+/* binnenpagina's hebben geen intro: de nav staat er meteen */
+body.sub nav{transform:none;transition:box-shadow .3s}
+
+/* FOOTER (zelfde op elke pagina) */
+footer{padding:clamp(56px,7vw,92px) 0 30px}
+.ft{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:clamp(28px,4vw,64px)}
+.ft-logo{height:50px;width:auto;display:block;margin-bottom:22px;filter:invert(1)}
+.ft .tg{color:#fff;font-size:18px;font-weight:600;letter-spacing:-.025em;margin-bottom:18px;max-width:20ch}
+.ft address{font-style:normal;line-height:1.95}
+.ft a{transition:color .2s}
+.ft a:hover,.ft-cert a:hover{color:var(--o)}
+.ft h3{font:500 12px/1 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#fff;margin-bottom:18px}
+.ft ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ft-cert{display:flex;align-items:center;gap:14px 30px;flex-wrap:wrap;margin-top:clamp(40px,5vw,66px);padding-top:28px;border-top:1px solid rgba(255,255,255,.14)}
+.ft-cert h3{margin:0;flex-basis:100%}
+.ft-cert a,.ft-cert span{display:inline-flex;align-items:center;gap:12px}
+.ft-cert img{height:26px;width:auto}
+.ft-bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:30px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
+@media (max-width:900px){.ft{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.ft{grid-template-columns:1fr}}
+
+/* FOTO-HERO (regel 7) */
+.phero{position:relative;overflow:hidden;overflow:clip;background:#000;color:#fff;min-height:min(76svh,740px);display:flex;flex-direction:column;justify-content:flex-end;padding:calc(68px + clamp(70px,11vw,150px)) 0 clamp(44px,6vw,86px)}
+.phero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.14);transition:opacity 1.2s,transform 2.4s cubic-bezier(.16,1,.3,1)}
+body.go .phero>img{opacity:1;transform:none}
+.phero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.25) 38%,rgba(0,0,0,.82) 82%,#0b0b0c 100%)}
+.phero .w{position:relative;z-index:2}
+.phero .mono{display:block;color:#fff;opacity:.9;border-left:3px solid var(--o);padding-left:10px}
+.phero h1{font-size:clamp(40px,6.2vw,104px);max-width:15ch;margin-top:18px;opacity:0;transform:translateX(-45vw);transition:opacity .7s .1s,transform 1.1s cubic-bezier(.16,1,.3,1) .1s}
+body.go .phero h1{opacity:1;transform:none}
+.phero h1 em{font-style:normal;color:var(--o)}
+.phero .sub{max-width:54ch;margin-top:24px;color:rgba(255,255,255,.8);font-size:clamp(17px,1.3vw,20px);opacity:0;transform:translateX(-50px);transition:opacity .8s .5s,transform 1s cubic-bezier(.16,1,.3,1) .5s}
+body.go .phero .sub{opacity:1;transform:none}
+.pmeta{display:flex;flex-wrap:wrap;gap:10px 0;margin-top:28px;font:500 12px/1.4 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);opacity:0;transform:translateX(-40px);transition:opacity .8s .65s,transform 1s cubic-bezier(.16,1,.3,1) .65s}
+body.go .phero .pmeta{opacity:1;transform:none}
+.pmeta span:not(:last-child):after{content:"\00b7";margin:0 14px;color:var(--o)}
+@media (prefers-reduced-motion:reduce){.phero>img,.phero h1,.phero .sub,.pmeta{transition:none!important}}
+
+/* intro-tekst van een pagina */
+.lead{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,6vw,96px);align-items:start}
+.lead h2{font-size:clamp(28px,3.4vw,50px);max-width:18ch}
+.lead p{color:var(--g);max-width:52ch}
+.dark .lead p{color:rgba(255,255,255,.7)}
+.lead p+p{margin-top:20px}
+@media (max-width:760px){.lead{grid-template-columns:1fr}}
+
+/* GROTE GENUMMERDE RIJEN */
+.nrows{border-top:1px solid var(--line)}
+.nrow{display:grid;grid-template-columns:76px minmax(0,1fr) minmax(0,420px);gap:clamp(20px,4vw,64px);align-items:start;padding:clamp(34px,5vw,70px) 0;border-bottom:1px solid var(--line)}
+.nrow .n{font:500 13px/1 "Geist Mono",monospace;letter-spacing:.08em;color:var(--o);padding-top:12px}
+.nrow h3{font-size:clamp(26px,3.2vw,48px);max-width:17ch}
+.nrow>div>p{color:var(--g);margin-top:16px;max-width:48ch}
+.nrow .ph{overflow:hidden;aspect-ratio:4/3;background:#000}
+.nrow .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
+.nrow:hover .ph img{transform:scale(1.06)}
+.nrow .fl{margin-top:24px}
+.dark .nrows,.dark .nrow{border-color:rgba(255,255,255,.14)}
+.dark .nrow>div>p{color:rgba(255,255,255,.68)}
+@media (max-width:900px){.nrow{grid-template-columns:56px minmax(0,1fr)}.nrow .ph{grid-column:1/-1;order:-1;margin-bottom:8px;aspect-ratio:16/10}}
+
+/* FEATURE-LIJST: typografisch, geen pills (regel 5) */
+.fl{list-style:none;padding:0;margin:0}
+.fl li{position:relative;padding:12px 0 12px 28px;border-bottom:1px solid var(--line);font-size:16px}
+.fl li:first-child{border-top:1px solid var(--line)}
+.fl li:before{content:"";position:absolute;left:0;top:22px;width:14px;height:1px;background:var(--o)}
+.dark .fl li{border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.78)}
+
+/* GROTE TYPOGRAFISCHE LIJST */
+.blist{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.blist li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:16px;padding:20px 0;border-bottom:1px solid var(--line);font-size:clamp(19px,1.9vw,27px);font-weight:600;letter-spacing:-.03em;line-height:1.25}
+.blist li b{font:500 12px/1 "Geist Mono",monospace;letter-spacing:.08em;color:var(--o);padding-top:9px}
+.dark .blist,.dark .blist li{border-color:rgba(255,255,255,.14)}
+
+/* STICKY FOTO + MEELOPENDE TEKST */
+.sticky{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,96px);align-items:start}
+.sticky>.ph{position:sticky;top:96px;overflow:hidden;aspect-ratio:3/4;background:#000}
+.sticky>.ph img{width:100%;height:100%;object-fit:cover}
+.sticky .tx>*+*{margin-top:26px}
+.sticky .tx p{color:var(--g)}
+.dark .sticky .tx p{color:rgba(255,255,255,.7)}
+.sticky .tx h2{font-size:clamp(28px,3.4vw,52px);max-width:16ch}
+@media (max-width:860px){.sticky{grid-template-columns:1fr}.sticky>.ph{position:static;aspect-ratio:16/10}}
+
+/* TWEE GROTE FOTOKAARTEN */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.duo>*{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:400px;padding:clamp(24px,3vw,38px);color:#fff;background:#000;overflow:hidden}
+.duo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
+.duo>*:hover img{transform:scale(1.06)}
+.duo>*:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.85))}
+.duo>*>*{position:relative;z-index:2}
+.duo h3{font-size:clamp(26px,2.6vw,38px);margin:12px 0 10px;max-width:14ch}
+.duo p{color:rgba(255,255,255,.78);max-width:40ch}
+.duo .go{margin-top:22px;font-weight:600;display:inline-flex;gap:10px;align-items:center}
+.duo .mono{color:#fff;opacity:.85;border-left:3px solid var(--o);padding-left:9px}
+@media (max-width:760px){.duo{grid-template-columns:1fr}}
+
+/* ARTIKELTEKST */
+.prose{max-width:70ch}
+.prose p{margin-top:22px;font-size:18px}
+.prose p:first-child{margin-top:0}
+.prose h2{font-size:clamp(24px,2.6vw,36px);margin-top:46px}
+.prose ul{list-style:none;padding:0;margin-top:24px}
+.prose li{position:relative;padding:11px 0 11px 28px;border-bottom:1px solid var(--line)}
+.prose li:first-child{border-top:1px solid var(--line)}
+.prose li:before{content:"";position:absolute;left:0;top:21px;width:14px;height:1px;background:var(--o)}
+.prose strong{font-weight:600}
+
+/* ZIJKAART (vacature, artikel) */
+.aside{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start}
+.card{position:sticky;top:96px;background:var(--soft);padding:clamp(24px,3vw,32px)}
+.card h3{font-size:24px}
+.card p{color:var(--g);font-size:15px;margin-top:12px}
+.card .btn{width:100%;justify-content:center;margin-top:8px}
+.card .btn+.btn{margin-top:10px}
+.card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px 20px;margin:22px 0 24px;font-size:15px}
+.card dt{font:500 11px/1.7 "Geist Mono",monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--g)}
+.card dd{margin:0;font-weight:500}
+@media (max-width:1000px){.aside{grid-template-columns:1fr}.card{position:static}}
+
+/* FORMULIEREN (regel 10: versturen niets) */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.f{display:flex;flex-direction:column;gap:7px;min-width:0}
+.f.full{grid-column:1/-1}
+.f label{font:500 11px/1 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
+.f input,.f select,.f textarea{font:inherit;font-size:16px;padding:14px 15px;border:1px solid var(--line);background:#fff;border-radius:0;color:inherit;width:100%;max-width:100%}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--ink)}
+.f textarea{min-height:150px;resize:vertical}
+.f input[type=file]{background:var(--soft);padding:13px}
+.f small{color:var(--g);font-size:13px}
+.f input[readonly]{background:var(--soft);color:var(--g)}
+.form .btn{grid-column:1/-1;justify-self:start}
+.note{grid-column:1/-1;border-left:3px solid var(--o);background:var(--soft);padding:15px 18px;font-size:15px}
+.note a{text-decoration:underline;font-weight:600}
+.note[hidden]{display:none}
+.prefill{border-left:3px solid var(--o);padding:12px 16px;background:var(--soft);margin-bottom:26px;font-size:15px}
+.prefill[hidden]{display:none}
+@media (max-width:760px){.form{grid-template-columns:1fr}.form .btn{width:100%;justify-content:center}}
+
+/* TABS (geen kaders, alleen een oranje onderstreping) */
+.tabs{display:flex;gap:30px;border-bottom:1px solid var(--line);margin-bottom:clamp(32px,4vw,52px)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:0 0 16px;font:600 16px/1 inherit;color:var(--g);cursor:pointer;transition:color .2s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--o)}
+[data-pane][hidden]{display:none}
+
+/* ZOEKBALK + TELLER vacaturelijst */
+.vsearch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin-bottom:22px}
+.vsearch input{font:inherit;font-size:17px;padding:16px 18px;border:1px solid var(--line);background:#fff;width:100%;border-radius:0}
+.vsearch input:focus{outline:none;border-color:var(--ink)}
+.vcount{font:500 12px/1 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--g);white-space:nowrap}
+.vcount b{color:var(--o)}
+.vr[hidden]{display:none!important}
+.vempty{padding:40px 0;color:var(--g)}
+.vempty[hidden]{display:none}
+@media (max-width:560px){.vsearch{grid-template-columns:1fr}}
+
+/* TEAMKAARTEN */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px)}
+.pgrid .p a{display:block;font-size:14px;font-weight:600;margin-top:6px}
+.pgrid .p a:hover{color:var(--o)}
+.pgrid .p .rl{color:var(--g);font-size:14px;display:block;margin-top:2px}
+.dark .pgrid .p .rl{color:rgba(255,255,255,.6)}
+@media (max-width:760px){.pgrid{grid-template-columns:1fr}}
+
+/* kleine hulpklassen */
+.tight{padding-top:0}
+.mt{margin-top:clamp(32px,4vw,56px)}
+.dark h2,.dark h3{color:#fff}
+.dark .head h2{color:#fff}
+.dark .btn.l{border-color:rgba(255,255,255,.3);color:#fff}
+.dark .btn.l:hover{border-color:#fff}
+.dark .vlist{border-top-color:rgba(255,255,255,.3)}
+.dark .vr{border-bottom-color:rgba(255,255,255,.14)}
+.dark .vm,.dark .vd{color:rgba(255,255,255,.6)}
+.quote{font-size:clamp(22px,2.4vw,34px);font-weight:600;letter-spacing:-.025em;line-height:1.3;max-width:28ch}
+.quote cite{display:block;font-style:normal;font-size:14px;font-weight:400;color:var(--g);margin-top:20px;letter-spacing:0}
+.dark .quote cite{color:rgba(255,255,255,.6)}
+"""
+
+# --------------------------------------------------------------------------
+# SHARED_JS = de scripts uit index.html, nu defensief (elke pagina laadt ze).
+# --------------------------------------------------------------------------
+SHARED_JS = r"""// Gedeelde scripts voor alle previewpagina's. Gegenereerd door build.py.
+const VACT=__VACT__;
+
+(()=>{const track=document.getElementById("track");if(!track)return;
+ const L="bilfinger smulders damen deme ihc intero J-de-jonge kiwa hollandia one-dyas elia feadship mercon verwater sew spie strukton van-oord im-offshore robust-structures".split(" ");
+ const h=L.map(s=>`<img src="https://www.q4s.nl/logos/${s}.svg" alt="${s}">`).join("");
+ track.innerHTML=h+h.replace(/<img/g,'<img aria-hidden="true"');})();
+
+(()=>{const nav=document.getElementById("nav"),top=document.querySelector(".hero h1,.phero h1");if(!nav||!top)return;
+ new IntersectionObserver(([e])=>nav.classList.toggle("solid",!e.isIntersecting),{rootMargin:"-80px 0px 0px 0px"}).observe(top);})();
+
+// Intro: logo + draaiende plusjes, logo smelt weg, site komt op. Eén keer per sessie, klik = overslaan.
+(()=>{
+  const intro=document.getElementById("intro");
+  const reveal=()=>requestAnimationFrame(()=>document.body.classList.add("go"));
+  if(!intro){reveal();return}
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.q4sIntro){intro.remove();reveal();return}
+  sessionStorage.q4sIntro=1;
+  const ring=intro.querySelector(".ring");
+  [[0,170],[33,240],[70,150],[105,290],[140,200],[180,165],[215,260],[250,185],[290,230],[325,155],[20,330],[200,340]].forEach(([a,r],k)=>{
+    const i=document.createElement("i");if(k%5==2)i.className="o";
+    i.style.setProperty("--a",a+"deg");i.style.setProperty("--r",`min(${r}px,${r/4.2}vw)`);i.style.setProperty("--d",(k*.06)+"s");
+    i.innerHTML="<b>+</b>";ring.append(i)});
+  const disp=document.getElementById("disp"),img=intro.querySelector(".lg");let done=false;
+  const end=()=>{if(done)return;done=true;intro.classList.add("out");reveal();setTimeout(()=>intro.remove(),800)};
+  setTimeout(()=>{intro.classList.add("melt");const t0=performance.now();
+    (function f(t){const p=Math.min((t-t0)/900,1);disp.setAttribute("scale",(p*p*160).toFixed(1));img.style.opacity=1-p;
+      if(p<1&&!done)requestAnimationFrame(f)})(t0);
+    setTimeout(end,650)},1700);
+  intro.addEventListener("click",end);
+})();
+
+
+// Sectorshowcase: loopt elke 6s door, hover/klik op een naam = die sector
+(()=>{const root=document.getElementById("sx");if(!root)return;
+ const li=[...root.querySelectorAll("li")],bg=[...root.querySelectorAll(".sxbg img")],inf=[...root.querySelectorAll(".sxi")];
+ const set=k=>[li,bg,inf].forEach(l=>l.forEach((e,j)=>e.classList.toggle("on",j===k)));
+ li.forEach((e,k)=>{e.addEventListener("mouseenter",()=>set(k));e.addEventListener("click",()=>set(k));
+   e.querySelector("em").addEventListener("animationend",()=>set((k+1)%li.length))});})();
+
+// Vacaturelijst: foto zweeft mee met de muis (alleen met muis)
+(()=>{const fl=document.getElementById("vfloat");if(!fl||!matchMedia("(hover:hover)").matches)return;
+ const rows=[...document.querySelectorAll(".vr")].filter(r=>r.querySelector("img"));
+ if(!rows.length)return;
+ rows.forEach(r=>{const i=r.querySelector("img").cloneNode();i.loading="eager";fl.append(i)});
+ const imgs=[...fl.children];let x=0,y=0,cx=0,cy=0,raf=0;
+ const loop=()=>{cx+=(x-cx)*.15;cy+=(y-cy)*.15;fl.style.left=cx+"px";fl.style.top=cy+"px";raf=requestAnimationFrame(loop)};
+ rows.forEach((r,k)=>{r.addEventListener("mouseenter",e=>{if(!fl.classList.contains("on")){cx=e.clientX;cy=e.clientY}
+   fl.classList.add("on");imgs.forEach((im,j)=>im.classList.toggle("on",j===k));if(!raf)loop()});
+   r.addEventListener("mouseleave",()=>{fl.classList.remove("on")})});
+ addEventListener("pointermove",e=>{x=e.clientX;y=e.clientY},{passive:true});})();
+
+// Fotoband opent zodra hij in beeld komt
+(()=>{const bands=document.querySelectorAll(".band");if(!bands.length)return;
+ const io=new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");o.unobserve(e.target)}}),{threshold:.25});
+ bands.forEach(b=>io.observe(b));})();
+
+// Story-sliders (mobiel): segmentbalk, loopt zelf door, vasthouden = pauze, swipen mag altijd
+(()=>{const mq=matchMedia("(max-width:760px)"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ document.querySelectorAll("[data-story]").forEach(tr=>{
+  const sl=[...tr.children],segs=document.createElement("div");segs.className="segs";
+  if(!sl.length)return;
+  segs.innerHTML=sl.map(()=>"<i></i>").join("");tr.before(segs);
+  const box=tr.parentElement,bars=[...segs.children];if(tr.dataset.t)segs.style.setProperty("--t",tr.dataset.t);
+  let cur=-1;
+  const set=k=>{if(k===cur)return;cur=k;bars.forEach((b,j)=>{b.className=j<k?"done":""});
+    void bars[k].offsetWidth;if(!still)bars[k].className="on";sl.forEach((s,j)=>s.classList.toggle("act",j===k))};
+  const go=k=>{k=(k+sl.length)%sl.length;tr.scrollTo({left:sl[k].offsetLeft-tr.offsetLeft-parseFloat(getComputedStyle(tr).paddingLeft||0),behavior:"smooth"});set(k)};
+  bars.forEach((b,k)=>b.addEventListener("animationend",()=>{if(k===cur&&mq.matches)go(k+1)}));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(sl.indexOf(e.target))}),{root:tr,threshold:.6});
+  const on=()=>{tr.classList.toggle("st",mq.matches);if(mq.matches){sl.forEach(s=>io.observe(s));if(cur<0)set(0)}else io.disconnect()};
+  mq.addEventListener("change",on);on();
+  tr.addEventListener("touchstart",()=>box.classList.add("hold"),{passive:true});
+  tr.addEventListener("touchend",()=>box.classList.remove("hold"));
+  new IntersectionObserver(([e])=>box.classList.toggle("hold",!e.isIntersecting)).observe(tr);
+  tr.querySelectorAll(".tap").forEach(t=>t.addEventListener("click",()=>go(cur+(t.classList.contains("r")?1:-1))));
+ });})();
+
+addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;v.src="media/hero.mp4";v.play().catch(()=>{})});
+
+(()=>{const b=document.querySelector(".burger"),m=document.getElementById("mmenu");if(!b||!m)return;
+ b.addEventListener("click",()=>{const o=m.hidden;m.hidden=!o;b.setAttribute("aria-expanded",o)});
+ m.addEventListener("click",e=>{if(e.target.closest("a")){m.hidden=true;b.setAttribute("aria-expanded","false")}});})();
+
+// Vacaturefilter: zoekveld + disciplinerij werken op de typografische rijen
+(()=>{const root=document.getElementById("vfilter");if(!root)return;
+ const q=root.querySelector("input"),chips=[...root.querySelectorAll(".chip")],
+  rows=[...document.querySelectorAll("#vlist .vr")],cnt=document.getElementById("vcount"),
+  empty=document.getElementById("vempty");
+ let disc="";
+ const apply=()=>{const t=q.value.trim().toLowerCase();let n=0;
+  rows.forEach(r=>{const ok=(!disc||r.dataset.d===disc)&&(!t||r.dataset.q.includes(t));
+   r.hidden=!ok;if(ok)n++});
+  cnt.textContent=n;empty.hidden=n>0};
+ q.addEventListener("input",apply);
+ chips.forEach(c=>c.addEventListener("click",()=>{disc=c.dataset.d||"";
+  chips.forEach(x=>x.classList.toggle("on",x===c));apply()}));
+ apply();})();
+
+// Tabs kandidaat / opdrachtgever (#opdrachtgever opent de tweede tab)
+(()=>{const t=document.getElementById("tabs");if(!t)return;
+ const btns=[...t.querySelectorAll("button")],panes=[...document.querySelectorAll("[data-pane]")];
+ const go=k=>{btns.forEach((b,j)=>b.setAttribute("aria-selected",j===k));
+  panes.forEach((p,j)=>{p.hidden=j!==k})};
+ btns.forEach((b,k)=>b.addEventListener("click",()=>{go(k);
+  history.replaceState(null,"",k?"#opdrachtgever":location.pathname+location.search)}));
+ go(location.hash==="#opdrachtgever"?1:0);})();
+
+// ?vacature=<slug> vult de functietitel voor
+(()=>{const w=document.getElementById("prefill");if(!w)return;
+ const slug=new URLSearchParams(location.search).get("vacature"),title=slug&&VACT[slug];
+ if(!title)return;
+ w.hidden=false;w.querySelector("b").textContent=title;
+ const f=document.getElementById("f-vacature");if(f)f.value=title;})();
+
+// Regel 10: formulieren versturen niets in de preview
+document.querySelectorAll("form[data-preview]").forEach(f=>{
+ f.addEventListener("submit",e=>{e.preventDefault();
+  const n=f.querySelector(".note");if(!n)return;
+  n.hidden=false;n.scrollIntoView({block:"center",behavior:"smooth"})});
+});
+"""
+
+if __name__ == "__main__":
+    main()
