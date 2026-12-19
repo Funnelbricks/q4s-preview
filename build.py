@@ -1702,6 +1702,7 @@ nav .w{display:flex;align-items:center;justify-content:space-between;gap:24px;ma
 .logos{padding:34px 0;border-bottom:1px solid var(--line);overflow:hidden;mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .track{display:flex;align-items:center;gap:64px;width:max-content;animation:mq 50s linear infinite}
 .track img{height:56px;max-width:190px;width:auto;object-fit:contain;filter:grayscale(1);opacity:.75}
+.track img.own{height:26px;max-width:150px;opacity:.5}
 @keyframes mq{to{transform:translateX(-50%)}}
 
 section{padding:clamp(80px,10vw,140px) 0}
@@ -2246,7 +2247,8 @@ const VACT=__VACT__;
 
 (()=>{const track=document.getElementById("track");if(!track)return;
  const L="bilfinger smulders damen deme ihc intero J-de-jonge kiwa hollandia one-dyas elia feadship mercon verwater sew spie strukton van-oord im-offshore robust-structures".split(" ");
- const h=L.map(s=>`<img src="https://www.q4s.nl/logos/${s}.svg" alt="${s}">`).join("");
+ const own=new URL("logos/",document.querySelector('script[src$="assets/site.js"]').src);
+ const h=L.map(s=>`<img src="https://www.q4s.nl/logos/${s}.svg" alt="${s}">`).join("")+["oceanco","mercury"].map(s=>`<img class="own" src="${own}${s}.png" alt="${s}">`).join("");
  track.innerHTML=h+h.replace(/<img/g,'<img aria-hidden="true"');})();
 
 (()=>{const nav=document.getElementById("nav"),top=document.querySelector(".hero h1,.phero h1");if(!nav||!top)return;

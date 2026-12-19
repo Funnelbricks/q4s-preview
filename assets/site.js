@@ -3,7 +3,8 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
 
 (()=>{const track=document.getElementById("track");if(!track)return;
  const L="bilfinger smulders damen deme ihc intero J-de-jonge kiwa hollandia one-dyas elia feadship mercon verwater sew spie strukton van-oord im-offshore robust-structures".split(" ");
- const h=L.map(s=>`<img src="https://www.q4s.nl/logos/${s}.svg" alt="${s}">`).join("");
+ const own=new URL("logos/",document.querySelector('script[src$="assets/site.js"]').src);
+ const h=L.map(s=>`<img src="https://www.q4s.nl/logos/${s}.svg" alt="${s}">`).join("")+["oceanco","mercury"].map(s=>`<img class="own" src="${own}${s}.png" alt="${s}">`).join("");
  track.innerHTML=h+h.replace(/<img/g,'<img aria-hidden="true"');})();
 
 (()=>{const nav=document.getElementById("nav"),top=document.querySelector(".hero h1,.phero h1");if(!nav||!top)return;
