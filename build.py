@@ -437,26 +437,52 @@ def footer(depth: int) -> str:
                        for label, href in items)
         return f'<div><h3>{esc(title)}</h3><ul>{rows}</ul></div>'
 
+    disciplines = sorted({v["disciplineLabel"] for v in VAC if v.get("disciplineLabel")})
+    opts = "".join(f"<option>{esc(d)}</option>" for d in disciplines)
     return f"""<footer><div class="w">
+  <div class="ft-news">
+    <div class="ft-news-tx">
+      <span class="mono">Vacature-alert &amp; nieuwsbrief</span>
+      <h2>Nieuwe vacatures direct in je inbox.</h2>
+      <p>Als eerste weten wanneer er een project in jouw vak opengaat. Geen spam, afmelden met één klik.</p>
+    </div>
+    <form class="ft-form" data-preview>
+      <div class="ft-row">
+        <label class="sr" for="ft-email">E-mailadres</label>
+        <input id="ft-email" name="email" type="email" placeholder="jouw@email.nl" autocomplete="email" required>
+        <label class="sr" for="ft-vak">Vakgebied</label>
+        <select id="ft-vak" name="vakgebied"><option value="">Alle vakgebieden</option>{opts}</select>
+        <button class="btn o" type="submit">Aanmelden <span class="arr">&rarr;</span></button>
+      </div>
+      <div class="ft-opts">
+        <label><input type="checkbox" name="alerts" checked> Vacature-alerts</label>
+        <label><input type="checkbox" name="nieuwsbrief"> Nieuwsbrief (maandelijks)</label>
+      </div>
+      <div class="ts"><div class="cf-turnstile" data-sitekey="{TURNSTILE_KEY}" data-language="nl" data-theme="dark" data-appearance="interaction-only"></div><p class="verify" hidden role="alert">{esc(NL["contact"]["form"]["verify"])}</p></div>
+      {preview_note("https://www.q4s.nl/nl/vacatures")}
+    </form>
+  </div>
   <div class="ft">
-    <div>
+    <div class="ft-brand">
       <img class="ft-logo" src="{LOGO}" alt="Q4S Project Partners">
-      <p class="tg">{esc(f["tagline"])}</p>
-      <address>{esc(f["company"])}<br>{esc(f["address"])}<br>{esc(f["netherlands"])}<br>
-        <a href="mailto:{esc(f["email"])}">{esc(f["email"])}</a><br>
-        <a href="tel:+31857826818">{esc(f["phone"])}</a><br>
-        {esc(f["kvk"])}<br>{esc(f["btw"])}</address>
+      <p class="tg">Elk project begint met de juiste mensen.</p>
+      <div class="ft-cert">
+        <a href="https://www.q4s.nl/SNA_VerklaringVanRegistratie.pdf" target="_blank" rel="noopener" title="SNA-geregistreerd (NEN 4400-1)"><img src="https://www.q4s.nl/logos/cert/sna-white.png" alt="SNA-geregistreerd, NEN 4400-1"></a>
+        <a href="https://docs.google.com/viewerng/viewer?url=http://q4s.nl/onewebmedia/Signed_Cert_276993-2018-ASCC-NLD-RvA_ENG-20220210-20220211082743.pdf&amp;_r=1" target="_blank" rel="noopener" title="VCU-gecertificeerd"><img src="https://www.q4s.nl/logos/cert/vcu-white.png" alt="VCU-gecertificeerd"></a>
+        <a href="https://docs.google.com/viewerng/viewer?url=http://q4s.nl/onewebmedia/ISO-9001-251980-2017-AQ-NLD-RvA-3-en-US-20240131-20240131144352.pdf" target="_blank" rel="noopener" title="ISO 9001:2015, DNV"><img src="https://www.q4s.nl/logos/cert/dnv-white.png" alt="ISO 9001:2015 gecertificeerd door DNV"></a>
+      </div>
     </div>
     {column(f["links"]["title"], nav_links)}
     {column(f["forEmployers"]["title"], employers)}
     {column(f["forCandidates"]["title"], candidates)}
+    <div class="ft-contact"><h3>Contact</h3>
+      <a class="big" href="tel:+31857826818">{esc(f["phone"])}</a>
+      <a class="big" href="mailto:{esc(f["email"])}">{esc(f["email"])}</a>
+      <address>{esc(f["company"])}<br>{esc(f["address"])}</address>
+      <a class="ft-li" href="https://www.linkedin.com/company/q4s/" target="_blank" rel="noopener">LinkedIn <span class="arr">&rarr;</span></a>
+    </div>
   </div>
-  <div class="ft-cert">
-    <a href="https://www.q4s.nl/SNA_VerklaringVanRegistratie.pdf" target="_blank" rel="noopener" title="SNA-geregistreerd (NEN 4400-1)"><img src="https://www.q4s.nl/logos/cert/sna-white.png" alt="SNA-geregistreerd, NEN 4400-1"></a>
-    <a href="https://docs.google.com/viewerng/viewer?url=http://q4s.nl/onewebmedia/Signed_Cert_276993-2018-ASCC-NLD-RvA_ENG-20220210-20220211082743.pdf&amp;_r=1" target="_blank" rel="noopener" title="VCU-gecertificeerd"><img src="https://www.q4s.nl/logos/cert/vcu-white.png" alt="VCU-gecertificeerd"></a>
-    <a href="https://docs.google.com/viewerng/viewer?url=http://q4s.nl/onewebmedia/ISO-9001-251980-2017-AQ-NLD-RvA-3-en-US-20240131-20240131144352.pdf" target="_blank" rel="noopener" title="ISO 9001:2015, DNV"><img src="https://www.q4s.nl/logos/cert/dnv-white.png" alt="ISO 9001:2015 gecertificeerd door DNV"></a>
-  </div>
-  <div class="ft-bot"><span>{esc(f["copyright"].replace("{year}", str(YEAR)))}</span><a class="fb" href="https://funnelbricks.vercel.app" target="_blank" rel="noopener"><span>Gemaakt door</span><img src="{rel(depth)}assets/funnelbricks-wit.svg" alt="Funnelbricks"></a></div>
+  <div class="ft-bot"><span>{esc(f["copyright"].replace("{year}", str(YEAR)))} &middot; {esc(f["kvk"])} &middot; {esc(f["btw"])}</span><a class="fb" href="https://funnelbricks.vercel.app" target="_blank" rel="noopener"><span>Gemaakt door</span><img src="{rel(depth)}assets/funnelbricks-wit.svg" alt="Funnelbricks"></a></div>
 </div></footer>"""
 
 
@@ -583,7 +609,6 @@ def doc(*, depth: int, title: str, description: str, body: str,
               f'data-language="nl" data-theme="light"></div>'
               f'<p class="verify" hidden role="alert">{esc(NL["contact"]["form"]["verify"])}</p></div>')
         body = re.sub(r'(<button class="btn[^"]*" type="submit">)', ts + r"\1", body)
-        head_extra += '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>\n'
     return f"""<!doctype html>
 <html lang="nl">
 <head>
@@ -596,7 +621,8 @@ def doc(*, depth: int, title: str, description: str, body: str,
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{r}assets/site.css">
-{head_extra}</head>
+{head_extra}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
 <body{cls}>
 {nav(depth, active)}
 {SIDE_BUTTONS}
@@ -2033,22 +2059,48 @@ a:focus-visible,button:focus-visible{outline:none;text-decoration:underline;text
 body.sub nav{transform:none;transition:box-shadow .3s}
 
 /* FOOTER (zelfde op elke pagina) */
-footer{padding:clamp(56px,7vw,92px) 0 30px}
-.ft{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:clamp(28px,4vw,64px)}
-.ft-logo{height:50px;width:auto;display:block;margin-bottom:22px;filter:invert(1)}
-.ft .tg{color:#fff;font-size:18px;font-weight:600;letter-spacing:-.025em;margin-bottom:18px;max-width:20ch}
-.ft address{font-style:normal;line-height:1.95}
+footer{padding:0 0 28px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* nieuwsbrief / vacature-alert */
+.ft-news{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,80px);align-items:center;padding:clamp(56px,7vw,96px) 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.ft-news .mono{color:var(--o)}
+.ft-news h2{color:#fff;font-size:clamp(30px,3.4vw,52px);margin:14px 0 14px;max-width:16ch}
+.ft-news p{max-width:44ch}
+.ft-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;border:1px solid rgba(255,255,255,.22);transition:border-color .3s}
+.ft-row:focus-within{border-color:var(--o)}
+.ft-row input,.ft-row select{font:inherit;font-size:16px;color:#fff;background:transparent;border:0;padding:18px 18px;min-width:0;outline:none}
+.ft-row select{border-left:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.75);cursor:pointer}
+.ft-row select option{color:var(--ink)}
+.ft-row input::placeholder{color:rgba(255,255,255,.4)}
+.ft-row .btn{border-radius:0}
+.ft-opts{display:flex;gap:24px;flex-wrap:wrap;margin-top:16px;font-size:14px}
+.ft-opts label{display:inline-flex;align-items:center;gap:9px;cursor:pointer;color:rgba(255,255,255,.75)}
+.ft-opts input{accent-color:var(--o);width:16px;height:16px}
+.ft-form .ts{margin-top:14px;min-height:0}
+.ft-form .note{margin-top:14px;background:rgba(255,255,255,.06);color:#fff}
+/* kolommen */
+.ft{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,.9fr)) minmax(0,1.3fr);gap:clamp(24px,3.5vw,56px);padding-top:clamp(48px,6vw,80px)}
+.ft-logo{height:54px;width:auto;display:block;margin-bottom:20px;filter:invert(1)}
+.ft .tg{color:#fff;font-size:19px;font-weight:600;letter-spacing:-.025em;margin-bottom:28px;max-width:18ch;line-height:1.3}
+.ft address{font-style:normal;line-height:1.7;margin-top:14px}
 .ft a{transition:color .2s}
-.ft a:hover,.ft-cert a:hover{color:var(--o)}
-.ft h3{font:500 12px/1 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#fff;margin-bottom:18px}
-.ft ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.ft-cert{display:flex;align-items:center;gap:20px 48px;flex-wrap:wrap;margin-top:clamp(40px,5vw,66px);padding-top:28px;border-top:1px solid rgba(255,255,255,.14)}
-.ft-cert h3{margin:0;flex-basis:100%}
-.ft-cert a,.ft-cert span{display:inline-flex;align-items:center;gap:12px}
-.ft-cert img{height:44px;width:auto;opacity:.85;transition:opacity .2s}.ft-cert a:hover img{opacity:1}
-.ft-bot{align-items:center}
-.fb{display:inline-flex;align-items:center;gap:12px;color:rgba(255,255,255,.55)}.fb img{height:22px;width:auto}.fb:hover{color:#fff}
-.ft-bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:30px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
+.ft a:hover,.ft-cert a:hover{color:#fff}
+.ft h3{font:500 11px/1 "Geist Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:20px}
+.ft ul{list-style:none;padding:0;margin:0;display:grid;gap:11px}
+.ft ul a{position:relative}
+.ft ul a:after{content:"";position:absolute;left:0;bottom:-3px;height:1px;width:100%;background:var(--o);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.ft ul a:hover:after{transform:scaleX(1)}
+.ft-contact .big{display:block;color:#fff;font-size:clamp(17px,1.4vw,21px);font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
+.ft-contact .big:hover{color:var(--o)}
+.ft-li{display:inline-flex;gap:8px;margin-top:16px;color:#fff;font-weight:500}
+.ft-cert{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ft-cert a{display:inline-flex}
+.ft-cert img{height:38px;width:auto;opacity:.75;transition:opacity .2s}.ft-cert a:hover img{opacity:1}
+.fb{display:inline-flex;align-items:center;gap:12px;color:rgba(255,255,255,.5)}.fb img{height:20px;width:auto}.fb:hover{color:#fff}
+.ft-bot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:clamp(48px,6vw,80px);padding-top:22px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:rgba(255,255,255,.45)}
+@media (max-width:1100px){.ft{grid-template-columns:repeat(3,minmax(0,1fr))}.ft-brand,.ft-contact{grid-column:span 3}.ft-contact{order:-1}}
+@media (max-width:760px){.ft-news{grid-template-columns:minmax(0,1fr)}.ft-row{grid-template-columns:minmax(0,1fr)}.ft-row select{border-left:0;border-top:1px solid rgba(255,255,255,.22)}.ft-row .btn{justify-content:center}
+ .ft{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ft-brand,.ft-contact{grid-column:1/-1}}
 @media (max-width:900px){.ft{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.ft{grid-template-columns:1fr}}
 

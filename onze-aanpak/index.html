@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="sub">
 <nav id="nav"><div class="w">
@@ -79,25 +80,49 @@
 
 <div class="end"><div class="w"><a href="../contact/"><h2>Klaar om te starten?</h2><p>Neem contact op of upload direct uw CV.</p><span class="btn">Contact <span class="arr">&rarr;</span></span></a><i aria-hidden="true"></i><a href="../cv-uploaden/"><h2>Laat je CV achter in twee klikken</h2><p>Laat je gegevens achter, dan nemen wij contact op.</p><span class="btn">CV Uploaden <span class="arr">&rarr;</span></span></a></div></div>
 <footer><div class="w">
+  <div class="ft-news">
+    <div class="ft-news-tx">
+      <span class="mono">Vacature-alert &amp; nieuwsbrief</span>
+      <h2>Nieuwe vacatures direct in je inbox.</h2>
+      <p>Als eerste weten wanneer er een project in jouw vak opengaat. Geen spam, afmelden met één klik.</p>
+    </div>
+    <form class="ft-form" data-preview>
+      <div class="ft-row">
+        <label class="sr" for="ft-email">E-mailadres</label>
+        <input id="ft-email" name="email" type="email" placeholder="jouw@email.nl" autocomplete="email" required>
+        <label class="sr" for="ft-vak">Vakgebied</label>
+        <select id="ft-vak" name="vakgebied"><option value="">Alle vakgebieden</option><option>Engineering</option><option>Fitter</option><option>NDO / NDT</option><option>Overig</option><option>Project Controls</option><option>Projectmanagement</option><option>QA/QC</option><option>Werkvoorbereiding</option></select>
+        <button class="btn o" type="submit">Aanmelden <span class="arr">&rarr;</span></button>
+      </div>
+      <div class="ft-opts">
+        <label><input type="checkbox" name="alerts" checked> Vacature-alerts</label>
+        <label><input type="checkbox" name="nieuwsbrief"> Nieuwsbrief (maandelijks)</label>
+      </div>
+      <div class="ts"><div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-language="nl" data-theme="dark" data-appearance="interaction-only"></div><p class="verify" hidden role="alert">Bevestig eerst dat u geen robot bent.</p></div>
+      <div class="note" hidden role="status">Dit is een preview: er is niets verzonden. Gebruik het formulier op <a href="https://www.q4s.nl/nl/vacatures" target="_blank" rel="noopener">q4s.nl</a>.</div>
+    </form>
+  </div>
   <div class="ft">
-    <div>
+    <div class="ft-brand">
       <img class="ft-logo" src="https://www.q4s.nl/q4slogoOriginalNEW.jpg" alt="Q4S Project Partners">
-      <p class="tg">Technisch Talent voor Uw Projecten</p>
-      <address>Q4S B.V.<br>Driemanssteeweg 412, 3084 CB Rotterdam<br>Nederland<br>
-        <a href="mailto:info@q4s.nl">info@q4s.nl</a><br>
-        <a href="tel:+31857826818">+31 (0) 85 782 6818</a><br>
-        KvK: 69073287<br>BTW: NL857718137B01</address>
+      <p class="tg">Elk project begint met de juiste mensen.</p>
+      <div class="ft-cert">
+        <a href="https://www.q4s.nl/SNA_VerklaringVanRegistratie.pdf" target="_blank" rel="noopener" title="SNA-geregistreerd (NEN 4400-1)"><img src="https://www.q4s.nl/logos/cert/sna-white.png" alt="SNA-geregistreerd, NEN 4400-1"></a>
+        <a href="https://docs.google.com/viewerng/viewer?url=http://q4s.nl/onewebmedia/Signed_Cert_276993-2018-ASCC-NLD-RvA_ENG-20220210-20220211082743.pdf&amp;_r=1" target="_blank" rel="noopener" title="VCU-gecertificeerd"><img src="https://www.q4s.nl/logos/cert/vcu-white.png" alt="VCU-gecertificeerd"></a>
+        <a href="https://docs.google.com/viewerng/viewer?url=http://q4s.nl/onewebmedia/ISO-9001-251980-2017-AQ-NLD-RvA-3-en-US-20240131-20240131144352.pdf" target="_blank" rel="noopener" title="ISO 9001:2015, DNV"><img src="https://www.q4s.nl/logos/cert/dnv-white.png" alt="ISO 9001:2015 gecertificeerd door DNV"></a>
+      </div>
     </div>
     <div><h3>Navigatie</h3><ul><li><a href="../">Home</a></li><li><a href="../over-ons/">Over Ons</a></li><li><a href="../diensten/">Diensten</a></li><li><a href="../onze-aanpak/">Onze Aanpak</a></li><li><a href="../vacatures/">Vacatures</a></li><li><a href="../ndt/">NDT</a></li><li><a href="../nieuws/">Nieuws</a></li><li><a href="../contact/">Contact</a></li></ul></div>
     <div><h3>Opdrachtgevers</h3><ul><li><a href="../cv-uploaden/#opdrachtgever">Vind talent</a></li><li><a href="../diensten/">Onze diensten</a></li><li><a href="../contact/">Neem contact op</a></li></ul></div>
     <div><h3>Kandidaten</h3><ul><li><a href="../vacatures/">Bekijk vacatures</a></li><li><a href="../cv-uploaden/">CV uploaden</a></li><li><a href="../ndt/">NDT expertise</a></li></ul></div>
+    <div class="ft-contact"><h3>Contact</h3>
+      <a class="big" href="tel:+31857826818">+31 (0) 85 782 6818</a>
+      <a class="big" href="mailto:info@q4s.nl">info@q4s.nl</a>
+      <address>Q4S B.V.<br>Driemanssteeweg 412, 3084 CB Rotterdam</address>
+      <a class="ft-li" href="https://www.linkedin.com/company/q4s/" target="_blank" rel="noopener">LinkedIn <span class="arr">&rarr;</span></a>
+    </div>
   </div>
-  <div class="ft-cert">
-    <a href="https://www.q4s.nl/SNA_VerklaringVanRegistratie.pdf" target="_blank" rel="noopener" title="SNA-geregistreerd (NEN 4400-1)"><img src="https://www.q4s.nl/logos/cert/sna-white.png" alt="SNA-geregistreerd, NEN 4400-1"></a>
-    <a href="https://docs.google.com/viewerng/viewer?url=http://q4s.nl/onewebmedia/Signed_Cert_276993-2018-ASCC-NLD-RvA_ENG-20220210-20220211082743.pdf&amp;_r=1" target="_blank" rel="noopener" title="VCU-gecertificeerd"><img src="https://www.q4s.nl/logos/cert/vcu-white.png" alt="VCU-gecertificeerd"></a>
-    <a href="https://docs.google.com/viewerng/viewer?url=http://q4s.nl/onewebmedia/ISO-9001-251980-2017-AQ-NLD-RvA-3-en-US-20240131-20240131144352.pdf" target="_blank" rel="noopener" title="ISO 9001:2015, DNV"><img src="https://www.q4s.nl/logos/cert/dnv-white.png" alt="ISO 9001:2015 gecertificeerd door DNV"></a>
-  </div>
-  <div class="ft-bot"><span>© 2026 Q4S B.V. Alle rechten voorbehouden.</span><a class="fb" href="https://funnelbricks.vercel.app" target="_blank" rel="noopener"><span>Gemaakt door</span><img src="../assets/funnelbricks-wit.svg" alt="Funnelbricks"></a></div>
+  <div class="ft-bot"><span>© 2026 Q4S B.V. Alle rechten voorbehouden. &middot; KvK: 69073287 &middot; BTW: NL857718137B01</span><a class="fb" href="https://funnelbricks.vercel.app" target="_blank" rel="noopener"><span>Gemaakt door</span><img src="../assets/funnelbricks-wit.svg" alt="Funnelbricks"></a></div>
 </div></footer>
 <script src="../assets/site.js"></script>
 </body>
