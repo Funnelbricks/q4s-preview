@@ -2003,7 +2003,7 @@ body.go .hero .sub,body.go .route{opacity:1;transform:none}
 /* OPDRACHTGEVERS: cinematische fotoband die opent bij scrollen */
 #og{padding-top:0;padding-bottom:clamp(110px,12vw,180px)}
 /* zachte wit->zwart overgang vanaf de sectie erboven (ease-curve, geen harde rand) */
-.fade{height:clamp(220px,26vw,420px);margin-bottom:clamp(64px,7vw,120px);background:linear-gradient(180deg,#fff 0%,rgba(11,11,12,.04) 12%,rgba(11,11,12,.16) 26%,rgba(11,11,12,.38) 42%,rgba(11,11,12,.64) 60%,rgba(11,11,12,.86) 78%,#0b0b0c 100%),#fff}
+.fade{height:clamp(140px,14vw,240px);margin-bottom:clamp(36px,4vw,64px);background:linear-gradient(180deg,#fff 0%,rgba(11,11,12,.04) 12%,rgba(11,11,12,.16) 26%,rgba(11,11,12,.38) 42%,rgba(11,11,12,.64) 60%,rgba(11,11,12,.86) 78%,#0b0b0c 100%),#fff}
 #og .steps{margin-top:clamp(56px,6vw,96px)}
 #og .step{padding-top:clamp(28px,3vw,44px);padding-bottom:clamp(28px,3vw,44px)}
 .band{position:relative;height:clamp(260px,38vw,520px);overflow:hidden;margin-bottom:clamp(70px,8vw,120px);clip-path:inset(0 18% 0 18%);transition:clip-path 1.4s cubic-bezier(.16,1,.3,1)}
