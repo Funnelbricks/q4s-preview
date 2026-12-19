@@ -669,7 +669,8 @@ HERO_AND_REST
   <div class="head"><h2>Bewezen op de werkvloer</h2></div>
   <div class="bento" data-story>
     <div class="case big"><div class="mono" style="opacity:.8">Case &middot; Document control</div><div><div class="k">4 document controllers in 1 week</div><p style="margin-top:16px;opacity:.85;max-width:44ch">De opdracht: binnen &eacute;&eacute;n week vier document controllers vinden die niet alleen het vak beheersen, maar ook alle vereiste papieren op orde hebben. Na zeven dagen stonden ze er alle vier. Zo snel schakelen we als het erop aankomt.</p></div></div>
-    <div class="case"><blockquote>&ldquo;Drie zeer gekwalificeerde inspecteurs binnen twee weken. Professioneel, snel en betrouwbaar.&rdquo;</blockquote><cite>Project Manager, Technip Energies</cite></div>
+    <div class="case ph" style="background-image:url(pimg/wind-1.webp)"><blockquote>&ldquo;Drie zeer gekwalificeerde inspecteurs binnen twee weken. Professioneel, snel en betrouwbaar.&rdquo;</blockquote></div>
+    <div class="case ph" style="background-image:url(pimg/petrochemie-3.webp)"><blockquote>&ldquo;Ook over de grens staan onze mensen op de werkvloer: van Nederland tot in de Duitse petrochemie.&rdquo;</blockquote></div>
   </div>
 </div></section>
 
@@ -1734,6 +1735,8 @@ section{padding:clamp(80px,10vw,140px) 0}
 .bento{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:auto auto;gap:16px}
 .case{padding:34px;background:var(--soft);display:flex;flex-direction:column;justify-content:space-between;min-height:260px;position:relative}
 .case.big{grid-row:span 2;background:#000 url(../pimg/offshore-1.webp) center/cover;color:#fff;min-height:540px}
+.case.ph{background-color:#000;background-position:center;background-size:cover;color:#fff;justify-content:flex-end;min-height:262px}
+.case.ph:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,.05) 15%,rgba(5,7,10,.88) 80%)}
 .case.big:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.85))}
 .case>*{position:relative}
 .case .k{font-size:clamp(40px,4.4vw,64px);font-weight:700;letter-spacing:-.04em;line-height:1}
