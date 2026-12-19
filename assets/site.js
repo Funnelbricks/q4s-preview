@@ -55,6 +55,13 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
  const io=new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");o.unobserve(e.target)}}),{threshold:.25});
  bands.forEach(b=>io.observe(b));})();
 
+// Cijfers tellen op zodra ze in beeld komen; eindwaarde staat al in de HTML (crawlers, geen JS)
+(()=>{const els=[...document.querySelectorAll("[data-n]")];
+ if(!els.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const run=el=>{const n=+el.dataset.n,suf=el.textContent.replace(/[\d.]/g,""),t0=performance.now(),d=1800;
+   (function f(t){const p=Math.min((t-t0)/d,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(n*e)+suf;if(p<1)requestAnimationFrame(f)})(t0)};
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);run(e.target)}}),{threshold:.6});
+ els.forEach(el=>{el.textContent="0"+el.textContent.replace(/[\d.]/g,"");io.observe(el)});})();
 // Story-sliders (mobiel): segmentbalk, loopt zelf door, vasthouden = pauze, swipen mag altijd
 (()=>{const mq=matchMedia("(max-width:760px)"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
  document.querySelectorAll("[data-story]").forEach(tr=>{

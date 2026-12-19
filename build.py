@@ -451,12 +451,12 @@ def footer(depth: int) -> str:
     {column(f["forEmployers"]["title"], employers)}
     {column(f["forCandidates"]["title"], candidates)}
   </div>
-  <div class="ft-cert"><h3>{esc(f["certificationsTitle"])}</h3>
-    <a href="https://www.q4s.nl/SNA_VerklaringVanRegistratie.pdf" target="_blank" rel="noopener"><img src="https://www.q4s.nl/logos/cert/sna-white.png" alt="SNA">SNA &middot; {esc(f["snaSub"])}</a>
-    <span><img src="https://www.q4s.nl/logos/cert/vcu-white.png" alt="VCU">VCU &middot; {esc(f["vcuSub"])}</span>
-    <span>ISO 9001 &middot; {esc(f["iso9001Sub"])}</span>
+  <div class="ft-cert">
+    <a href="https://www.q4s.nl/SNA_VerklaringVanRegistratie.pdf" target="_blank" rel="noopener" title="SNA-geregistreerd (NEN 4400-1)"><img src="https://www.q4s.nl/logos/cert/sna-white.png" alt="SNA-geregistreerd, NEN 4400-1"></a>
+    <a href="https://docs.google.com/viewerng/viewer?url=http://q4s.nl/onewebmedia/Signed_Cert_276993-2018-ASCC-NLD-RvA_ENG-20220210-20220211082743.pdf&amp;_r=1" target="_blank" rel="noopener" title="VCU-gecertificeerd"><img src="https://www.q4s.nl/logos/cert/vcu-white.png" alt="VCU-gecertificeerd"></a>
+    <a href="https://docs.google.com/viewerng/viewer?url=http://q4s.nl/onewebmedia/ISO-9001-251980-2017-AQ-NLD-RvA-3-en-US-20240131-20240131144352.pdf" target="_blank" rel="noopener" title="ISO 9001:2015, DNV"><img src="https://www.q4s.nl/logos/cert/dnv-white.png" alt="ISO 9001:2015 gecertificeerd door DNV"></a>
   </div>
-  <div class="ft-bot"><span>{esc(f["copyright"].replace("{year}", str(YEAR)))}</span><span>Preview &middot; niet voor publicatie</span></div>
+  <div class="ft-bot"><span>{esc(f["copyright"].replace("{year}", str(YEAR)))}</span><a class="fb" href="https://funnelbricks.vercel.app" target="_blank" rel="noopener"><span>Gemaakt door</span><img src="{rel(depth)}assets/funnelbricks-wit.svg" alt="Funnelbricks"></a></div>
 </div></footer>"""
 
 
@@ -484,7 +484,7 @@ def end_cta(depth: int, left: tuple, right: tuple) -> str:
         return (f'<a href="{link(href, depth)}"><h2>{esc(title)}</h2><p>{esc(body)}</p>'
                 f'<span class="btn">{esc(label)} <span class="arr">&rarr;</span></span></a>')
 
-    return f'<div class="end"><div class="w">{half(left)}{half(right)}</div></div>'
+    return f'<div class="end"><div class="w">{half(left)}<i aria-hidden="true"></i>{half(right)}</div></div>'
 
 
 def phero(src: str, *, title: str, eyebrow: str = "", sub: str = "",
@@ -675,15 +675,10 @@ HERO_AND_REST
 
 <section style="padding-top:0"><div class="w">
   <div class="trust" data-story>
-    <div><b>10+</b><span>jaar ervaring</span></div>
-    <div><b>200+</b><span>plaatsingen</span></div>
-    <div><b>50+</b><span>opdrachtgevers</span></div>
-    <div><b>{len(VAC)}</b><span>open vacatures, live</span></div>
-  </div>
-  <div class="certs">
-    <a href="https://www.q4s.nl/SNA_VerklaringVanRegistratie.pdf" target="_blank" rel="noopener"><img src="https://www.q4s.nl/logos/cert/sna-white.png" alt="SNA">SNA-geregistreerd &middot; bekijk verklaring</a>
-    <a><img src="https://www.q4s.nl/logos/cert/vcu-white.png" alt="VCU">VCU</a>
-    <a><img src="https://www.q4s.nl/logos/cert/dnv-white.png" alt="DNV">DNV</a>
+    <div><b data-n="10">10+</b><span>jaar ervaring</span></div>
+    <div><b data-n="800">800+</b><span>plaatsingen</span></div>
+    <div><b data-n="150">150+</b><span>opdrachtgevers</span></div>
+    <div><b data-n="{len(VAC)}">{len(VAC)}</b><span>open vacatures, live</span></div>
   </div>
 </div></section>
 
@@ -1767,25 +1762,27 @@ section{padding:clamp(80px,10vw,140px) 0}
 
 /* CTA FOOT */
 .end{background:var(--o);color:#fff;padding:clamp(80px,9vw,130px) 0}
-.end .w{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.25)}
-.end a{background:var(--o);padding:8px 40px 8px 0;display:block}
-.end a+a{padding-left:40px}
-.end h2{font-size:clamp(34px,4vw,60px)}
-.end p{margin-top:14px;opacity:.85;max-width:36ch}
-.end .btn{margin-top:28px;background:#fff;color:var(--ink)}
+.end .w{display:grid;grid-template-columns:1fr 1px 1fr;align-items:stretch;max-width:1180px}
+.end .w>i{background:rgba(255,255,255,.3)}
+.end a{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(28px,4vw,56px) clamp(20px,4vw,64px)}
+.end h2{font-size:clamp(32px,3.4vw,52px);max-width:14ch;text-wrap:balance}
+.end p{margin-top:16px;opacity:.88;max-width:34ch;text-wrap:balance}
+.end .btn{margin-top:30px;background:#fff;color:var(--ink);transition:transform .25s,box-shadow .25s}
+.end a:hover .btn{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(0,0,0,.35)}
 footer{background:var(--ink);color:rgba(255,255,255,.6);font-size:14px;padding:40px 0}
 
 @media (max-width:1000px){.links{display:none}.vgrid{grid-template-columns:1fr 1fr}.people{grid-template-columns:repeat(3,1fr)}.team{grid-template-columns:1fr}}
 @media (max-width:760px){
  .navcta .ghost{display:none}
  .routes,.steps,.split,.bento,.trust,.end .w{grid-template-columns:1fr}
+ .end .w>i{height:1px}
  .route{padding:22px}
  .vgrid{grid-template-columns:1fr;}
  .step,.step+.step{padding:26px 0;border-left:0;border-top:1px solid rgba(255,255,255,.14)}
  .case.big{grid-row:auto;min-height:420px}
  .trust div+div{border-left:0;border-top:1px solid var(--line)}
  .people{grid-template-columns:1fr 1fr 1fr;gap:10px}.p h3{font-size:15px}.p span{display:none}
- .end a,.end a+a{padding:28px 0}
+ .end a,.end a+a{padding:36px 0}
  .head{flex-direction:column;align-items:flex-start}
 }
 @media (prefers-reduced-motion:reduce){.track{animation:none}}
@@ -2009,10 +2006,12 @@ footer{padding:clamp(56px,7vw,92px) 0 30px}
 .ft a:hover,.ft-cert a:hover{color:var(--o)}
 .ft h3{font:500 12px/1 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#fff;margin-bottom:18px}
 .ft ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.ft-cert{display:flex;align-items:center;gap:14px 30px;flex-wrap:wrap;margin-top:clamp(40px,5vw,66px);padding-top:28px;border-top:1px solid rgba(255,255,255,.14)}
+.ft-cert{display:flex;align-items:center;gap:20px 48px;flex-wrap:wrap;margin-top:clamp(40px,5vw,66px);padding-top:28px;border-top:1px solid rgba(255,255,255,.14)}
 .ft-cert h3{margin:0;flex-basis:100%}
 .ft-cert a,.ft-cert span{display:inline-flex;align-items:center;gap:12px}
-.ft-cert img{height:26px;width:auto}
+.ft-cert img{height:44px;width:auto;opacity:.85;transition:opacity .2s}.ft-cert a:hover img{opacity:1}
+.ft-bot{align-items:center}
+.fb{display:inline-flex;align-items:center;gap:12px;color:rgba(255,255,255,.55)}.fb img{height:22px;width:auto}.fb:hover{color:#fff}
 .ft-bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:30px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
 @media (max-width:900px){.ft{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.ft{grid-template-columns:1fr}}
@@ -2288,6 +2287,13 @@ const VACT=__VACT__;
  const io=new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");o.unobserve(e.target)}}),{threshold:.25});
  bands.forEach(b=>io.observe(b));})();
 
+// Cijfers tellen op zodra ze in beeld komen; eindwaarde staat al in de HTML (crawlers, geen JS)
+(()=>{const els=[...document.querySelectorAll("[data-n]")];
+ if(!els.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const run=el=>{const n=+el.dataset.n,suf=el.textContent.replace(/[\d.]/g,""),t0=performance.now(),d=1800;
+   (function f(t){const p=Math.min((t-t0)/d,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(n*e)+suf;if(p<1)requestAnimationFrame(f)})(t0)};
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);run(e.target)}}),{threshold:.6});
+ els.forEach(el=>{el.textContent="0"+el.textContent.replace(/[\d.]/g,"");io.observe(el)});})();
 // Story-sliders (mobiel): segmentbalk, loopt zelf door, vasthouden = pauze, swipen mag altijd
 (()=>{const mq=matchMedia("(max-width:760px)"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
  document.querySelectorAll("[data-story]").forEach(tr=>{
