@@ -68,8 +68,12 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
  els.forEach(el=>{el.textContent="0"+el.textContent.replace(/[\d.]/g,"");io.observe(el)});})();
 // Story-sliders (mobiel): segmentbalk, loopt zelf door, vasthouden = pauze, swipen mag altijd
 (()=>{const mq=matchMedia("(max-width:760px)"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ // homepage: altijd 4 vacatures, elke 2 dagen een andere set (zelfde set voor iedereen)
+ document.querySelectorAll("[data-rotate]").forEach(l=>{const r=[...l.children],n=r.length;if(n<=4)return;
+  const start=(Math.floor(Date.now()/1728e5)*4)%n;r.forEach((a,i)=>a.hidden=((i-start+n)%n)>=4);
+  r.slice(start).concat(r.slice(0,start)).forEach(a=>l.appendChild(a));});
  document.querySelectorAll("[data-story]").forEach(tr=>{
-  const sl=[...tr.children],segs=document.createElement("div");segs.className="segs";
+  const sl=[...tr.children].filter(e=>!e.hidden),segs=document.createElement("div");segs.className="segs";
   if(!sl.length)return;
   segs.innerHTML=sl.map(()=>"<i></i>").join("");tr.before(segs);
   const box=tr.parentElement,bars=[...segs.children];if(tr.dataset.t)segs.style.setProperty("--t",tr.dataset.t);

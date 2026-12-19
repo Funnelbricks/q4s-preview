@@ -641,12 +641,8 @@ def doc(*, depth: int, title: str, description: str, body: str,
 def home() -> str:
     p = PHOTOS["home"]
     sector_photos = [img_src(f) for f in p["sectors"]]
-    vac_photos = [img_src(f) for f in p["vacancies"]]
     to_vac = link("vacatures/")
     to_emp = link("cv-uploaden/#opdrachtgever")
-    row_links = [link("vacatures/" + slug + "/") for slug in (
-        "project-engineer", "production-coordinator-assembly-2",
-        "construction-manager", "3d-laser-scanning-engineer-2")]
     body = f"""
 <div id="intro" aria-hidden="true">
   <svg width="0" height="0" style="position:absolute"><filter id="melt" x="-30%" y="-30%" width="160%" height="160%">
@@ -670,8 +666,7 @@ HERO_AND_REST
 
 <section id="vac"><div class="w">
   <div class="head"><h2>Nieuwste vacatures en opdrachten</h2><a class="btn l" href="{to_vac}">Alle {len(VAC)} vacatures <span class="arr">&rarr;</span></a></div>
-  <div class="chips"><span class="chip on">Alles</span><span class="chip">Engineering</span><span class="chip">Werkvoorbereiding</span><span class="chip">Projectmanagement</span><span class="chip">NDO / NDT</span><span class="chip">QA/QC</span></div>
-  <div class="vlist" data-story><a class="vr" href="{row_links[0]}"><img src="{vac_photos[0]}" alt="" loading="lazy"><span class="vd">Engineering</span><span class="vt">Project Engineer</span><span class="vm">Nederland &middot; Scheeps- en jachtbouw</span><span class="va">&rarr;</span></a><a class="vr" href="{row_links[1]}"><img src="{vac_photos[1]}" alt="" loading="lazy"><span class="vd">Werkvoorbereiding</span><span class="vt">Production Co&ouml;rdinator Assembly</span><span class="vm">Nederland &middot; Scheepsbouw</span><span class="va">&rarr;</span></a><a class="vr" href="{row_links[2]}"><img src="{vac_photos[2]}" alt="" loading="lazy"><span class="vd">Projectmanagement</span><span class="vt">Construction Manager</span><span class="vm">Duitsland &middot; 12+ maanden</span><span class="va">&rarr;</span></a><a class="vr" href="{row_links[3]}"><img src="{vac_photos[3]}" alt="" loading="lazy"><span class="vd">Engineering</span><span class="vt">3D Laser Scanning Engineer</span><span class="vm">Zuid-Holland &middot; Loondienst</span><span class="va">&rarr;</span></a></div><div class="vfloat" id="vfloat"></div>
+  <div class="vlist" data-story data-rotate>{"".join(vac_row(job, 0, img_src(PHOTOS["vacatures"]["disciplines"][disc(job)])).replace('<a class="vr"', '<a class="vr" hidden' if n >= 4 else '<a class="vr"', 1) for n, job in enumerate(VAC))}</div><div class="vfloat" id="vfloat"></div>
 </div></section>
 
 <section class="dark" id="og"><div class="fade" aria-hidden="true"></div><div class="w">
@@ -1982,6 +1977,7 @@ body.go .hero .sub,body.go .route{opacity:1;transform:none}
 .vlist{border-top:1px solid var(--ink)}
 .vr{position:relative;display:grid;grid-template-columns:200px 1fr 280px 40px;align-items:center;gap:24px;padding:30px 0;border-bottom:1px solid var(--line);transition:padding .4s cubic-bezier(.16,1,.3,1)}
 .vr img{display:none}
+.vr[hidden]{display:none!important}
 .vd{font:500 12px/1 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
 .vt{font-size:clamp(24px,2.4vw,38px);font-weight:600;letter-spacing:-.035em;line-height:1.1}
 .vm{color:var(--g);font-size:15px}
@@ -2405,8 +2401,12 @@ const VACT=__VACT__;
  els.forEach(el=>{el.textContent="0"+el.textContent.replace(/[\d.]/g,"");io.observe(el)});})();
 // Story-sliders (mobiel): segmentbalk, loopt zelf door, vasthouden = pauze, swipen mag altijd
 (()=>{const mq=matchMedia("(max-width:760px)"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ // homepage: altijd 4 vacatures, elke 2 dagen een andere set (zelfde set voor iedereen)
+ document.querySelectorAll("[data-rotate]").forEach(l=>{const r=[...l.children],n=r.length;if(n<=4)return;
+  const start=(Math.floor(Date.now()/1728e5)*4)%n;r.forEach((a,i)=>a.hidden=((i-start+n)%n)>=4);
+  r.slice(start).concat(r.slice(0,start)).forEach(a=>l.appendChild(a));});
  document.querySelectorAll("[data-story]").forEach(tr=>{
-  const sl=[...tr.children],segs=document.createElement("div");segs.className="segs";
+  const sl=[...tr.children].filter(e=>!e.hidden),segs=document.createElement("div");segs.className="segs";
   if(!sl.length)return;
   segs.innerHTML=sl.map(()=>"<i></i>").join("");tr.before(segs);
   const box=tr.parentElement,bars=[...segs.children];if(tr.dataset.t)segs.style.setProperty("--t",tr.dataset.t);
