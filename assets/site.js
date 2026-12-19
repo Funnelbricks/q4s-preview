@@ -97,6 +97,11 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
 
 addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;v.src="media/hero.mp4";v.play().catch(()=>{})});
 
+(()=>{const d=document.querySelector("details.lang");if(!d)return;
+ // ponytail: DE via Google Translate tot er een echte Duitse versie is
+ d.querySelector("[data-de]").href="https://translate.google.com/translate?sl=nl&tl=de&u="+encodeURIComponent(location.href);
+ document.addEventListener("click",e=>{if(!d.contains(e.target))d.open=false});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")d.open=false});})();
 (()=>{const b=document.querySelector(".burger"),m=document.getElementById("mmenu");if(!b||!m)return;
  b.addEventListener("click",()=>{const o=m.hidden;m.hidden=!o;b.setAttribute("aria-expanded",o)});
  m.addEventListener("click",e=>{if(e.target.closest("a")){m.hidden=true;b.setAttribute("aria-expanded","false")}});})();

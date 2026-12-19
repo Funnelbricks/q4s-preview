@@ -405,7 +405,7 @@ def nav(depth: int, active: str | None) -> str:
     return f"""<nav id="nav"><div class="w">
   <a class="logo" href="{link("", depth)}"><img src="{LOGO}" alt="Q4S Project Partners"></a>
   <div class="links">{links}</div>
-  <div class="navcta"><a class="vbtn" href="{link("vacatures/", depth)}">{len(VAC)}<i></i>Vacatures</a><a class="lang" href="https://www.q4s.nl/en">EN</a><button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button></div>
+  <div class="navcta"><a class="vbtn" href="{link("vacatures/", depth)}">{len(VAC)}<i></i>Vacatures</a><details class="lang"><summary aria-label="Taal kiezen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5M12 2.5C9.4 5.3 8.1 8.5 8.1 12s1.3 6.7 3.9 9.5"/></svg><span>NL</span></summary><div class="langm"><a aria-current="true"><b>NL</b>Nederlands</a><a href="https://www.q4s.nl/en" hreflang="en"><b>EN</b>English</a><a data-de hreflang="de"><b>DE</b>Deutsch</a></div></details><button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button></div>
 </div>
 <div class="mmenu" id="mmenu" hidden>{menu}<a class="vbtn" href="{link("cv-uploaden/", depth)}">Upload je CV</a></div></nav>"""
 
@@ -1694,12 +1694,22 @@ nav{position:fixed;inset:0 0 auto;z-index:50;height:68px;background:#fff;border-
 nav.solid{box-shadow:0 2px 24px rgba(0,0,0,.09)}
 nav .w{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1280px}
 .logo img{height:56px;width:auto;display:block}
-.links{display:flex;gap:0;color:#4b5563;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.links{display:flex;gap:0;color:var(--ink);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .links a{padding:8px 16px;transition:color .2s}.links a:hover{color:var(--o)}
 .navcta{display:flex;align-items:center;gap:12px}
 .vbtn{display:inline-flex;align-items:center;gap:10px;padding:8px 20px;background:var(--o);color:#fff;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:background .2s}
 .vbtn i{width:1px;height:14px;background:rgba(255,255,255,.6)}
-.lang{font-size:12px;font-weight:600;letter-spacing:.12em;color:#6b7280;padding:4px 8px}
+.lang{position:relative;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--ink)}
+.lang summary{list-style:none;display:flex;align-items:center;gap:7px;padding:8px;cursor:pointer;transition:color .2s}
+.lang summary::-webkit-details-marker{display:none}
+.lang summary:hover,.lang[open] summary{color:var(--o)}
+.langm{position:absolute;right:0;top:calc(100% + 12px);min-width:190px;background:#fff;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.12);padding:6px;display:grid;animation:langin .25s cubic-bezier(.16,1,.3,1)}
+@keyframes langin{from{opacity:0;transform:translateY(-6px)}}
+.langm a{display:flex;align-items:center;gap:12px;padding:11px 12px;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer;transition:background .2s}
+.langm a b{font:600 11px/1 "Geist Mono",monospace;letter-spacing:.08em;color:var(--g);width:20px}
+.langm a:hover{background:var(--soft)}
+.langm a[aria-current]{cursor:default}.langm a[aria-current] b{color:var(--o)}
+.langm a[aria-current]:after{content:"";margin-left:auto;width:6px;height:6px;background:var(--o)}
 .burger{display:none;background:none;border:0;padding:6px;cursor:pointer}
 .burger span{display:block;width:20px;height:2px;background:#374151;margin:4px 0}
 .fc{position:fixed;right:0;top:33%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:6px}
@@ -2018,7 +2028,7 @@ body.go .hero .sub,body.go .route{opacity:1;transform:none}
 
 .mmenu{position:absolute;top:100%;left:0;right:0;background:#fff;border-top:1px solid #f3f4f6;box-shadow:0 20px 40px rgba(0,0,0,.12);padding:8px var(--pad) 24px;display:flex;flex-direction:column}
 .mmenu[hidden]{display:none}
-.mmenu a{padding:14px 0;border-bottom:1px solid #f3f4f6;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4b5563}
+.mmenu a{padding:14px 0;border-bottom:1px solid #f3f4f6;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
 .mmenu a.vbtn{display:flex;justify-content:center;margin-top:18px;border:0;color:#fff;padding:14px}
 
 /* CONTACT: strak, zonder foto's */
@@ -2437,6 +2447,11 @@ const VACT=__VACT__;
 
 addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;v.src="media/hero.mp4";v.play().catch(()=>{})});
 
+(()=>{const d=document.querySelector("details.lang");if(!d)return;
+ // ponytail: DE via Google Translate tot er een echte Duitse versie is
+ d.querySelector("[data-de]").href="https://translate.google.com/translate?sl=nl&tl=de&u="+encodeURIComponent(location.href);
+ document.addEventListener("click",e=>{if(!d.contains(e.target))d.open=false});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")d.open=false});})();
 (()=>{const b=document.querySelector(".burger"),m=document.getElementById("mmenu");if(!b||!m)return;
  b.addEventListener("click",()=>{const o=m.hidden;m.hidden=!o;b.setAttribute("aria-expanded",o)});
  m.addEventListener("click",e=>{if(e.target.closest("a")){m.hidden=true;b.setAttribute("aria-expanded","false")}});})();
