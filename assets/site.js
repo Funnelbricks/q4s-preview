@@ -9,6 +9,10 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
 
 (()=>{const nav=document.getElementById("nav"),top=document.querySelector(".hero h1,.phero h1");if(!nav||!top)return;
  new IntersectionObserver(([e])=>nav.classList.toggle("solid",!e.isIntersecting),{rootMargin:"-80px 0px 0px 0px"}).observe(top);})();
+ (()=>{const n=document.getElementById("nav"),m=document.getElementById("mmenu");if(!n)return;let y=scrollY,t=0;
+  addEventListener("scroll",()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;const d=scrollY-y;if(Math.abs(d)<6)return;
+   n.classList.toggle("up",d>0&&scrollY>140&&!(m&&!m.hidden));y=scrollY;});},{passive:true});
+  n.addEventListener("focusin",()=>n.classList.remove("up"));})();
 
 // Intro: logo + draaiende plusjes, logo smelt weg, site komt op. Eén keer per sessie, klik = overslaan.
 (()=>{

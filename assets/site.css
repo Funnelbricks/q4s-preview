@@ -359,6 +359,10 @@ body.go .hero .sub,body.go .route{opacity:1;transform:none}
 .mmenu a.vbtn{display:flex;justify-content:center;margin-top:18px;border:0;color:#fff;padding:14px}
 
 /* CONTACT: strak, zonder foto's */
+/* menubalk: weg bij omlaag scrollen, terug bij omhoog */
+nav,body.go nav{transition:transform .6s cubic-bezier(.22,1,.36,1),box-shadow .3s}
+nav.up,body.go nav.up{transform:translateY(-100%);box-shadow:none}
+@media (prefers-reduced-motion:reduce){nav,body.go nav{transition:none}}
 .chead{padding:calc(68px + clamp(56px,7vw,110px)) 0 clamp(36px,4vw,56px);border-bottom:1px solid var(--line)}
 .chead .mono{color:var(--o)}
 .chead h1{font-size:clamp(48px,7vw,112px);margin:14px 0 16px}
