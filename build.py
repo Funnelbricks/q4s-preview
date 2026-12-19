@@ -651,7 +651,7 @@ HERO_AND_REST
   <div class="vlist" data-story><a class="vr" href="{row_links[0]}"><img src="{vac_photos[0]}" alt="" loading="lazy"><span class="vd">Engineering</span><span class="vt">Project Engineer</span><span class="vm">Nederland &middot; Scheeps- en jachtbouw</span><span class="va">&rarr;</span></a><a class="vr" href="{row_links[1]}"><img src="{vac_photos[1]}" alt="" loading="lazy"><span class="vd">Werkvoorbereiding</span><span class="vt">Production Co&ouml;rdinator Assembly</span><span class="vm">Nederland &middot; Scheepsbouw</span><span class="va">&rarr;</span></a><a class="vr" href="{row_links[2]}"><img src="{vac_photos[2]}" alt="" loading="lazy"><span class="vd">Projectmanagement</span><span class="vt">Construction Manager</span><span class="vm">Duitsland &middot; 12+ maanden</span><span class="va">&rarr;</span></a><a class="vr" href="{row_links[3]}"><img src="{vac_photos[3]}" alt="" loading="lazy"><span class="vd">Engineering</span><span class="vt">3D Laser Scanning Engineer</span><span class="vm">Zuid-Holland &middot; Loondienst</span><span class="va">&rarr;</span></a></div><div class="vfloat" id="vfloat"></div>
 </div></section>
 
-<section class="dark" id="og"><div class="band rv"><img src="{img_src(p["band"])}" alt="Offshore constructie in aanbouw" loading="lazy"></div><div class="w">
+<section class="dark" id="og"><div class="fade" aria-hidden="true"></div><div class="w">
   <div class="split">
     <h2 style="font-size:clamp(34px,4.4vw,64px)">Specialist nodig op je project? Wij regelen het hele traject.</h2>
     <div><p>Van werving tot detachering en complete projectuitvoering. Jij krijgt een shortlist van gescreende vakmensen, wij doen de rest.</p>
@@ -1944,6 +1944,7 @@ body.go .hero .sub,body.go .route{opacity:1;transform:none}
 
 /* OPDRACHTGEVERS: cinematische fotoband die opent bij scrollen */
 #og{padding-top:0}
+.fade{height:clamp(160px,20vw,300px);margin-bottom:clamp(40px,5vw,80px);background:linear-gradient(180deg,#fff 0%,#0b0b0c 100%)}
 .band{position:relative;height:clamp(260px,38vw,520px);overflow:hidden;margin-bottom:clamp(70px,8vw,120px);clip-path:inset(0 18% 0 18%);transition:clip-path 1.4s cubic-bezier(.16,1,.3,1)}
 .band img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 2.2s cubic-bezier(.16,1,.3,1)}
 .band:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,12,.15),transparent 40%,#0b0b0c)}
