@@ -635,16 +635,7 @@ HERO_AND_REST
 
 <div class="logos"><div class="track" id="track"></div></div>
 
-<section class="sec">
-  <div class="sx" id="sx">
-    <div class="sxbg"><img src="{sector_photos[0]}" alt="" class="on" loading="eager"><img src="{sector_photos[1]}" alt="" class="" loading="eager"><img src="{sector_photos[2]}" alt="" class="" loading="lazy"><img src="{sector_photos[3]}" alt="" class="" loading="lazy"><img src="{sector_photos[4]}" alt="" class="" loading="lazy"><img src="{sector_photos[5]}" alt="" class="" loading="lazy"><img src="{sector_photos[6]}" alt="" class="" loading="lazy"></div>
-    <div class="sxin">
-      <div class="sxl"><h2>Waar onze mensen werken.</h2><ol><li data-i="0" class=on><b>01</b><span>Petrochemie</span><em></em></li><li data-i="1"><b>02</b><span>Offshore olie &amp; gas</span><em></em></li><li data-i="2"><b>03</b><span>Offshore wind</span><em></em></li><li data-i="3"><b>04</b><span>Staalbouw</span><em></em></li><li data-i="4"><b>05</b><span>Scheepsbouw</span><em></em></li><li data-i="5"><b>06</b><span>Lassen &amp; montage</span><em></em></li><li data-i="6"><b>07</b><span>Haven &amp; infra</span><em></em></li></ol></div>
-      <div class="sxr"><div class="sxi on"><p>Raffinaderijen en chemische sites. Wij leveren de mensen voor onderhoud, turnarounds en nieuwbouw.</p></div><div class="sxi"><p>Op het platform of in de yard: de juiste vakman op de juiste plek.</p></div><div class="sxi"><p>Monopiles, jackets en substations voor de energietransitie.</p></div><div class="sxi"><p>Zware constructies, van werkplaats tot montage op locatie.</p></div><div class="sxi"><p>Van casco tot oplevering op Nederlandse en internationale werven.</p></div><div class="sxi"><p>Vakmensen voor laswerk, pijpleidingen en montage.</p></div><div class="sxi"><p>Kades, kranen, bruggen en installaties in en rond de haven.</p></div><a class="btn o" href="#vac">Bekijk vacatures <span class="arr">&rarr;</span></a></div>
-    </div>
-  </div>
-  <div class="mob story-sec"><div class="st full" data-story data-t="5s"><div class="ms"><img src="{sector_photos[0]}" alt="Petrochemie" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Petrochemie</h3><p>Raffinaderijen en chemische sites. Wij leveren de mensen voor onderhoud, turnarounds en nieuwbouw.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[1]}" alt="Offshore olie &amp; gas" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Offshore olie &amp; gas</h3><p>Op het platform of in de yard: de juiste vakman op de juiste plek.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[2]}" alt="Offshore wind" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Offshore wind</h3><p>Monopiles, jackets en substations voor de energietransitie.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[3]}" alt="Staalbouw" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Staalbouw</h3><p>Zware constructies, van werkplaats tot montage op locatie.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[4]}" alt="Scheepsbouw" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Scheepsbouw</h3><p>Van casco tot oplevering op Nederlandse en internationale werven.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[5]}" alt="Lassen &amp; montage" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Lassen &amp; montage</h3><p>Vakmensen voor laswerk, pijpleidingen en montage.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[6]}" alt="Haven &amp; infra" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Haven &amp; infra</h3><p>Kades, kranen, bruggen en installaties in en rond de haven.</p></div><span class="tap l"></span><span class="tap r"></span></div></div></div>
-</section>
+
 <section id="vac"><div class="w">
   <div class="head"><h2>Nieuwste vacatures en opdrachten</h2><a class="btn l" href="{to_vac}">Alle {len(VAC)} vacatures <span class="arr">&rarr;</span></a></div>
   <div class="chips"><span class="chip on">Alles</span><span class="chip">Engineering</span><span class="chip">Werkvoorbereiding</span><span class="chip">Projectmanagement</span><span class="chip">NDO / NDT</span><span class="chip">QA/QC</span></div>
@@ -682,6 +673,17 @@ HERO_AND_REST
     <div><b data-n="{len(VAC)}">{len(VAC)}</b><span>open vacatures, live</span></div>
   </div>
 </div></section>
+
+<section class="sec">
+  <div class="sx" id="sx">
+    <div class="sxbg"><img src="{sector_photos[0]}" alt="" class="on" loading="eager"><img src="{sector_photos[1]}" alt="" class="" loading="eager"><img src="{sector_photos[2]}" alt="" class="" loading="lazy"><img src="{sector_photos[3]}" alt="" class="" loading="lazy"><img src="{sector_photos[4]}" alt="" class="" loading="lazy"><img src="{sector_photos[5]}" alt="" class="" loading="lazy"><img src="{sector_photos[6]}" alt="" class="" loading="lazy"></div>
+    <div class="sxin">
+      <div class="sxl"><h2>Waar onze mensen werken.</h2><ol><li data-i="0" class=on><b>01</b><span>Petrochemie</span><em></em></li><li data-i="1"><b>02</b><span>Offshore olie &amp; gas</span><em></em></li><li data-i="2"><b>03</b><span>Offshore wind</span><em></em></li><li data-i="3"><b>04</b><span>Staalbouw</span><em></em></li><li data-i="4"><b>05</b><span>Scheepsbouw</span><em></em></li><li data-i="5"><b>06</b><span>Lassen &amp; montage</span><em></em></li><li data-i="6"><b>07</b><span>Haven &amp; infra</span><em></em></li></ol></div>
+      <div class="sxr"><div class="sxi on"><p>Raffinaderijen en chemische sites. Wij leveren de mensen voor onderhoud, turnarounds en nieuwbouw.</p></div><div class="sxi"><p>Op het platform of in de yard: de juiste vakman op de juiste plek.</p></div><div class="sxi"><p>Monopiles, jackets en substations voor de energietransitie.</p></div><div class="sxi"><p>Zware constructies, van werkplaats tot montage op locatie.</p></div><div class="sxi"><p>Van casco tot oplevering op Nederlandse en internationale werven.</p></div><div class="sxi"><p>Vakmensen voor laswerk, pijpleidingen en montage.</p></div><div class="sxi"><p>Kades, kranen, bruggen en installaties in en rond de haven.</p></div><a class="btn o" href="#vac">Bekijk vacatures <span class="arr">&rarr;</span></a></div>
+    </div>
+  </div>
+  <div class="mob story-sec"><div class="st full" data-story data-t="5s"><div class="ms"><img src="{sector_photos[0]}" alt="Petrochemie" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Petrochemie</h3><p>Raffinaderijen en chemische sites. Wij leveren de mensen voor onderhoud, turnarounds en nieuwbouw.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[1]}" alt="Offshore olie &amp; gas" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Offshore olie &amp; gas</h3><p>Op het platform of in de yard: de juiste vakman op de juiste plek.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[2]}" alt="Offshore wind" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Offshore wind</h3><p>Monopiles, jackets en substations voor de energietransitie.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[3]}" alt="Staalbouw" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Staalbouw</h3><p>Zware constructies, van werkplaats tot montage op locatie.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[4]}" alt="Scheepsbouw" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Scheepsbouw</h3><p>Van casco tot oplevering op Nederlandse en internationale werven.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[5]}" alt="Lassen &amp; montage" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Lassen &amp; montage</h3><p>Vakmensen voor laswerk, pijpleidingen en montage.</p></div><span class="tap l"></span><span class="tap r"></span></div><div class="ms"><img src="{sector_photos[6]}" alt="Haven &amp; infra" loading="lazy"><div class="tx"><span class="mono">Wij zoeken mensen voor</span><h3>Haven &amp; infra</h3><p>Kades, kranen, bruggen en installaties in en rond de haven.</p></div><span class="tap l"></span><span class="tap r"></span></div></div></div>
+</section>
 
 {gjil_block(0, "contact")}
 
@@ -1902,24 +1904,29 @@ body.go .hero .sub,body.go .route{opacity:1;transform:none}
 
 /* SECTOR SHOWCASE (desktop) */
 .sx{position:relative;height:max(100svh,720px);overflow:hidden;color:#fff}
-.sxbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity 1.4s ease,transform 7s cubic-bezier(.2,.6,.2,1)}
+.sxbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 1.1s cubic-bezier(.4,0,.2,1),transform 8s cubic-bezier(.2,.6,.2,1)}
 .sxbg img.on{opacity:1;transform:scale(1)}
 .sx:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,10,.92) 0%,rgba(5,7,10,.7) 34%,rgba(5,7,10,.1) 62%,rgba(5,7,10,.45)),linear-gradient(0deg,rgba(5,7,10,.75),transparent 40%)}
 .sxin{position:relative;z-index:2;height:100%;width:calc(100% - 2*var(--pad));margin:0 auto;display:grid;grid-template-columns:1fr minmax(300px,420px);align-items:end;padding:clamp(60px,8vh,110px) 0}
 .sxl{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
 .sxl h2{font-size:clamp(16px,1.2vw,18px);font-weight:500;letter-spacing:.02em;color:rgba(255,255,255,.65)}
 .sxl ol{list-style:none;padding:0}
-.sxl li{position:relative;display:flex;align-items:baseline;gap:18px;padding:6px 0;cursor:pointer;font-size:clamp(28px,3.2vw,50px);font-weight:600;letter-spacing:-.04em;line-height:1.08;color:rgba(255,255,255,.28);transition:color .5s}
+.sxl li{position:relative;display:flex;align-items:baseline;gap:18px;padding:8px 0;cursor:pointer;font-size:clamp(28px,3.2vw,50px);font-weight:600;letter-spacing:-.04em;line-height:1.08;color:rgba(255,255,255,.28);transition:color .5s}
 .sxl li b{font:500 13px/1 "Geist Mono",monospace;letter-spacing:.06em;color:rgba(255,255,255,.4);width:26px;transform:translateY(-.9em)}
-.sxl li span{transition:transform .6s cubic-bezier(.16,1,.3,1)}
-.sxl li:hover{color:rgba(255,255,255,.6)}
+.sxl li span{transition:transform .7s cubic-bezier(.16,1,.3,1),color .4s}
+.sxl li span:after{content:"→";display:inline-block;margin-left:.35em;font-weight:400;opacity:0;transform:translateX(-12px);transition:opacity .4s,transform .5s cubic-bezier(.16,1,.3,1)}
+.sxl li:hover span:after,.sxl li.on span:after{opacity:1;transform:none}
+.sxl li.on span:after{color:var(--o)}
+.sxl ol:hover li:not(:hover):not(.on){color:rgba(255,255,255,.18)}
+.sxl li:hover{color:rgba(255,255,255,.75)}
+.sxl li:hover span{transform:translateX(6px)}
 .sxl li.on{color:#fff}.sxl li.on b{color:var(--o)}.sxl li.on span{transform:translateX(10px)}
 .sxl li em{position:absolute;left:44px;bottom:2px;height:2px;width:0;background:var(--o)}
 .sxl li.on em{animation:grow 6s linear forwards}
 .sx:hover li.on em{animation-play-state:paused}
 @keyframes grow{to{width:min(260px,40%)}}
 .sxr{display:grid;padding:28px;background:rgba(5,7,10,.55);backdrop-filter:blur(14px);border-top:2px solid var(--o)}
-.sxi{grid-area:1/1;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .7s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.sxi{grid-area:1/1;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .8s cubic-bezier(.16,1,.3,1);pointer-events:none}
 .sxi.on{opacity:1;transform:none;transition-delay:.2s}
 .sxi p{font-size:19px;line-height:1.5;color:rgba(255,255,255,.88);margin-bottom:18px}
 .sxi .roles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:28px}
@@ -2267,11 +2274,14 @@ const VACT=__VACT__;
 })();
 
 
-// Sectorshowcase: loopt elke 6s door, hover/klik op een naam = die sector
+// Sectorshowcase: loopt elke 6s door. Hover = na 140ms die sector (geen flikkeren bij langs-scrollen), autoplay pauzeert zolang de muis erin staat
 (()=>{const root=document.getElementById("sx");if(!root)return;
  const li=[...root.querySelectorAll("li")],bg=[...root.querySelectorAll(".sxbg img")],inf=[...root.querySelectorAll(".sxi")];
- const set=k=>[li,bg,inf].forEach(l=>l.forEach((e,j)=>e.classList.toggle("on",j===k)));
- li.forEach((e,k)=>{e.addEventListener("mouseenter",()=>set(k));e.addEventListener("click",()=>set(k));
+ let cur=0,t=0;
+ const set=k=>{if(k===cur)return;cur=k;[li,bg,inf].forEach(l=>l.forEach((e,j)=>e.classList.toggle("on",j===k)))};
+ li.forEach((e,k)=>{e.addEventListener("mouseenter",()=>{clearTimeout(t);t=setTimeout(()=>set(k),140)});
+   e.addEventListener("mouseleave",()=>clearTimeout(t));
+   e.addEventListener("click",()=>{clearTimeout(t);set(k)});
    e.querySelector("em").addEventListener("animationend",()=>set((k+1)%li.length))});})();
 
 // Vacaturelijst: foto zweeft mee met de muis (alleen met muis)

@@ -31,11 +31,14 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
 })();
 
 
-// Sectorshowcase: loopt elke 6s door, hover/klik op een naam = die sector
+// Sectorshowcase: loopt elke 6s door. Hover = na 140ms die sector (geen flikkeren bij langs-scrollen), autoplay pauzeert zolang de muis erin staat
 (()=>{const root=document.getElementById("sx");if(!root)return;
  const li=[...root.querySelectorAll("li")],bg=[...root.querySelectorAll(".sxbg img")],inf=[...root.querySelectorAll(".sxi")];
- const set=k=>[li,bg,inf].forEach(l=>l.forEach((e,j)=>e.classList.toggle("on",j===k)));
- li.forEach((e,k)=>{e.addEventListener("mouseenter",()=>set(k));e.addEventListener("click",()=>set(k));
+ let cur=0,t=0;
+ const set=k=>{if(k===cur)return;cur=k;[li,bg,inf].forEach(l=>l.forEach((e,j)=>e.classList.toggle("on",j===k)))};
+ li.forEach((e,k)=>{e.addEventListener("mouseenter",()=>{clearTimeout(t);t=setTimeout(()=>set(k),140)});
+   e.addEventListener("mouseleave",()=>clearTimeout(t));
+   e.addEventListener("click",()=>{clearTimeout(t);set(k)});
    e.querySelector("em").addEventListener("animationend",()=>set((k+1)%li.length))});})();
 
 // Vacaturelijst: foto zweeft mee met de muis (alleen met muis)

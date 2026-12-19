@@ -253,24 +253,29 @@ body.go .hero .sub,body.go .route{opacity:1;transform:none}
 
 /* SECTOR SHOWCASE (desktop) */
 .sx{position:relative;height:max(100svh,720px);overflow:hidden;color:#fff}
-.sxbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity 1.4s ease,transform 7s cubic-bezier(.2,.6,.2,1)}
+.sxbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 1.1s cubic-bezier(.4,0,.2,1),transform 8s cubic-bezier(.2,.6,.2,1)}
 .sxbg img.on{opacity:1;transform:scale(1)}
 .sx:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,10,.92) 0%,rgba(5,7,10,.7) 34%,rgba(5,7,10,.1) 62%,rgba(5,7,10,.45)),linear-gradient(0deg,rgba(5,7,10,.75),transparent 40%)}
 .sxin{position:relative;z-index:2;height:100%;width:calc(100% - 2*var(--pad));margin:0 auto;display:grid;grid-template-columns:1fr minmax(300px,420px);align-items:end;padding:clamp(60px,8vh,110px) 0}
 .sxl{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
 .sxl h2{font-size:clamp(16px,1.2vw,18px);font-weight:500;letter-spacing:.02em;color:rgba(255,255,255,.65)}
 .sxl ol{list-style:none;padding:0}
-.sxl li{position:relative;display:flex;align-items:baseline;gap:18px;padding:6px 0;cursor:pointer;font-size:clamp(28px,3.2vw,50px);font-weight:600;letter-spacing:-.04em;line-height:1.08;color:rgba(255,255,255,.28);transition:color .5s}
+.sxl li{position:relative;display:flex;align-items:baseline;gap:18px;padding:8px 0;cursor:pointer;font-size:clamp(28px,3.2vw,50px);font-weight:600;letter-spacing:-.04em;line-height:1.08;color:rgba(255,255,255,.28);transition:color .5s}
 .sxl li b{font:500 13px/1 "Geist Mono",monospace;letter-spacing:.06em;color:rgba(255,255,255,.4);width:26px;transform:translateY(-.9em)}
-.sxl li span{transition:transform .6s cubic-bezier(.16,1,.3,1)}
-.sxl li:hover{color:rgba(255,255,255,.6)}
+.sxl li span{transition:transform .7s cubic-bezier(.16,1,.3,1),color .4s}
+.sxl li span:after{content:"→";display:inline-block;margin-left:.35em;font-weight:400;opacity:0;transform:translateX(-12px);transition:opacity .4s,transform .5s cubic-bezier(.16,1,.3,1)}
+.sxl li:hover span:after,.sxl li.on span:after{opacity:1;transform:none}
+.sxl li.on span:after{color:var(--o)}
+.sxl ol:hover li:not(:hover):not(.on){color:rgba(255,255,255,.18)}
+.sxl li:hover{color:rgba(255,255,255,.75)}
+.sxl li:hover span{transform:translateX(6px)}
 .sxl li.on{color:#fff}.sxl li.on b{color:var(--o)}.sxl li.on span{transform:translateX(10px)}
 .sxl li em{position:absolute;left:44px;bottom:2px;height:2px;width:0;background:var(--o)}
 .sxl li.on em{animation:grow 6s linear forwards}
 .sx:hover li.on em{animation-play-state:paused}
 @keyframes grow{to{width:min(260px,40%)}}
 .sxr{display:grid;padding:28px;background:rgba(5,7,10,.55);backdrop-filter:blur(14px);border-top:2px solid var(--o)}
-.sxi{grid-area:1/1;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .7s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.sxi{grid-area:1/1;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .8s cubic-bezier(.16,1,.3,1);pointer-events:none}
 .sxi.on{opacity:1;transform:none;transition-delay:.2s}
 .sxi p{font-size:19px;line-height:1.5;color:rgba(255,255,255,.88);margin-bottom:18px}
 .sxi .roles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:28px}
