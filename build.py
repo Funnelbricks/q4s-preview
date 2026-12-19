@@ -30,8 +30,8 @@ LOGO = "https://www.q4s.nl/q4slogoOriginalNEW.jpg"
 PHOTOS: dict[str, dict] = {
     "home": {  # ongewijzigd t.o.v. de bestaande index.html
         "hero": "../hero.jpg",
-        "sectors": ["petrochemie-1", "offshore-2", "wind-2", "staalbouw-1",
-                    "scheepsbouw-1", "lassen-1", "haven-2"],
+        "sectors": ["petrochemie-1", "offshore-2", "wind-2", "staalbouw-4",
+                    "scheepsbouw-1", "lassen-4", "haven-2"],
         "vacancies": ["lassen-3", "petrochemie-2", "staalbouw-3", "offshore-3"],
         "case": "offshore-1",
         "band": "staalbouw-2",
