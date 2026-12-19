@@ -660,8 +660,8 @@ HERO_AND_REST
     hero = f"""<header class="hero"><div class="bg"><video id="hv" muted loop playsinline autoplay preload="none" poster="hero.jpg"></video></div><div class="w">
   <h1>Elk project begint met <em>de juiste mensen.</em></h1>
   <div class="routes">
-    <a class="route" href="#vac"><div><span class="mono">Voor vakmensen</span><h3>Ik zoek werk</h3><small>{len(VAC)} open vacatures en opdrachten</small></div><span class="circ arr">&rarr;</span></a>
-    <a class="route c" href="#og"><div><span class="mono">Voor opdrachtgevers</span><h3>Ik zoek personeel</h3><small>Vraag een specialist aan</small></div><span class="circ arr">&rarr;</span></a>
+    <a class="route" href="#vac"><div><span class="mono">Voor vakmensen</span><h3>Ik zoek werk</h3><small>{len(VAC)} open vacatures en opdrachten</small></div><span class="circ"><i>&rarr;</i></span></a>
+    <a class="route c" href="#og"><div><span class="mono">Voor opdrachtgevers</span><h3>Ik zoek personeel</h3><small>Vraag een specialist aan</small></div><span class="circ"><i>&rarr;</i></span></a>
   </div>
 </div></header>
 
@@ -1727,6 +1727,20 @@ nav .w{display:flex;align-items:center;justify-content:space-between;gap:24px;ma
 .route h3{font-size:clamp(24px,2.3vw,34px)}
 .route small{display:block;margin-top:6px;font-size:15px;opacity:.8}
 .route .circ{width:54px;height:54px;flex:none;border:1px solid rgba(255,255,255,.4);display:grid;place-items:center}
+/* hover: vlak vult van onder, titel schuift op, pijl-cirkel vult en pijl schiet door */
+.route{position:relative;overflow:hidden;isolation:isolate}
+.route:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--o);transform:scaleY(0);transform-origin:bottom;transition:transform .55s cubic-bezier(.16,1,.3,1)}
+.route.c:before{background:var(--ink)}
+.route:hover:before{transform:scaleY(1)}
+.route h3,.route small,.route .mono{transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .4s}
+.route:hover h3{transform:translateX(10px)}
+.route:hover small{transform:translateX(10px);opacity:1}
+.route:hover .mono{transform:translateX(10px);opacity:1}
+.route .circ{overflow:hidden;transition:background .4s,border-color .4s,color .4s,transform .55s cubic-bezier(.16,1,.3,1)!important}
+.route:hover .circ{background:#fff;border-color:#fff;color:var(--ink);transform:scale(1.08)!important}
+.route .circ i{font-style:normal;display:block;transition:transform .55s cubic-bezier(.16,1,.3,1)}
+.route:hover .circ i{transform:rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){.route:before,.route h3,.route small,.route .mono,.route .circ{transition:none!important}}
 
 /* LOGOS */
 .logos{padding:34px 0;border-bottom:1px solid var(--line);overflow:hidden;mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
