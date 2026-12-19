@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="sub">
 <nav id="nav"><div class="w">
@@ -50,7 +51,7 @@
       <div class="f"><label for="f-locatie">Huidige locatie</label><input id="f-locatie" name="locatie" type="text" required></div>
       <div class="f full"><label for="f-cv">Upload uw CV</label><input id="f-cv" name="cv" type="file" accept=".pdf,.doc,.docx" required><small>PDF, DOC of DOCX, max. 4 MB</small></div>
       <div class="f full"><label for="f-bericht">Aanvullende informatie (optioneel)</label><textarea id="f-bericht" name="bericht"></textarea></div>
-      <button class="btn o" type="submit">Verstuur aanmelding <span class="arr">&rarr;</span></button>
+      <div class="ts"><div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-language="nl" data-theme="light"></div><p class="verify" hidden role="alert">Bevestig eerst dat u geen robot bent.</p></div><button class="btn o" type="submit">Verstuur aanmelding <span class="arr">&rarr;</span></button>
       <div class="note" hidden role="status">Dit is een preview: er is niets verzonden. Gebruik het formulier op <a href="https://www.q4s.nl/nl/cv-uploaden" target="_blank" rel="noopener">q4s.nl</a>.</div>
     </form>
   </div>
@@ -67,7 +68,7 @@
       <div class="f"><label for="f-og-sector">Branche / sector</label><select id="f-og-sector" name="og-sector" required><option>Petrochemie</option><option>Offshore olie &amp; gas</option><option>Offshore wind</option><option>Staalbouw</option><option>Scheepsbouw</option><option>Haven &amp; infra</option><option>Industrie</option><option>Anders</option></select></div>
       <div class="f full"><label for="f-og-aanvraag">Welk profiel of welke opdracht zoekt u?</label><textarea id="f-og-aanvraag" name="og-aanvraag" required></textarea></div>
       <div class="f full"><label for="f-og-bestand">Upload opdracht of vacature (optioneel)</label><input id="f-og-bestand" name="og-bestand" type="file" accept=".pdf,.doc,.docx"><small>PDF, DOC of DOCX, max. 4 MB</small></div>
-      <button class="btn o" type="submit">Verstuur aanmelding <span class="arr">&rarr;</span></button>
+      <div class="ts"><div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-language="nl" data-theme="light"></div><p class="verify" hidden role="alert">Bevestig eerst dat u geen robot bent.</p></div><button class="btn o" type="submit">Verstuur aanmelding <span class="arr">&rarr;</span></button>
       <div class="note" hidden role="status">Dit is een preview: er is niets verzonden. Gebruik het formulier op <a href="https://www.q4s.nl/nl/cv-uploaden#opdrachtgever" target="_blank" rel="noopener">q4s.nl</a>.</div>
     </form>
   </div>
@@ -121,7 +122,7 @@
     <div>
       <img class="ft-logo" src="https://www.q4s.nl/q4slogoOriginalNEW.jpg" alt="Q4S Project Partners">
       <p class="tg">Technisch Talent voor Uw Projecten</p>
-      <address>Q4S B.V.<br>Arnhemseweg 12, 2994LA Barendrecht<br>Nederland<br>
+      <address>Q4S B.V.<br>Driemanssteeweg 412, 3084 CB Rotterdam<br>Nederland<br>
         <a href="mailto:info@q4s.nl">info@q4s.nl</a><br>
         <a href="tel:+31857826818">+31 (0) 85 782 6818</a><br>
         KvK: 69073287<br>BTW: NL857718137B01</address>

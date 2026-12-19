@@ -177,11 +177,11 @@ def _check_photos() -> None:
 REWRITES: dict[str, tuple[str, str]] = {
     "seo.home.description": (
         "Q4S detacheert en werft QA/QC-inspecteurs, NDT-specialisten, lasinspecteurs"
-        " en technisch personeel voor staalbouw, offshore en industrie. Vanuit Barendrecht.",
+        " en technisch personeel voor staalbouw, offshore en industrie. Vanuit Rotterdam.",
         "Q4S detacheert en werft technische vakmensen — van monteurs, lassers en"
         " pijpfitters tot engineers, werkvoorbereiders, uitvoerders, projectleiders en"
         " inspecteurs — voor petrochemie, offshore, staalbouw, scheepsbouw en haven"
-        " & infra. Vanuit Barendrecht."),
+        " & infra. Vanuit Rotterdam."),
     "seo.vacancies.title": (
         "Vacatures QA/QC, NDT en Lasinspecteur | Q4S",
         "Vacatures & opdrachten voor technische vakmensen | Q4S"),
@@ -250,11 +250,11 @@ REWRITES: dict[str, tuple[str, str]] = {
         "Zo werkt Q4S: van intake en screening tot plaatsing en nazorg. Snel en"
         " transparant de juiste technische vakman of specialist voor uw project."),
     "seo.about.description": (
-        "Q4S is een technisch detacherings- en wervingsbureau uit Barendrecht, regio"
-        " Rotterdam. Gespecialiseerd in QA/QC, NDT en inspectie voor industrie en"
+        "Q4S is een technisch detacherings- en wervingsbureau uit Rotterdam."
+        " Gespecialiseerd in QA/QC, NDT en inspectie voor industrie en"
         " offshore.",
-        "Q4S is een technisch detacherings- en wervingsbureau uit Barendrecht, regio"
-        " Rotterdam. Technische vakmensen voor petrochemie, offshore, staalbouw,"
+        "Q4S is een technisch detacherings- en wervingsbureau uit Rotterdam."
+        " Technische vakmensen voor petrochemie, offshore, staalbouw,"
         " scheepsbouw en haven & infra — inclusief QA/QC, NDT en inspectie."),
     "about.values.items.2.desc": (
         "Diepgaande kennis van QA/QC, inspectie en technische recruitment is onze"
@@ -578,6 +578,12 @@ def doc(*, depth: int, title: str, description: str, body: str,
         head_extra: str = "") -> str:
     r = rel(depth)
     cls = f' class="{body_class}"' if body_class else ""
+    if "data-preview" in body:  # Cloudflare Turnstile tegen bots op elk formulier
+        ts = (f'<div class="ts"><div class="cf-turnstile" data-sitekey="{TURNSTILE_KEY}" '
+              f'data-language="nl" data-theme="light"></div>'
+              f'<p class="verify" hidden role="alert">{esc(NL["contact"]["form"]["verify"])}</p></div>')
+        body = re.sub(r'(<button class="btn[^"]*" type="submit">)', ts + r"\1", body)
+        head_extra += '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>\n'
     return f"""<!doctype html>
 <html lang="nl">
 <head>
@@ -1378,7 +1384,12 @@ def article_page(article: dict) -> str:
 # taak 8: contact
 # --------------------------------------------------------------------------
 MAPS = ("https://www.google.com/maps/search/?api=1&amp;"
-        "query=Arnhemseweg+12,+2994LA+Barendrecht")
+        "query=Driemanssteeweg+412,+3084+CB+Rotterdam")
+MAP_EMBED = ("https://maps.google.com/maps?q=Driemanssteeweg+412,+3084+CB+Rotterdam"
+             "&amp;z=15&amp;hl=nl&amp;output=embed")
+# ponytail: Cloudflare's officiele test-sitekey (altijd geldig, op elk domein). Voor q4s.nl
+# een echte sitekey + secret uit het Cloudflare-dashboard; de server moet het token verifieren.
+TURNSTILE_KEY = "1x00000000000000000000AA"
 
 
 def field(name: str, label: str, *, kind: str = "text", required: bool = True,
@@ -1403,74 +1414,54 @@ def field(name: str, label: str, *, kind: str = "text", required: bool = True,
 
 
 def contact_page() -> str:
+    """Strak: geen foto's. Formulier links, gegevens + kaart rechts, direct-lijnen eronder."""
     c = NL["contact"]
     f = c["form"]
     d = c["details"]
-    p = PHOTOS["contact"]
     team_rows = "".join(
-        f'<dt>{esc(m["role"])}</dt><dd>{esc(m["name"])} &middot; '
-        f'<a href="tel:+{esc(m["whatsapp"])}">{esc(m["phone"])}</a> &middot; '
-        f'<a href="mailto:{esc(m["email"])}">{esc(m["email"])}</a></dd>' for m in TEAM)
+        f'<div class="cline"><b>{esc(m["name"])}</b><span>{esc(m["role"])}</span>'
+        f'<a href="tel:+{esc(m["whatsapp"])}">{esc(m["phone"])}</a>'
+        f'<a href="mailto:{esc(m["email"])}">{esc(m["email"])}</a></div>' for m in TEAM)
 
     body = f"""
-{phero(img_src(p["hero"], 1), eyebrow=NL["nav"]["contact"],
-       title=esc(c["hero"]["title"]), sub=c["hero"]["subtitle"],
-       alt="Haventerrein met kranen")}
+<header class="chead"><div class="w">
+  <span class="mono">{esc(NL["nav"]["contact"])}</span>
+  <h1>{esc(c["hero"]["title"])}</h1>
+  <p>{esc(c["hero"]["subtitle"])}</p>
+</div></header>
 
-<section><div class="w">
-  <div class="sticky">
-    <div class="ph"><img src="{img_src(p["details"], 1)}" alt="Petrochemische installatie" loading="lazy"></div>
-    <div class="tx">
-      <h2>{esc(d["title"])}</h2>
-      <dl class="cdl">
-        <dt>Adres</dt><dd>{esc(d["address"])}</dd>
-        <dt>E-mail</dt><dd><a href="mailto:{esc(d["email"])}">{esc(d["email"])}</a></dd>
-        <dt>Telefoon</dt><dd><a href="tel:+31857826818">{esc(d["phone"])}</a></dd>
-        <dt>KvK</dt><dd>{esc(d["kvk"].split(": ")[1])}</dd>
-        <dt>BTW</dt><dd>{esc(d["btw"].split(": ")[1])}</dd>
-      </dl>
-      <a class="btn l" href="{MAPS}" target="_blank" rel="noopener">{esc(NL["home"]["cta"]["mapsLink"])} <span class="arr">&rarr;</span></a>
-    </div>
+<section class="cmain"><div class="w cgrid">
+  <div class="cform">
+    <h2>{esc(f["title"])}</h2>
+    <form class="form" data-preview>
+      {field("naam", f["name"])}
+      {field("email", f["email"], kind="email")}
+      {field("telefoon", "Telefoonnummer (optioneel)", kind="tel", required=False)}
+      {field("bedrijf", "Bedrijf (optioneel)", required=False)}
+      {field("onderwerp", f["subject"], options=f["subjects"], full=True)}
+      {field("bericht", f["message"], kind="textarea", full=True)}
+      <button class="btn o" type="submit">{esc(f["submit"])} <span class="arr">&rarr;</span></button>
+      {preview_note("https://www.q4s.nl/nl/contact")}
+    </form>
   </div>
+  <aside class="cside">
+    <h2>{esc(d["title"])}</h2>
+    <dl class="cdl">
+      <dt>Adres</dt><dd>{esc(d["address"])}</dd>
+      <dt>E-mail</dt><dd><a href="mailto:{esc(d["email"])}">{esc(d["email"])}</a></dd>
+      <dt>Telefoon</dt><dd><a href="tel:+31857826818">{esc(d["phone"])}</a></dd>
+      <dt>KvK</dt><dd>{esc(d["kvk"].split(": ")[1])}</dd>
+      <dt>BTW</dt><dd>{esc(d["btw"].split(": ")[1])}</dd>
+    </dl>
+    <div class="cmap"><iframe src="{MAP_EMBED}" title="Kaart: Q4S, Driemanssteeweg 412, Rotterdam" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <a class="btn l" href="{MAPS}" target="_blank" rel="noopener">Route plannen <span class="arr">&rarr;</span></a>
+  </aside>
 </div></section>
 
 <section class="tight"><div class="w">
-  <div class="head"><h2>{esc(f["title"])}</h2></div>
-  <form class="form" data-preview>
-    {field("naam", f["name"])}
-    {field("email", f["email"], kind="email")}
-    {field("onderwerp", f["subject"], options=f["subjects"], full=True)}
-    {field("bericht", f["message"], kind="textarea", full=True)}
-    <button class="btn o" type="submit">{esc(f["submit"])} <span class="arr">&rarr;</span></button>
-    {preview_note("https://www.q4s.nl/nl/contact")}
-  </form>
+  <div class="head"><h2>{esc(NL["uploadCv"]["callTitle"])}</h2></div>
+  <div class="clines">{team_rows}</div>
 </div></section>
-
-<section class="tight"><div class="w">
-  <div class="duo">
-    <a href="{link("diensten/", 1)}"><img src="{img_src(p["duo"][0], 1)}" alt="Staalconstructie op locatie" loading="lazy">
-      <span class="mono">{esc(c["forEmployers"]["title"])}</span><h3>{esc(NL["home"]["employerCta"]["title"])}</h3>
-      <p>{esc(c["forEmployers"]["body"])}</p>
-      <span class="go">{esc(c["forEmployers"]["link"])} <span class="arr">&rarr;</span></span></a>
-    <a href="{link("cv-uploaden/", 1)}"><img src="{img_src(p["duo"][1], 1)}" alt="Lasser aan het werk" loading="lazy">
-      <span class="mono">{esc(c["forCandidates"]["title"])}</span><h3>{esc(NL["home"]["cvUpload"]["title"])}</h3>
-      <p>{esc(c["forCandidates"]["body"])}</p>
-      <span class="go">{esc(c["forCandidates"]["link"])} <span class="arr">&rarr;</span></span></a>
-  </div>
-</div></section>
-
-<section class="dark tight">
-  {band(img_src(p["band"], 1), "Offshore windturbine op zee")}
-  <div class="w">
-  <div class="lead">
-    <h2>{esc(NL["uploadCv"]["callTitle"])}</h2>
-    <div><p>{esc(NL["uploadCv"]["callBody"])}</p></div>
-  </div>
-  <dl class="cdl">{team_rows}</dl>
-  </div>
-</section>
-
-{gjil_block(1)}
 
 {end_cta(1,
          (NL["home"]["employerCta"]["title"], c["forEmployers"]["body"],
@@ -1990,6 +1981,26 @@ body.go .hero .sub,body.go .route{opacity:1;transform:none}
 .mmenu[hidden]{display:none}
 .mmenu a{padding:14px 0;border-bottom:1px solid #f3f4f6;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4b5563}
 .mmenu a.vbtn{display:flex;justify-content:center;margin-top:18px;border:0;color:#fff;padding:14px}
+
+/* CONTACT: strak, zonder foto's */
+.chead{padding:calc(68px + clamp(56px,7vw,110px)) 0 clamp(36px,4vw,56px);border-bottom:1px solid var(--line)}
+.chead .mono{color:var(--o)}
+.chead h1{font-size:clamp(48px,7vw,112px);margin:14px 0 16px}
+.chead p{color:var(--g);max-width:52ch;font-size:clamp(17px,1.3vw,20px)}
+.cmain{padding:clamp(48px,6vw,96px) 0}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(40px,6vw,110px);align-items:start}
+.cgrid h2{font-size:clamp(26px,2.4vw,36px);margin-bottom:26px}
+.cside .cdl{margin-top:0}
+.cmap{position:relative;aspect-ratio:4/3;background:var(--soft);margin:4px 0 22px;overflow:hidden}
+.cmap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(1) contrast(1.05);transition:filter .5s}
+.cmap:hover iframe{filter:none}
+.ts{grid-column:1/-1;min-height:65px}
+.verify{color:#b42318;font-size:14px;margin-top:8px}.verify[hidden]{display:none}
+.clines{border-top:1px solid var(--ink)}
+.cline{display:grid;grid-template-columns:1.1fr 1.3fr 1fr 1.4fr;gap:20px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line)}
+.cline b{font-size:20px;letter-spacing:-.02em}.cline span{color:var(--g)}
+.cline a{font-weight:500;transition:color .2s}.cline a:hover{color:var(--o)}
+@media (max-width:900px){.cgrid{grid-template-columns:1fr}.cline{grid-template-columns:1fr;gap:4px}}
 /* INTRO */
 #intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;overflow:hidden;transition:opacity .7s ease,visibility .7s}
 #intro.out{opacity:0;visibility:hidden}
@@ -2384,6 +2395,9 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
 // Regel 10: formulieren versturen niets in de preview
 document.querySelectorAll("form[data-preview]").forEach(f=>{
  f.addEventListener("submit",e=>{e.preventDefault();
+  const ts=f.querySelector(".cf-turnstile"),v=f.querySelector(".verify");
+  if(ts&&window.turnstile&&!turnstile.getResponse(ts)){if(v)v.hidden=false;return}
+  if(v)v.hidden=true;
   const n=f.querySelector(".note");if(!n)return;
   n.hidden=false;n.scrollIntoView({block:"center",behavior:"smooth"})});
 });

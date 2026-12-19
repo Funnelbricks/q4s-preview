@@ -127,6 +127,9 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
 // Regel 10: formulieren versturen niets in de preview
 document.querySelectorAll("form[data-preview]").forEach(f=>{
  f.addEventListener("submit",e=>{e.preventDefault();
+  const ts=f.querySelector(".cf-turnstile"),v=f.querySelector(".verify");
+  if(ts&&window.turnstile&&!turnstile.getResponse(ts)){if(v)v.hidden=false;return}
+  if(v)v.hidden=true;
   const n=f.querySelector(".note");if(!n)return;
   n.hidden=false;n.scrollIntoView({block:"center",behavior:"smooth"})});
 });
