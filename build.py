@@ -1906,19 +1906,21 @@ footer{background:var(--ink);color:rgba(255,255,255,.6);font-size:14px;padding:4
 
 
 /* GJIL contact */
-.gj{padding:clamp(80px,10vw,140px) 0;background:var(--soft)}
-.gj-in{width:calc(100% - 2*var(--pad));margin:0 auto;display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(32px,6vw,96px);align-items:center}
-.gj-ph{position:relative;overflow:hidden;aspect-ratio:1}
-.gj-ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s}
-.gj-ph:hover img{transform:scale(1.04)}
-.gj-ph:after{content:"";position:absolute;left:0;bottom:0;width:38%;height:6px;background:var(--o)}
-.gj-tx h2{font-size:clamp(38px,4.8vw,72px);max-width:13ch}
-.gj-tx p{color:var(--g);margin:22px 0 30px;max-width:46ch}
-.gj-who{border-left:3px solid var(--o);padding-left:14px;margin-bottom:28px}
-.gj-who b{display:block;font-size:22px;letter-spacing:-.02em}.gj-who span{color:var(--g);font-size:15px}
-.gj-btns{display:flex;flex-wrap:wrap;gap:10px}
+/* Gjil: compacte contactkaart (rond portret + tekst), niet meer schermvullend */
+.gj{padding:clamp(56px,7vw,96px) 0;background:var(--soft)}
+.gj-in{width:calc(100% - 2*var(--pad));max-width:980px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;background:#fff;padding:clamp(24px,3.5vw,44px);box-shadow:0 24px 60px -30px rgba(11,11,12,.25);transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s}
+.gj-in:hover{transform:translateY(-4px);box-shadow:0 34px 70px -30px rgba(11,11,12,.32)}
+.gj-ph{position:relative;width:clamp(140px,16vw,200px);aspect-ratio:1;border-radius:50%;overflow:hidden;outline:3px solid var(--o);outline-offset:6px}
+.gj-ph img{width:100%;height:100%;object-fit:cover;object-position:58% 18%;transform:scale(1.5);transform-origin:58% 22%;transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
+.gj-in:hover .gj-ph img{transform:scale(1.58)}
+.gj-tx h2{font-size:clamp(26px,2.6vw,38px);max-width:20ch}
+.gj-tx p{color:var(--g);margin:12px 0 18px;max-width:52ch;font-size:16px}
+.gj-who{border-left:3px solid var(--o);padding-left:12px;margin-bottom:20px}
+.gj-who b{display:block;font-size:18px;letter-spacing:-.02em}.gj-who span{color:var(--g);font-size:14px}
+.gj-btns{display:flex;flex-wrap:wrap;gap:8px}
+.gj-btns .btn{padding:12px 18px;font-size:14px}
 .gj-btns .btn.l{background:#fff}
-@media (max-width:760px){.gj-in{grid-template-columns:1fr}.gj-ph{aspect-ratio:4/5}.gj-btns .btn{width:100%;justify-content:center}}
+@media (max-width:760px){.gj-in{grid-template-columns:minmax(0,1fr);justify-items:start}.gj-ph{width:120px}.gj-btns .btn{flex:1 1 auto;justify-content:center}}
 
 
 /* HERO SLIDE-IN: alles start buiten beeld, body.go laat het in volgorde binnenschuiven */
