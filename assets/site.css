@@ -458,6 +458,10 @@ footer{padding:0 0 28px}
 .ft-contact .big{display:block;color:#fff;font-size:clamp(17px,1.4vw,21px);font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
 .ft-contact .big:hover{color:var(--o)}
 .ft-li{display:inline-flex;gap:8px;margin-top:16px;color:#fff;font-weight:500}
+.ft-soc{display:flex;gap:10px;margin-top:22px}
+.ft-soc a{display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(255,255,255,.2);color:#fff;transition:background .25s,border-color .25s,color .25s,transform .25s}
+.ft-soc a:hover{background:var(--o);border-color:var(--o);transform:translateY(-2px)}
+.ft-soc svg{width:19px;height:19px}
 .ft-cert{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .ft-cert a{display:inline-flex}
 .ft-cert img{height:38px;width:auto;opacity:.75;transition:opacity .2s}.ft-cert a:hover img{opacity:1}

@@ -475,7 +475,10 @@ def footer(depth: int) -> str:
       <a class="big" href="tel:+31857826818">{esc(f["phone"])}</a>
       <a class="big" href="mailto:{esc(f["email"])}">{esc(f["email"])}</a>
       <address>{esc(f["company"])}<br>{esc(f["address"])}</address>
-      <a class="ft-li" href="https://www.linkedin.com/company/q4s/" target="_blank" rel="noopener">LinkedIn <span class="arr">&rarr;</span></a>
+      <div class="ft-soc">
+        <a href="https://www.linkedin.com/company/q4s/" target="_blank" rel="noopener" aria-label="Q4S op LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a>
+        <a href="https://www.instagram.com/q4s.nl/" target="_blank" rel="noopener" aria-label="Q4S op Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.6" cy="6.4" r=".6" fill="currentColor"/></svg></a>
+      </div>
     </div>
   </div>
   <div class="ft-bot"><span>{esc(f["copyright"].replace("{year}", str(YEAR)))} &middot; {esc(f["kvk"])} &middot; {esc(f["btw"])}</span><a class="fb" href="https://funnelbricks.vercel.app" target="_blank" rel="noopener"><span>Gemaakt door</span><img src="{rel(depth)}assets/funnelbricks-wit.svg" alt="Funnelbricks"></a></div>
@@ -2056,6 +2059,10 @@ footer{padding:0 0 28px}
 .ft-contact .big{display:block;color:#fff;font-size:clamp(17px,1.4vw,21px);font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
 .ft-contact .big:hover{color:var(--o)}
 .ft-li{display:inline-flex;gap:8px;margin-top:16px;color:#fff;font-weight:500}
+.ft-soc{display:flex;gap:10px;margin-top:22px}
+.ft-soc a{display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(255,255,255,.2);color:#fff;transition:background .25s,border-color .25s,color .25s,transform .25s}
+.ft-soc a:hover{background:var(--o);border-color:var(--o);transform:translateY(-2px)}
+.ft-soc svg{width:19px;height:19px}
 .ft-cert{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .ft-cert a{display:inline-flex}
 .ft-cert img{height:38px;width:auto;opacity:.75;transition:opacity .2s}.ft-cert a:hover img{opacity:1}
