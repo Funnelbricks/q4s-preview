@@ -1178,48 +1178,34 @@ def about_page() -> str:
         f'<article class="kvp" style="--d:{i * 0.12:.2f}s"><img src="{img_src(f, 1)}" alt="{esc(alt)}" loading="lazy">'
         f'<span class="kvn">{i + 1:02d}</span><div class="kvt"><h3>{esc(item["title"])}</h3><p>{esc(item["desc"])}</p></div></article>'
         for i, (item, (f, alt)) in enumerate(zip(a["values"]["items"], p["values"])))
-    cross = [
-        (link("diensten/", 1), NL["nav"]["services"], "Onze diensten",
-         "Werving, detachering, inspectie en projectuitvoering", img_src(p["rows"][0], 1)),
-        (link("onze-aanpak/", 1), NL["nav"]["wayWeWork"], "Zo werken wij",
-         "Van intake tot nazorg in vijf stappen", img_src(p["rows"][1], 1)),
-        (link("vacatures/", 1), NL["nav"]["vacancies"], f"{len(VAC)} open posities",
-         "Bekijk wie wij nu zoeken", img_src(p["rows"][2], 1)),
-    ]
 
     body = f"""
 {phero(img_src(p["hero"], 1), eyebrow=NL["nav"]["about"],
        title=esc(a["hero"]["title"]), sub=a["hero"]["subtitle"],
        alt="Haven van Rotterdam")}
 
-<section><div class="w">
-  <div class="story">
-    <h2>{esc(a["story"]["title"])}</h2>
-    <div class="story-tx">{story}</div>
+<section class="oo"><div class="w">
+  <div class="oh"><span class="mono">Wie we zijn</span><h2>{esc(a["story"]["title"])}</h2></div>
+  <div class="oo-cols"><div class="story-tx">{story}</div>
+    <dl class="oo-stats"><div><dt>10+</dt><dd>jaar in de techniek</dd></div><div><dt>800+</dt><dd>plaatsingen</dd></div><div><dt>150+</dt><dd>opdrachtgevers</dd></div></dl>
   </div>
 </div></section>
 
-<section class="dark tight">
-  {band(img_src(p["band"], 1), "Schepen en kades in de haven")}
-  <div class="w">
-  <div class="lead">
-    <h2>{esc(a["mission"]["title"])}</h2>
-    <div><p>{esc(a["team"]["body"])}</p></div>
+<section class="oo soft"><div class="w">
+  <div class="oh"><span class="mono">Waar we naartoe werken</span><h2>{esc(a["mission"]["title"])}</h2></div>
+  <div class="oo-mv">
+    <div><h3>{esc(a["mission"]["missionLabel"])}</h3><p>{esc(a["mission"]["mission"])}</p></div>
+    <div><h3>{esc(a["mission"]["visionLabel"])}</h3><p>{esc(a["mission"]["vision"])}</p></div>
   </div>
-  <div class="mv">
-    <div><span class="mono">{esc(a["mission"]["missionLabel"])}</span><p>{esc(a["mission"]["mission"])}</p></div>
-    <div><span class="mono">{esc(a["mission"]["visionLabel"])}</span><p>{esc(a["mission"]["vision"])}</p></div>
-  </div>
-  </div>
-</section>
+</div></section>
 
 <section class="dark kvs"><div class="w">
-  <div class="kvh"><span class="mono">Waar we voor staan</span><h2>{esc(a["values"]["title"])}</h2></div>
+  <div class="oh"><span class="mono">Waar we voor staan</span><h2>{esc(a["values"]["title"])}</h2></div>
   <div class="kv" data-story>{values}</div>
 </div></section>
 
-<section class="tight"><div class="w">
-  <div class="head"><h2>{esc(a["teamGrid"]["title"])}</h2><a class="btn l" href="{link("contact/", 1)}">{esc(NL["nav"]["contact"])} <span class="arr">&rarr;</span></a></div>
+<section class="oo"><div class="w">
+  <div class="oh row"><div><span class="mono">Het team</span><h2>{esc(a["teamGrid"]["title"])}</h2></div><a class="btn l" href="{link("contact/", 1)}">{esc(NL["nav"]["contact"])} <span class="arr">&rarr;</span></a></div>
   {team_grid()}
 </div></section>
 
@@ -1227,11 +1213,6 @@ def about_page() -> str:
   <div class="w"><p class="mono cl">{esc(NL["home"]["clients"]["label"])}</p></div>
   <div class="logos"><div class="track" id="track"></div></div>
 </section>
-
-<section><div class="w">
-  <div class="head"><h2>Verder lezen</h2></div>
-  {link_rows(cross)}
-</div></section>
 
 {end_cta(1,
          (NL["home"]["employerCta"]["title"], NL["contact"]["forEmployers"]["body"],
@@ -2226,6 +2207,26 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .sticky>.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
 .sticky:hover>.ph img{transform:scale(1.04)}
 .sticky .tx{align-self:center}
+/* Over ons: één ritme. Elke sectie zelfde kop (label + h2), zelfde witruimte, max één foto-moment */
+.oo{padding:clamp(72px,9vw,128px) 0}
+.oo.soft{background:var(--soft)}
+.oh{margin-bottom:clamp(32px,4vw,56px)}
+.oh .mono{display:block;color:var(--o);margin-bottom:14px}
+.oh h2{font-size:clamp(32px,3.6vw,52px);max-width:20ch}
+.dark .oh h2{color:#fff}
+.oh.row h2{max-width:none}
+.oh.row{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.oo-cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(32px,6vw,110px);align-items:start}
+.oo-stats{margin:0;display:grid;gap:0;border-top:1px solid var(--line)}
+.oo-stats div{padding:22px 0;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:18px}
+.oo-stats dt{font-size:clamp(36px,3.4vw,52px);font-weight:600;letter-spacing:-.04em;line-height:1;min-width:3.2ch;color:var(--ink)}
+.oo-stats dd{margin:0;color:var(--g);font-size:16px}
+.oo-mv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
+.oo-mv div{border-top:2px solid var(--ink);padding-top:24px}
+.oo-mv h3{font:500 12px/1 "Geist Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--o);margin-bottom:16px}
+.oo-mv p{font-size:clamp(19px,1.6vw,24px);line-height:1.45;font-weight:500;letter-spacing:-.015em;color:var(--ink)}
+.kvs{padding:clamp(72px,9vw,128px) 0}
+@media (max-width:860px){.oo-cols,.oo-mv{grid-template-columns:minmax(0,1fr)}}
 /* Vacatures: kandidatenroute zonder foto, lijn tekent zich bij scrollen, stappen ploppen erin */
 .roadh{display:flex;justify-content:space-between;align-items:end;gap:28px;flex-wrap:wrap;margin-bottom:clamp(48px,6vw,88px)}
 .roadh h2{font-size:clamp(32px,4vw,58px);color:#fff;max-width:17ch}
