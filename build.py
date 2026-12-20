@@ -767,11 +767,13 @@ def vacancies_page() -> str:
     disc_photo = PHOTOS["vacatures"]["disciplines"]
     rows = "".join(vac_row(job, 1, img_src(disc_photo[disc(job)], 1)) for job in VAC)
 
-    steps = NL["wayWeWork"]["forCandidates"]["steps"]
+    road = [("Stuur je cv", "Twee minuten werk. Upload je cv, meer hoeven we niet om te beginnen."),
+            ("We bellen je", "Geen sollicitatie in pak. Gewoon een goed gesprek over je vak, je certificaten en waar je heen wilt."),
+            ("Jouw match", "Wij zoeken het project dat bij jou past. Niet andersom. En je hoort altijd van ons."),
+            ("Aan de slag", "Introductie bij de opdrachtgever en je staat op de werkvloer. Contract, planning en verloning regelen wij.")]
     step_rows = "".join(
-        f'<div class="nrow"><div class="n">{esc(s["step"])}</div>'
-        f'<div><h3>{esc(s["title"])}</h3><p>{esc(s["desc"])}</p></div></div>'
-        for s in steps)
+        f'<li style="--d:{i * 0.18:.2f}s"><span class="rn">{i + 1}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></li>'
+        for i, (t, d) in enumerate(road))
 
     cross = [
         (link("onze-aanpak/", 1), "Onze aanpak", "Zo verloopt een plaatsing",
@@ -803,15 +805,11 @@ def vacancies_page() -> str:
 <section class="dark tight">
   {band(img_src(PHOTOS["vacatures"]["band"], 1), "Werk aan een offshore windproject")}
   <div class="w">
-  <div class="sticky">
-    <div class="ph"><img src="{img_src(PHOTOS["vacatures"]["steps"], 1)}" alt="Inspectie op een petrochemische installatie" loading="lazy"></div>
-    <div class="tx">
-      <h2>{esc(NL["wayWeWork"]["forCandidates"]["title"])}</h2>
-      <p>{esc(NL["uploadCv"]["intro"])}</p>
-      <div class="nrows">{step_rows}</div>
-      <a class="btn l" href="{link("onze-aanpak/", 1)}">{esc(NL["nav"]["wayWeWork"])} <span class="arr">&rarr;</span></a>
-    </div>
+  <div class="roadh">
+    <h2>Van cv naar je volgende project. <em>In vier stappen.</em></h2>
+    <a class="btn o" href="{link("cv-uploaden/", 1)}">Upload je cv <span class="arr">&rarr;</span></a>
   </div>
+  <ol class="road">{step_rows}</ol>
   </div>
 </section>
 
@@ -2226,6 +2224,27 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .sticky>.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
 .sticky:hover>.ph img{transform:scale(1.04)}
 .sticky .tx{align-self:center}
+/* Vacatures: kandidatenroute zonder foto, lijn tekent zich bij scrollen, stappen ploppen erin */
+.roadh{display:flex;justify-content:space-between;align-items:end;gap:28px;flex-wrap:wrap;margin-bottom:clamp(48px,6vw,88px)}
+.roadh h2{font-size:clamp(32px,4vw,58px);color:#fff;max-width:17ch}
+.roadh em{font-style:normal;color:var(--o)}
+.road{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);position:relative}
+.road:before,.road:after{content:"";position:absolute;left:0;right:0;top:34px;height:2px;background:rgba(255,255,255,.14)}
+.road:after{background:var(--o);transform:scaleX(0);transform-origin:left;transition:transform 1.6s cubic-bezier(.65,0,.35,1) .2s}
+.road.in:after{transform:scaleX(1)}
+.road li{position:relative;z-index:1;padding:0 4px 0 0;opacity:0;transform:translateY(34px) scale(.96);transition:opacity .6s var(--d),transform .9s cubic-bezier(.34,1.56,.64,1) var(--d)}
+.road.in li{opacity:1;transform:none}
+.rn{display:grid;place-items:center;width:70px;height:70px;margin-bottom:28px;background:var(--ink);border:2px solid rgba(255,255,255,.25);font:600 28px/1 Geist,system-ui,sans-serif;color:#fff;transition:background .35s,border-color .35s,transform .5s cubic-bezier(.34,1.56,.64,1)}
+.road.in li .rn{border-color:var(--o)}
+.road h3{font-size:clamp(21px,1.8vw,27px);color:#fff;margin-bottom:10px;transition:color .3s}
+.road p{font-size:16px;line-height:1.6;color:rgba(255,255,255,.72);max-width:30ch}
+.road li:hover .rn{background:var(--o);transform:rotate(-8deg) scale(1.08)}
+.road li:hover h3{color:var(--o)}
+@media (max-width:860px){.road{grid-template-columns:minmax(0,1fr);gap:36px;padding-left:0}
+ .road:before,.road:after{left:34px;right:auto;top:0;bottom:0;width:2px;height:auto}
+ .road:after{transform:scaleY(0);transform-origin:top}.road.in:after{transform:scaleY(1)}
+ .road li{display:grid;grid-template-columns:70px minmax(0,1fr);column-gap:20px}.road li .rn{grid-row:span 2;margin:0}}
+@media (prefers-reduced-motion:reduce){.road li,.road:after{transition:none;opacity:1;transform:none}}
 /* Over ons: kernwaarden = 4 fotopanelen, openen bij hover, rijzen gestaffeld op bij scrollen */
 .kvh{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:clamp(28px,4vw,48px)}
 .kvh .mono{color:var(--o);order:2}
@@ -2429,7 +2448,7 @@ const VACT=__VACT__;
  addEventListener("pointermove",e=>{x=e.clientX;y=e.clientY},{passive:true});})();
 
 // Fotoband opent zodra hij in beeld komt
-(()=>{const bands=document.querySelectorAll(".band,.kv");if(!bands.length)return;
+(()=>{const bands=document.querySelectorAll(".band,.kv,.road");if(!bands.length)return;
  const io=new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");o.unobserve(e.target)}}),{threshold:.25});
  bands.forEach(b=>io.observe(b));})();
 
