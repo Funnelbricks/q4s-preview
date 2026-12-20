@@ -937,69 +937,32 @@ def services_page() -> str:
     sectors = NL["home"]["sectors"]
     p = PHOTOS["diensten"]
 
-    rows = num_rows(
-        [(f"{i + 1:02d}", item["title"], item["desc"], feature_list(item["features"]))
-         for i, item in enumerate(s["items"])],
-        depth=1, photos=p["services"])
-    why_rows = num_rows(
-        [(f"{i + 1:02d}", item["title"], item["desc"], "")
-         for i, item in enumerate(why["items"])], story=True)
-    cross = [
-        (link("ndt/", 1), "Specialisme", NL["ndt"]["hero"]["title"],
-         "Gecertificeerde inspecteurs Level II & III", img_src(p["rows"][0], 1)),
-        (link("onze-aanpak/", 1), NL["nav"]["wayWeWork"], "Zo werken wij",
-         "Van intake tot nazorg in vijf stappen", img_src(p["rows"][1], 1)),
-        (link("vacatures/", 1), NL["nav"]["vacancies"], f"{len(VAC)} open posities",
-         "Bekijk wie wij nu zoeken", img_src(p["rows"][2], 1)),
-    ]
+    svc = "".join(
+        f'<article class="gc"><span class="gn">{i + 1:02d}</span><h3>{esc(it["title"])}</h3>'
+        f'<p>{esc(it["desc"])}</p>{feature_list(it["features"])}</article>'
+        for i, it in enumerate(s["items"]))
+    whys = "".join(f'<div><span class="gn">{i + 1:02d}</span><h3>{esc(it["title"])}</h3><p>{esc(it["desc"])}</p></div>'
+                   for i, it in enumerate(why["items"]))
+    secs = "".join(f'<div><h3>{esc(it["title"])}</h3><p>{esc(it["desc"])}</p></div>' for it in sectors["items"])
 
     body = f"""
 {phero(img_src(p["hero"], 1), eyebrow=s["hero"]["label"],
        title=esc(s["hero"]["title"]), sub=s["hero"]["subtitle"],
        alt="Scheepsbouw op een Nederlandse werf")}
 
-<section><div class="w">
-  <div class="lead">
-    <h2>{esc(NL["home"]["services"]["title"])}</h2>
-    <div><p>{esc(s["intro"])}</p></div>
-  </div>
-  <div class="mt">{rows}</div>
+<section class="oo"><div class="w">
+  <div class="oh"><span class="mono">Wat we doen</span><h2>{esc(NL["home"]["services"]["title"])}</h2><p class="oh-p">{esc(s["intro"])}</p></div>
+  <div class="gg g2" data-story>{svc}</div>
 </div></section>
 
-<section class="dark tight">
-  {band(img_src(p["band"], 1), "Montage van een offshore windturbine")}
-  <div class="w">
-  <div class="lead">
-    <h2>{esc(why["title"])}</h2>
-    <div><p>{esc(why["body"])}</p></div>
-  </div>
-  <div class="mt">{why_rows}</div>
-  </div>
-</section>
-
-<section><div class="w">
-  <div class="sticky">
-    <div class="ph"><img src="{img_src(p["sticky"], 1)}" alt="Offshore platform op zee" loading="lazy"></div>
-    <div class="tx">
-      <h2>{esc(sectors["title"])}</h2>
-      <p>Onze mensen werken in de sectoren waar techniek, veiligheid en planning samenkomen.</p>
-      {desc_list([(i["title"], i["desc"]) for i in sectors["items"]], story=True)}
-    </div>
-  </div>
+<section class="oo soft"><div class="w">
+  <div class="oh"><span class="mono">Waarom Q4S</span><h2>{esc(why["title"])}</h2><p class="oh-p">{esc(why["body"])}</p></div>
+  <div class="gl g4" data-story>{whys}</div>
 </div></section>
 
-<section class="tight"><div class="w">
-  <div class="head"><h2>Verder lezen</h2></div>
-  {link_rows(cross)}
-</div></section>
-
-<section class="dark ph-bg" style="--bg:url({img_src(p["dark"], 1)})"><div class="w">
-  <div class="lead">
-    <h2>{esc(s["cta"]["title"])}</h2>
-    <div><p>{esc(s["cta"]["body"])}</p>
-      <div class="mt"><a class="btn o" href="{link("contact/", 1)}">{esc(s["cta"]["button"])} <span class="arr">&rarr;</span></a></div>
-    </div>
-  </div>
+<section class="oo"><div class="w">
+  <div class="oh"><span class="mono">Sectoren</span><h2>{esc(sectors["title"])}</h2><p class="oh-p">Onze mensen werken in de sectoren waar techniek, veiligheid en planning samenkomen.</p></div>
+  <div class="gl g3" data-story>{secs}</div>
 </div></section>
 
 {gjil_block(1)}
@@ -1280,7 +1243,7 @@ def news_page() -> str:
        title=esc(n["hero"]["title"]), sub=n["hero"]["subtitle"],
        alt="Petrochemische installatie bij avond")}
 
-<section><div class="w">
+<section class="oo"><div class="w">
   <a class="feat" href="{link("nieuws/" + first["id"] + "/", 1)}">
     <img src="{img_src(article_photo(first), 1)}" alt="" loading="lazy">
     <div><span class="mono">{esc(article_kicker(first))}</span>
@@ -1289,18 +1252,12 @@ def news_page() -> str:
   </a>
 </div></section>
 
-<section class="tight"><div class="w">
-  <div class="head"><h2>{esc(n["moreArticles"])}</h2></div>
-  {article_rows(rest, 1)}
-</div></section>
-
-<section class="dark ph-bg" style="--bg:url({img_src(p["dark"], 1)})"><div class="w">
-  <div class="lead">
-    <h2>{esc(n["ctaTitle"])}</h2>
-    <div><p>{esc(n["ctaBody"])}</p>
-      <div class="mt"><a class="btn o" href="{link("contact/", 1)}">{esc(n["ctaLink"])} <span class="arr">&rarr;</span></a></div>
-    </div>
-  </div>
+<section class="oo soft"><div class="w">
+  <div class="oh"><span class="mono">Kennis &amp; nieuws</span><h2>{esc(n["moreArticles"])}</h2></div>
+  <div class="gg g3" data-story>{"".join(
+      f'<a class="ac" href="{link("nieuws/" + a["id"] + "/", 1)}"><div class="ai"><img src="{img_src(article_photo(a), 1)}" alt="" loading="lazy"></div>'
+      f'<span class="mono">{esc(article_kicker(a))}</span><h3>{esc(a["title"])}</h3><p>{esc(a["excerpt"])}</p>'
+      f'<span class="go">{esc(n["readMore"])} <span class="arr">&rarr;</span></span></a>' for a in rest)}</div>
 </div></section>
 
 {gjil_block(1)}
@@ -2207,6 +2164,33 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .sticky>.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
 .sticky:hover>.ph img{transform:scale(1.04)}
 .sticky .tx{align-self:center}
+/* Diensten + Nieuws: rustige grids, zelfde kopritme als Over ons */
+.oh-p{color:var(--g);max-width:62ch;margin-top:18px;font-size:clamp(17px,1.3vw,19px);line-height:1.6}
+.gg{display:grid;gap:clamp(16px,2vw,28px)}
+.gg.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gg.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gc{background:#fff;border:1px solid var(--line);padding:clamp(26px,3vw,40px);transition:border-color .3s,transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s}
+.gc:hover{border-color:var(--ink);transform:translateY(-3px);box-shadow:0 22px 50px -30px rgba(11,11,12,.3)}
+.gn{display:block;font:500 13px/1 "Geist Mono",monospace;color:var(--o);letter-spacing:.08em;margin-bottom:18px}
+.gc h3,.gl h3{font-size:clamp(21px,1.7vw,26px);letter-spacing:-.025em;margin-bottom:10px}
+.gc p,.gl p{color:var(--g);line-height:1.6}
+.gc .fl{margin-top:20px}
+.gl{display:grid;gap:clamp(24px,3vw,44px) clamp(24px,3vw,48px)}
+.gl.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gl.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gl>div{border-top:2px solid var(--ink);padding-top:22px}
+.ac{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s}
+.ac:hover{transform:translateY(-4px);box-shadow:0 24px 54px -30px rgba(11,11,12,.32)}
+.ac .ai{aspect-ratio:16/9;overflow:hidden}
+.ac .ai img{width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.16,1,.3,1)}
+.ac:hover .ai img{transform:scale(1.05)}
+.ac .mono{display:block;color:var(--g);margin:22px 24px 10px}
+.ac h3{font-size:21px;letter-spacing:-.02em;line-height:1.25;margin:0 24px 10px}
+.ac p{color:var(--g);font-size:15px;line-height:1.55;margin:0 24px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ac .go{margin:auto 24px 24px;padding-top:18px;font-weight:600;font-size:14px;display:inline-flex;gap:8px}
+.ac:hover .go{color:var(--o)}
+@media (max-width:1000px){.gl.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.gg.g3,.gl.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.gg.g2,.gg.g3,.gl.g3,.gl.g4{grid-template-columns:minmax(0,1fr)}}
 /* Over ons: één ritme. Elke sectie zelfde kop (label + h2), zelfde witruimte, max één foto-moment */
 .oo{padding:clamp(72px,9vw,128px) 0}
 .oo.soft{background:var(--soft)}
