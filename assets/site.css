@@ -86,9 +86,8 @@ nav .w{display:flex;align-items:center;justify-content:space-between;gap:24px;ma
 
 /* LOGOS */
 .logos{padding:34px 0;border-bottom:1px solid var(--line);overflow:hidden;mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.track{display:flex;align-items:center;gap:64px;width:max-content;animation:mq 50s linear infinite}
-.track img{height:56px;max-width:190px;width:auto;object-fit:contain;filter:grayscale(1);opacity:.75}
-.track img.own{height:26px;max-width:150px;opacity:.5}
+.track{display:flex;align-items:center;gap:72px;width:max-content;animation:mq 50s linear infinite}
+.track img{max-width:none;object-fit:contain;filter:grayscale(1);opacity:.7}
 @keyframes mq{to{transform:translateX(-50%)}}
 
 section{padding:clamp(80px,10vw,140px) 0}
