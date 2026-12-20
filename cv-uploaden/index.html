@@ -27,39 +27,81 @@
 
 <header class="phero"><img src="../pimg/lassen-4.webp" alt="Lasser aan het werk" fetchpriority="high"><div class="w"><span class="mono">Aanmelden</span><h1>Sluit je aan bij Q4S</h1><p class="sub">Kandidaat of opdrachtgever — meld u aan en wij brengen het juiste talent en de juiste opdracht samen.</p></div></header>
 
-<section><div class="w">
-  <p class="leadtx">Bent u een ervaren technisch vakman of -specialist — monteur, lasser, pijpfitter, engineer, werkvoorbereider, uitvoerder, projectleider of inspecteur? Laat uw gegevens achter en wij nemen contact op zodra er een passende opdracht beschikbaar is.</p>
-</div></section>
-
-<section class="tight"><div class="w">
+<section class="oo"><div class="w wz-w">
   <div class="tabs" id="tabs" role="tablist">
     <button type="button" role="tab" aria-selected="true">Ik ben kandidaat</button>
     <button type="button" role="tab" aria-selected="false">Ik ben opdrachtgever</button>
   </div>
 
   <div data-pane>
-    <div class="head"><h2>CV Uploaden &amp; Inschrijven</h2></div>
-    <form class="form" data-preview>
-      <p class="prefill" id="prefill" hidden>Je solliciteert op: <b></b><input id="f-vacature" name="vacature" type="hidden"></p>
-      <div class="f"><label for="f-voornaam">Voornaam</label><input id="f-voornaam" name="voornaam" type="text" required></div>
-      <div class="f"><label for="f-achternaam">Achternaam</label><input id="f-achternaam" name="achternaam" type="text" required></div>
-      <div class="f"><label for="f-email">E-mailadres</label><input id="f-email" name="email" type="email" required></div>
-      <div class="f"><label for="f-telefoon">Telefoonnummer</label><input id="f-telefoon" name="telefoon" type="tel" required></div>
-      <div class="f"><label for="f-discipline">Discipline / Vakgebied</label><select id="f-discipline" name="discipline" required><option>Monteur / mechanical fitter</option><option>Lasser</option><option>Pijpfitter</option><option>Elektro / instrumentatie</option><option>Engineer</option><option>Werkvoorbereider</option><option>Uitvoerder / supervisor</option><option>Projectleider</option><option>QA/QC Inspector</option><option>NDT Inspector</option><option>Welding Inspector</option><option>Source Inspector</option><option>Expeditor</option><option>QC Engineer</option><option>Inspection Coordinator</option><option>Anders</option></select></div>
-      <div class="f"><label for="f-ervaring">Jaren ervaring</label><input id="f-ervaring" name="ervaring" type="number" required min="0" max="60"></div>
-      <div class="f"><label for="f-beschikbaarheid">Beschikbaarheid</label><select id="f-beschikbaarheid" name="beschikbaarheid" required><option>Direct beschikbaar</option><option>Binnen 1 maand</option><option>Binnen 3 maanden</option><option>Op zoek naar vast dienstverband</option></select></div>
-      <div class="f"><label for="f-locatie">Huidige locatie</label><input id="f-locatie" name="locatie" type="text" required></div>
-      <div class="f full"><label for="f-cv">Upload uw CV</label><input id="f-cv" name="cv" type="file" accept=".pdf,.doc,.docx" required><small>PDF, DOC of DOCX, max. 4 MB</small></div>
-      <div class="f full"><label for="f-bericht">Aanvullende informatie (optioneel)</label><textarea id="f-bericht" name="bericht"></textarea></div>
-      <div class="ts"><div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-language="nl" data-theme="light"></div><p class="verify" hidden role="alert">Bevestig eerst dat u geen robot bent.</p></div><button class="btn o" type="submit">Verstuur aanmelding <span class="arr">&rarr;</span></button>
+    <div class="oh"><span class="mono">In vier korte stappen</span><h2>CV Uploaden &amp; Inschrijven</h2><p class="oh-p">Duurt een paar minuten. Hoe beter we je kennen, hoe beter de opdracht die we voor je vinden.</p></div>
+    <form class="wz" id="wz" data-preview novalidate>
+      <ol class="wz-prog"><li class=on><span>1</span>Over jou</li><li><span>2</span>Je vak</li><li><span>3</span>Je wensen</li><li><span>4</span>Je cv</li></ol>
+      <div class="wz-bar"><i></i></div>
+
+      <fieldset data-step>
+        <legend>Over jou</legend>
+        <p class="prefill" id="prefill" hidden>Je solliciteert op: <b></b><input id="f-vacature" name="vacature" type="hidden"></p>
+        <div class="form">
+          <div class="f"><label for="f-voornaam">Voornaam</label><input id="f-voornaam" name="voornaam" type="text" required autocomplete="given-name"></div>
+          <div class="f"><label for="f-achternaam">Achternaam</label><input id="f-achternaam" name="achternaam" type="text" required autocomplete="family-name"></div>
+          <div class="f"><label for="f-email">E-mailadres</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
+          <div class="f"><label for="f-telefoon">Telefoonnummer</label><input id="f-telefoon" name="telefoon" type="tel" required autocomplete="tel"></div>
+          <div class="f"><label for="f-woonplaats">Woonplaats</label><input id="f-woonplaats" name="woonplaats" type="text" required autocomplete="address-level2"></div>
+        </div>
+      </fieldset>
+
+      <fieldset data-step hidden>
+        <legend>Je vak</legend>
+        <div class="form">
+          <div class="f"><label for="f-discipline">Wat is je vak?</label><select id="f-discipline" name="discipline" required><option>Kies je vak</option><option>Lasser</option><option>Pijpfitter</option><option>Monteur (mechanisch)</option><option>E&amp;I-monteur</option><option>Engineer</option><option>Werkvoorbereider / planner</option><option>Uitvoerder / supervisor</option><option>Projectleider</option><option>QA/QC-inspecteur</option><option>NDT-inspecteur</option><option>Lasinspecteur</option><option>Anders</option></select></div>
+          <div class="f"><label for="f-ervaring">Jaren ervaring</label><input id="f-ervaring" name="ervaring" type="number" required min="0" max="60" inputmode="numeric"></div>
+        </div>
+        <p class="wz-l">Welke certificaten heb je? <small>Kies alles wat geldig is</small></p>
+        <div class="chips-ck"><label class="chip-ck"><input type="checkbox" name="certificaten" value="VCA Basis"><span>VCA Basis</span></label><label class="chip-ck"><input type="checkbox" name="certificaten" value="VCA VOL"><span>VCA VOL</span></label><label class="chip-ck"><input type="checkbox" name="certificaten" value="ISO 9606-1 lascertificaat"><span>ISO 9606-1 lascertificaat</span></label><label class="chip-ck"><input type="checkbox" name="certificaten" value="NEN-EN-ISO 9712 (NDT)"><span>NEN-EN-ISO 9712 (NDT)</span></label><label class="chip-ck"><input type="checkbox" name="certificaten" value="CSWIP / IWI"><span>CSWIP / IWI</span></label><label class="chip-ck"><input type="checkbox" name="certificaten" value="BOSIET / FOET"><span>BOSIET / FOET</span></label><label class="chip-ck"><input type="checkbox" name="certificaten" value="GWO"><span>GWO</span></label><label class="chip-ck"><input type="checkbox" name="certificaten" value="Rijbewijs B"><span>Rijbewijs B</span></label></div>
+      </fieldset>
+
+      <fieldset data-step hidden>
+        <legend>Je wensen</legend>
+        <div class="form">
+          <div class="f"><label for="f-beschikbaarheid">Beschikbaarheid</label><select id="f-beschikbaarheid" name="beschikbaarheid" required><option>Kies wanneer je kunt starten</option><option>Direct beschikbaar</option><option>Binnen 1 maand</option><option>Binnen 3 maanden</option><option>Later</option></select></div>
+        </div>
+        <p class="wz-l">Hoe wil je werken?</p>
+        <div class="chips-ck"><label class="chip-ck"><input type="checkbox" name="werkvorm" value="Uitzenden / detachering"><span>Uitzenden / detachering</span></label><label class="chip-ck"><input type="checkbox" name="werkvorm" value="Vaste baan"><span>Vaste baan</span></label><label class="chip-ck"><input type="checkbox" name="werkvorm" value="ZZP / freelance"><span>ZZP / freelance</span></label></div>
+        <p class="wz-l">Waar wil je werken?</p>
+        <div class="chips-ck"><label class="chip-ck"><input type="checkbox" name="werkgebied" value="Eigen regio"><span>Eigen regio</span></label><label class="chip-ck"><input type="checkbox" name="werkgebied" value="Heel Nederland"><span>Heel Nederland</span></label><label class="chip-ck"><input type="checkbox" name="werkgebied" value="Buitenland"><span>Buitenland</span></label><label class="chip-ck"><input type="checkbox" name="werkgebied" value="Offshore"><span>Offshore</span></label></div>
+      </fieldset>
+
+      <fieldset data-step hidden>
+        <legend>Je cv</legend>
+        <label class="drop" for="f-cv"><input id="f-cv" name="cv" type="file" accept=".pdf,.doc,.docx" required>
+          <b>Sleep je cv hierheen of klik om te kiezen</b><small>PDF of Word, max. 10 MB</small><span class="drop-f"></span></label>
+        <div class="form">
+          <div class="f"><label for="f-linkedin">LinkedIn-profiel (optioneel)</label><input id="f-linkedin" name="linkedin" type="url"></div>
+          <div class="f full"><label for="f-bericht">Aanvullende informatie (optioneel)</label><textarea id="f-bericht" name="bericht"></textarea></div>
+        </div>
+        <div class="wz-sum" id="wz-sum"></div>
+        <label class="wz-ok"><input type="checkbox" name="akkoord" required> Ik geef Q4S toestemming mijn gegevens te bewaren om mij te bemiddelen naar werk.</label>
+        <div class="ts"><div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-language="nl" data-theme="light"></div><p class="verify" hidden role="alert">Bevestig eerst dat u geen robot bent.</p></div><button class="btn o" type="submit">Verstuur aanmelding <span class="arr">&rarr;</span></button>
+      </fieldset>
+
+      <div class="wz-nav"><button type="button" class="btn l" data-prev hidden>&larr; Terug</button><button type="button" class="btn o" data-next>Volgende <span class="arr">&rarr;</span></button></div>
+
+      <div class="wz-done" hidden>
+        <span class="mono">Ontvangen</span>
+        <h3>Bedankt<span data-name></span>! Zo gaat het verder:</h3>
+        <ol><li><b>We lezen je cv</b>en kijken welke projecten bij je vak en wensen passen.</li>
+          <li><b>Een recruiter belt je</b>voor een kort kennismakingsgesprek.</li>
+          <li><b>Jij beslist</b>welke opdracht je aanneemt.</li></ol>
+        <a class="btn l" href="../vacatures/">Bekijk alvast de vacatures <span class="arr">&rarr;</span></a>
+      </div>
       <div class="note" hidden role="status">Dit is een preview: er is niets verzonden. Gebruik het formulier op <a href="https://www.q4s.nl/nl/cv-uploaden" target="_blank" rel="noopener">q4s.nl</a>.</div>
     </form>
   </div>
 
   <div data-pane id="opdrachtgever" hidden>
-    <div class="head"><h2>Opdracht aanmelden</h2></div>
-    <p class="leadtx">Op zoek naar gekwalificeerd technisch talent voor uw project? Laat uw opdracht achter en wij laten u weten of en hoe Q4S u kan helpen.</p>
-    <form class="form mt" data-preview>
+    <div class="oh"><span class="mono">Voor opdrachtgevers</span><h2>Opdracht aanmelden</h2><p class="oh-p">Op zoek naar gekwalificeerd technisch talent voor uw project? Laat uw opdracht achter en wij laten u weten of en hoe Q4S u kan helpen.</p></div>
+    <form class="form" data-preview>
       <div class="f"><label for="f-og-voornaam">Voornaam</label><input id="f-og-voornaam" name="og-voornaam" type="text" required></div>
       <div class="f"><label for="f-og-achternaam">Achternaam</label><input id="f-og-achternaam" name="og-achternaam" type="text" required></div>
       <div class="f"><label for="f-og-bedrijf">Bedrijfsnaam</label><input id="f-og-bedrijf" name="og-bedrijf" type="text" required></div>
@@ -74,32 +116,9 @@
   </div>
 </div></section>
 
-<section><div class="w">
-  <div class="sticky">
-    <div class="ph"><img src="../pimg/wind-1.webp" alt="Offshore windturbine" loading="lazy"></div>
-    <div class="tx">
-      <h2>Waarom inschrijven bij Q4S?</h2>
-      <ul class="blist" data-story><li><b>01</b><span>Toegang tot exclusieve opdrachten in de industriële sector</span></li><li><b>02</b><span>Persoonlijke begeleiding door ervaren recruiters</span></li><li><b>03</b><span>Zowel korte als lange termijn opdrachten nationaal en internationaal</span></li><li><b>04</b><span>Snel en transparant proces</span></li></ul>
-      <h2>Waarom samenwerken met Q4S?</h2>
-      <ul class="blist" data-story><li><b>01</b><span>Direct toegang tot een netwerk van gekwalificeerde specialisten in o.a. QA/QC en NDT</span></li><li><b>02</b><span>Snel geschakeld — vaak binnen enkele dagen voorgedragen kandidaten</span></li><li><b>03</b><span>Volledig ontzorgd: werving, detachering, contract en compliance</span></li><li><b>04</b><span>Eén vast aanspreekpunt gedurende het hele traject</span></li></ul>
-    </div>
-  </div>
-</div></section>
-
-<section class="dark tight">
-  <div class="band"><img src="../pimg/scheepsbouw-1.webp" alt="Scheepswerf aan het water" loading="lazy"></div>
-  <div class="w">
-  <div class="lead">
-    <h2>Direct bellen?</h2>
-    <div><p>Neem direct contact op met een van onze recruiters.</p></div>
-  </div>
-  <dl class="cdl"><dt>Mede Oprichter</dt><dd>Simon van Houten &middot; <a href="tel:+31681599581">+31 6 81599581</a> &middot; <a href="https://wa.me/31681599581">WhatsApp</a></dd><dt>Mede Oprichter</dt><dd>Paul Boomsma &middot; <a href="tel:+31628641249">+31 6 28641249</a> &middot; <a href="https://wa.me/31628641249">WhatsApp</a></dd><dt>Talent &amp; Business Consultant</dt><dd>Gjil de Jong &middot; <a href="tel:+31683859566">+31 6 83859566</a> &middot; <a href="https://wa.me/31683859566">WhatsApp</a></dd></dl>
-  </div>
-</section>
-
-<section><div class="w">
-  <div class="head"><h2>Verder lezen</h2></div>
-  <div class="vlist" data-story><a class="vr" href="../vacatures/"><img src="../pimg/offshore-3.webp" alt="" loading="lazy"><span class="vd">Vacatures</span><span class="vt">30 open posities</span><span class="vm">Misschien staat jouw volgende project er al tussen</span><span class="va">&rarr;</span></a><a class="vr" href="../onze-aanpak/"><img src="../pimg/wind-2.webp" alt="" loading="lazy"><span class="vd">Onze Aanpak</span><span class="vt">Zo werken wij</span><span class="vm">Van kennismaking tot start op locatie</span><span class="va">&rarr;</span></a><a class="vr" href="../diensten/"><img src="../pimg/haven-2.webp" alt="" loading="lazy"><span class="vd">Diensten</span><span class="vt">Onze diensten</span><span class="vm">Werving, detachering, inspectie en projectuitvoering</span><span class="va">&rarr;</span></a></div><div class="vfloat" id="vfloat"></div>
+<section class="oo soft"><div class="w">
+  <div class="oh"><span class="mono">Waarom Q4S</span><h2>Waarom inschrijven bij Q4S?</h2></div>
+  <div class="gl g4" data-story><div><span class="gn">01</span><p>Toegang tot exclusieve opdrachten in de industriële sector</p></div><div><span class="gn">02</span><p>Persoonlijke begeleiding door ervaren recruiters</p></div><div><span class="gn">03</span><p>Zowel korte als lange termijn opdrachten nationaal en internationaal</p></div><div><span class="gn">04</span><p>Snel en transparant proces</p></div></div>
 </div></section>
 
 <section class="gj"><div class="gj-in">

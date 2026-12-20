@@ -138,8 +138,34 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
  w.hidden=false;w.querySelector("b").textContent=title;
  const f=document.getElementById("f-vacature");if(f)f.value=title;})();
 
+// CV-wizard: stap voor stap, valideert per stap, samenvatting, bevestiging
+(()=>{const f=document.getElementById("wz");if(!f)return;
+ const st=[...f.querySelectorAll("[data-step]")],pr=[...f.querySelectorAll(".wz-prog li")],bar=f.querySelector(".wz-bar i"),
+  prev=f.querySelector("[data-prev]"),next=f.querySelector("[data-next]");let k=0;
+ const show=(i,init)=>{k=i;st.forEach((s,j)=>s.hidden=j!==i);pr.forEach((p,j)=>p.className=j<i?"done":j===i?"on":"");
+  bar.style.width=((i+1)/st.length*100)+"%";prev.hidden=i===0;next.hidden=i===st.length-1;
+  if(i===st.length-1)sum();if(!init)f.scrollIntoView({block:"start",behavior:"smooth"});};
+ const ok=()=>{for(const el of st[k].querySelectorAll("input,select,textarea")){
+   if(el.tagName==="SELECT"&&el.required&&el.selectedIndex===0){el.setCustomValidity("Maak een keuze");}else el.setCustomValidity("");
+   if(!el.checkValidity()){el.reportValidity();return false}}return true};
+ next.addEventListener("click",()=>{if(ok())show(k+1)});prev.addEventListener("click",()=>show(k-1));
+ const val=n=>[...f.querySelectorAll(`[name="${n}"]`)].filter(x=>x.type!=="checkbox"||x.checked).map(x=>x.type==="checkbox"?x.value:x.value).filter(Boolean).join(", ");
+ const sum=()=>{const r=[["Naam",val("voornaam")+" "+val("achternaam")],["Contact",val("email")+" · "+val("telefoon")],["Vak",val("discipline")+(val("ervaring")?" · "+val("ervaring")+" jaar":"")],["Certificaten",val("certificaten")],["Beschikbaar",val("beschikbaarheid")],["Werkvorm",val("werkvorm")],["Werkgebied",val("werkgebied")]];
+  f.querySelector("#wz-sum").innerHTML=r.filter(x=>x[1].trim()&&!/^Kies/.test(x[1])).map(([a,b])=>`<b>${a}</b>${b.replace(/</g,"&lt;")}`).join("<br>")};
+ const d=f.querySelector(".drop"),fi=d.querySelector("input"),fn=d.querySelector(".drop-f");
+ const shown=()=>{const x=fi.files[0];fn.textContent=x?"✓ "+x.name:"";d.classList.toggle("has",!!x)};
+ fi.addEventListener("change",shown);["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("over")}));
+ ["dragleave","drop"].forEach(t=>d.addEventListener(t,()=>d.classList.remove("over")));
+ d.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length){fi.files=e.dataTransfer.files;shown()}});
+ f.querySelectorAll("select").forEach(s=>s.required=true);
+ f.addEventListener("submit",e=>{e.preventDefault();if(!ok())return;
+  const ts=f.querySelector(".cf-turnstile");if(ts&&window.turnstile&&!turnstile.getResponse(ts))return;
+  f.querySelector("[data-name]").textContent=val("voornaam")?", "+val("voornaam"):"";
+  f.classList.add("sent");f.querySelector(".wz-done").hidden=false;const n=f.querySelector(".note");if(n)n.hidden=false;f.scrollIntoView({block:"start",behavior:"smooth"})});
+ show(0,1);})();
+
 // Regel 10: formulieren versturen niets in de preview
-document.querySelectorAll("form[data-preview]").forEach(f=>{
+document.querySelectorAll("form[data-preview]:not(#wz)").forEach(f=>{
  f.addEventListener("submit",e=>{e.preventDefault();
   const ts=f.querySelector(".cf-turnstile"),v=f.querySelector(".verify");
   if(ts&&window.turnstile&&!turnstile.getResponse(ts)){if(v)v.hidden=false;return}

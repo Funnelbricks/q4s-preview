@@ -984,8 +984,11 @@ def services_page() -> str:
 def ndt_page() -> str:
     n = NL["ndt"]
     p = PHOTOS["ndt"]
-    methods = num_rows([(m["code"], m["title"], m["desc"], "")
-                        for m in n["methods"]["items"]], story=True)
+    methods = "".join(
+        f'<article class="gc"><span class="gcode">{esc(m["code"])}</span><h3>{esc(m["title"])}</h3><p>{esc(m["desc"])}</p></article>'
+        for m in n["methods"]["items"])
+    expertise = "".join(f"<li>{esc(x)}</li>" for x in n["expertise"]["items"])
+    sectors = "".join(f"<li>{esc(x if isinstance(x, str) else x.get('title', ''))}</li>" for x in n["sectors"]["items"])
     jobs = [j for j in VAC if disc(j) in ("NDO / NDT", "QA/QC")][:6]
     rows = "".join(vac_row(job, 1, img_src(p["jobs"][i], 1))
                    for i, job in enumerate(jobs))
@@ -995,36 +998,23 @@ def ndt_page() -> str:
        title=esc(n["hero"]["title"]), sub=n["hero"]["subtitle"],
        alt="Inspectie van een offshore constructie")}
 
-<section><div class="w">
-  <p class="leadtx">{esc(n["intro"])}</p>
+<section class="oo"><div class="w">
+  <div class="oh"><span class="mono">Inspectie zonder schade</span><h2>{esc(n["methods"]["title"])}</h2><p class="oh-p">{esc(n["intro"])}</p></div>
+  <div class="gg g3" data-story>{methods}</div>
 </div></section>
 
-<section class="dark ph-bg tight" style="--bg:url({img_src(p["dark"], 1)})"><div class="w">
-  <div class="head"><h2>{esc(n["methods"]["title"])}</h2></div>
-  {methods}
-</div></section>
-
-<section class="tight">
-  {band(img_src(p["band"], 1), "Lascontrole op een pijpleiding")}
-  <div class="w">
-  <div class="sticky">
-    <div class="ph"><img src="{img_src(p["sticky"], 1)}" alt="Lasser aan het werk" loading="lazy"></div>
-    <div class="tx">
-      <h2>{esc(n["expertise"]["title"])}</h2>
-      {big_list(n["expertise"]["items"], story=True)}
-      <a class="btn l" href="{link("diensten/", 1)}">{esc(NL["home"]["services"]["learnMore"])} <span class="arr">&rarr;</span></a>
-    </div>
+<section class="oo soft"><div class="w">
+  <div class="oo-cols">
+    <div class="oh"><span class="mono">Wat we leveren</span><h2>{esc(n["expertise"]["title"])}</h2>
+      <p class="oh-p">Gecertificeerde inspecteurs en consultants, ingezet waar kwaliteit aantoonbaar moet zijn.</p>
+      <a class="btn l" href="{link("diensten/", 1)}" style="margin-top:28px">{esc(NL["home"]["services"]["learnMore"])} <span class="arr">&rarr;</span></a></div>
+    <div><ul class="ck">{expertise}</ul>
+      <h3 class="ck-h">{esc(n["sectors"]["title"])}</h3><ul class="tagline">{sectors}</ul></div>
   </div>
-  </div>
-</section>
-
-<section class="tight"><div class="w">
-  <div class="head"><h2>{esc(n["sectors"]["title"])}</h2></div>
-  {photo_tiles(list(zip(n["sectors"]["items"], p["sectors"])), depth=1)}
 </div></section>
 
-<section><div class="w">
-  <div class="head"><h2>Open NDO- en QA/QC-vacatures</h2><a class="btn l" href="{link("vacatures/", 1)}">{esc(NL["vacancies"]["detail"]["allVacanciesBtn"])} <span class="arr">&rarr;</span></a></div>
+<section class="oo"><div class="w">
+  <div class="oh row"><div><span class="mono">Vacatures</span><h2>Open NDO- en QA/QC-vacatures</h2></div><a class="btn l" href="{link("vacatures/", 1)}">{esc(NL["vacancies"]["detail"]["allVacanciesBtn"])} <span class="arr">&rarr;</span></a></div>
   <div class="vlist" data-story>{rows}</div><div class="vfloat" id="vfloat"></div>
 </div></section>
 
@@ -1429,57 +1419,99 @@ def upload_page() -> str:
     e = u["employer"]
     ef = e["form"]
     p = PHOTOS["cv-uploaden"]
-    cross = [
-        (link("vacatures/", 1), NL["nav"]["vacancies"], f"{len(VAC)} open posities",
-         "Misschien staat jouw volgende project er al tussen", img_src(p["rows"][0], 1)),
-        (link("onze-aanpak/", 1), NL["nav"]["wayWeWork"], "Zo werken wij",
-         "Van kennismaking tot start op locatie", img_src(p["rows"][1], 1)),
-        (link("diensten/", 1), NL["nav"]["services"], "Onze diensten",
-         "Werving, detachering, inspectie en projectuitvoering", img_src(p["rows"][2], 1)),
-    ]
-    team_rows = "".join(
-        f'<dt>{esc(m["role"])}</dt><dd>{esc(m["name"])} &middot; '
-        f'<a href="tel:+{esc(m["whatsapp"])}">{esc(m["phone"])}</a> &middot; '
-        f'<a href="https://wa.me/{esc(m["whatsapp"])}">WhatsApp</a></dd>' for m in TEAM)
+    vak = ["Lasser", "Pijpfitter", "Monteur (mechanisch)", "E&I-monteur", "Engineer",
+           "Werkvoorbereider / planner", "Uitvoerder / supervisor", "Projectleider",
+           "QA/QC-inspecteur", "NDT-inspecteur", "Lasinspecteur", "Anders"]
+    certs = ["VCA Basis", "VCA VOL", "ISO 9606-1 lascertificaat", "NEN-EN-ISO 9712 (NDT)",
+             "CSWIP / IWI", "BOSIET / FOET", "GWO", "Rijbewijs B"]
+    vorm = ["Uitzenden / detachering", "Vaste baan", "ZZP / freelance"]
+    gebied = ["Eigen regio", "Heel Nederland", "Buitenland", "Offshore"]
+    chk = lambda name, opts: "".join(
+        f'<label class="chip-ck"><input type="checkbox" name="{name}" value="{esc(o)}"><span>{esc(o)}</span></label>' for o in opts)
+    steps = ["Over jou", "Je vak", "Je wensen", "Je cv"]
+    prog = "".join(f'<li{" class=on" if i == 0 else ""}><span>{i + 1}</span>{t}</li>' for i, t in enumerate(steps))
+    why_c = "".join(f'<div><span class="gn">{i + 1:02d}</span><p>{esc(x)}</p></div>' for i, x in enumerate(u["why"]["items"]))
 
     body = f"""
 {phero(img_src(p["hero"], 1), eyebrow=u["heroEyebrow"],
        title=esc(u["hero"]["title"]), sub=u["hero"]["subtitle"],
        alt="Lasser aan het werk")}
 
-<section><div class="w">
-  <p class="leadtx">{esc(u["intro"])}</p>
-</div></section>
-
-<section class="tight"><div class="w">
+<section class="oo"><div class="w wz-w">
   <div class="tabs" id="tabs" role="tablist">
     <button type="button" role="tab" aria-selected="true">{esc(u["tabs"]["candidate"])}</button>
     <button type="button" role="tab" aria-selected="false">{esc(u["tabs"]["employer"])}</button>
   </div>
 
   <div data-pane>
-    <div class="head"><h2>{esc(u["candidateTitle"])}</h2></div>
-    <form class="form" data-preview>
-      <p class="prefill" id="prefill" hidden>{esc(f["applyingFor"])}: <b></b><input id="f-vacature" name="vacature" type="hidden"></p>
-      {field("voornaam", f["firstName"])}
-      {field("achternaam", f["lastName"])}
-      {field("email", f["email"], kind="email")}
-      {field("telefoon", f["phone"], kind="tel")}
-      {field("discipline", f["discipline"], options=f["disciplines"])}
-      {field("ervaring", f["experience"], kind="number", attrs=' min="0" max="60"')}
-      {field("beschikbaarheid", f["availability"], options=f["availabilities"])}
-      {field("locatie", f["location"])}
-      {field("cv", f["cvUpload"], kind="file", note=f["cvUploadDesc"], full=True)}
-      {field("bericht", f["message"], kind="textarea", required=False, full=True)}
-      <button class="btn o" type="submit">{esc(f["submit"])} <span class="arr">&rarr;</span></button>
+    <div class="oh"><span class="mono">In vier korte stappen</span><h2>{esc(u["candidateTitle"])}</h2><p class="oh-p">Duurt een paar minuten. Hoe beter we je kennen, hoe beter de opdracht die we voor je vinden.</p></div>
+    <form class="wz" id="wz" data-preview novalidate>
+      <ol class="wz-prog">{prog}</ol>
+      <div class="wz-bar"><i></i></div>
+
+      <fieldset data-step>
+        <legend>Over jou</legend>
+        <p class="prefill" id="prefill" hidden>{esc(f["applyingFor"])}: <b></b><input id="f-vacature" name="vacature" type="hidden"></p>
+        <div class="form">
+          {field("voornaam", f["firstName"], attrs=' autocomplete="given-name"')}
+          {field("achternaam", f["lastName"], attrs=' autocomplete="family-name"')}
+          {field("email", f["email"], kind="email", attrs=' autocomplete="email"')}
+          {field("telefoon", f["phone"], kind="tel", attrs=' autocomplete="tel"')}
+          {field("woonplaats", "Woonplaats", attrs=' autocomplete="address-level2"')}
+        </div>
+      </fieldset>
+
+      <fieldset data-step hidden>
+        <legend>Je vak</legend>
+        <div class="form">
+          {field("discipline", "Wat is je vak?", options=["Kies je vak"] + vak)}
+          {field("ervaring", f["experience"], kind="number", attrs=' min="0" max="60" inputmode="numeric"')}
+        </div>
+        <p class="wz-l">Welke certificaten heb je? <small>Kies alles wat geldig is</small></p>
+        <div class="chips-ck">{chk("certificaten", certs)}</div>
+      </fieldset>
+
+      <fieldset data-step hidden>
+        <legend>Je wensen</legend>
+        <div class="form">
+          {field("beschikbaarheid", f["availability"], options=["Kies wanneer je kunt starten", "Direct beschikbaar", "Binnen 1 maand", "Binnen 3 maanden", "Later"])}
+        </div>
+        <p class="wz-l">Hoe wil je werken?</p>
+        <div class="chips-ck">{chk("werkvorm", vorm)}</div>
+        <p class="wz-l">Waar wil je werken?</p>
+        <div class="chips-ck">{chk("werkgebied", gebied)}</div>
+      </fieldset>
+
+      <fieldset data-step hidden>
+        <legend>Je cv</legend>
+        <label class="drop" for="f-cv"><input id="f-cv" name="cv" type="file" accept=".pdf,.doc,.docx" required>
+          <b>Sleep je cv hierheen of klik om te kiezen</b><small>PDF of Word, max. 10 MB</small><span class="drop-f"></span></label>
+        <div class="form">
+          {field("linkedin", "LinkedIn-profiel (optioneel)", kind="url", required=False)}
+          {field("bericht", f["message"], kind="textarea", required=False, full=True)}
+        </div>
+        <div class="wz-sum" id="wz-sum"></div>
+        <label class="wz-ok"><input type="checkbox" name="akkoord" required> Ik geef Q4S toestemming mijn gegevens te bewaren om mij te bemiddelen naar werk.</label>
+        <button class="btn o" type="submit">{esc(f["submit"])} <span class="arr">&rarr;</span></button>
+      </fieldset>
+
+      <div class="wz-nav"><button type="button" class="btn l" data-prev hidden>&larr; Terug</button><button type="button" class="btn o" data-next>Volgende <span class="arr">&rarr;</span></button></div>
+
+      <div class="wz-done" hidden>
+        <span class="mono">Ontvangen</span>
+        <h3>Bedankt<span data-name></span>! Zo gaat het verder:</h3>
+        <ol><li><b>We lezen je cv</b>en kijken welke projecten bij je vak en wensen passen.</li>
+          <li><b>Een recruiter belt je</b>voor een kort kennismakingsgesprek.</li>
+          <li><b>Jij beslist</b>welke opdracht je aanneemt.</li></ol>
+        <a class="btn l" href="{link("vacatures/", 1)}">Bekijk alvast de vacatures <span class="arr">&rarr;</span></a>
+      </div>
       {preview_note("https://www.q4s.nl/nl/cv-uploaden")}
     </form>
   </div>
 
   <div data-pane id="opdrachtgever" hidden>
-    <div class="head"><h2>{esc(e["title"])}</h2></div>
-    <p class="leadtx">{esc(e["intro"])}</p>
-    <form class="form mt" data-preview>
+    <div class="oh"><span class="mono">Voor opdrachtgevers</span><h2>{esc(e["title"])}</h2><p class="oh-p">{esc(e["intro"])}</p></div>
+    <form class="form" data-preview>
       {field("og-voornaam", ef["firstName"])}
       {field("og-achternaam", ef["lastName"])}
       {field("og-bedrijf", ef["company"])}
@@ -1495,32 +1527,9 @@ def upload_page() -> str:
   </div>
 </div></section>
 
-<section><div class="w">
-  <div class="sticky">
-    <div class="ph"><img src="{img_src(p["sticky"], 1)}" alt="Offshore windturbine" loading="lazy"></div>
-    <div class="tx">
-      <h2>{esc(u["why"]["title"])}</h2>
-      {big_list(u["why"]["items"], story=True)}
-      <h2>{esc(e["why"]["title"])}</h2>
-      {big_list(e["why"]["items"], story=True)}
-    </div>
-  </div>
-</div></section>
-
-<section class="dark tight">
-  {band(img_src(p["band"], 1), "Scheepswerf aan het water")}
-  <div class="w">
-  <div class="lead">
-    <h2>{esc(u["callTitle"])}</h2>
-    <div><p>{esc(u["callBody"])}</p></div>
-  </div>
-  <dl class="cdl">{team_rows}</dl>
-  </div>
-</section>
-
-<section><div class="w">
-  <div class="head"><h2>Verder lezen</h2></div>
-  {link_rows(cross)}
+<section class="oo soft"><div class="w">
+  <div class="oh"><span class="mono">Waarom Q4S</span><h2>{esc(u["why"]["title"])}</h2></div>
+  <div class="gl g4" data-story>{why_c}</div>
 </div></section>
 
 {gjil_block(1)}
@@ -2164,6 +2173,57 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .sticky>.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
 .sticky:hover>.ph img{transform:scale(1.04)}
 .sticky .tx{align-self:center}
+/* NDT */
+.gcode{display:inline-block;font:600 clamp(30px,2.6vw,40px)/1 Geist,system-ui,sans-serif;letter-spacing:-.04em;color:var(--o);margin-bottom:18px}
+.ck{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.ck li{position:relative;padding:16px 0 16px 34px;border-bottom:1px solid var(--line);font-size:17px}
+.ck li:before{content:"";position:absolute;left:4px;top:23px;width:12px;height:7px;border-left:2px solid var(--o);border-bottom:2px solid var(--o);transform:rotate(-45deg)}
+.ck-h{font:500 12px/1 "Geist Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--g);margin:40px 0 14px}
+.tagline{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;font-size:16px;font-weight:600}
+/* CV-wizard */
+.wz-w{max-width:900px}
+.wz,.wz-done{scroll-margin-top:96px}
+.wz fieldset{border:0;padding:0;margin:0;min-width:0;animation:wzin .45s cubic-bezier(.16,1,.3,1)}
+@keyframes wzin{from{opacity:0;transform:translateX(18px)}}
+.wz legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wz .form{margin-top:0}
+.wz-prog{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:14px;font-weight:600;color:var(--g)}
+.wz-prog li{display:flex;align-items:center;gap:10px;transition:color .3s}
+.wz-prog span{display:grid;place-items:center;width:28px;height:28px;flex:none;border:1.5px solid var(--line);font-size:13px;transition:background .3s,border-color .3s,color .3s}
+.wz-prog li.on{color:var(--ink)}.wz-prog li.on span{border-color:var(--o);color:var(--o)}
+.wz-prog li.done{color:var(--ink)}.wz-prog li.done span{background:var(--o);border-color:var(--o);color:#fff}
+.wz-bar{height:3px;background:var(--line);margin-bottom:clamp(28px,4vw,44px)}
+.wz-bar i{display:block;height:100%;width:25%;background:var(--o);transition:width .6s cubic-bezier(.16,1,.3,1)}
+.wz-l{font-weight:600;margin:30px 0 12px}.wz-l small{color:var(--g);font-weight:400;margin-left:8px}
+.chips-ck{display:flex;flex-wrap:wrap;gap:10px}
+.chip-ck input{position:absolute;opacity:0;pointer-events:none}
+.chip-ck span{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.chip-ck span:hover{border-color:var(--ink)}
+.chip-ck input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip-ck input:checked+span:before{content:"✓";color:var(--o);font-weight:700}
+.chip-ck input:focus-visible+span{outline:2px solid var(--o);outline-offset:2px}
+.drop{display:grid;gap:6px;place-items:center;text-align:center;padding:clamp(34px,5vw,56px) 20px;border:2px dashed var(--line);background:var(--soft);cursor:pointer;margin-bottom:24px;transition:border-color .25s,background .25s}
+.drop:hover,.drop.over{border-color:var(--o);background:#fff}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop small{color:var(--g)}
+.drop-f{font-weight:600;color:var(--o)}
+.drop.has{border-style:solid;border-color:var(--o)}
+.wz-sum{margin:26px 0 18px;padding:18px 20px;border-left:3px solid var(--o);background:var(--soft);font-size:15px;line-height:1.7}
+.wz-sum:empty{display:none}.wz-sum b{display:inline-block;min-width:130px}
+.wz-ok{display:flex;gap:12px;align-items:flex-start;font-size:15px;margin:6px 0 22px;cursor:pointer}
+.wz-ok input{accent-color:var(--o);width:18px;height:18px;margin-top:3px;flex:none}
+.wz-nav{display:flex;justify-content:space-between;gap:12px;margin-top:32px}
+.wz-nav [data-next]{margin-left:auto}
+.wz .ts{margin:4px 0 16px}
+.wz-done{animation:wzin .6s cubic-bezier(.16,1,.3,1)}
+.wz-done .mono{color:var(--o)}
+.wz-done h3{font-size:clamp(26px,2.6vw,36px);margin:12px 0 24px}
+.wz-done ol{list-style:none;padding:0;margin:0 0 30px;counter-reset:d;border-top:1px solid var(--line)}
+.wz-done li{counter-increment:d;display:grid;grid-template-columns:44px minmax(0,1fr);padding:18px 0;border-bottom:1px solid var(--line);color:var(--g)}
+.wz-done li:before{content:counter(d);grid-row:span 2;font-weight:700;color:var(--o)}
+.wz-done li b{color:var(--ink);display:block}
+.wz.sent fieldset,.wz.sent .wz-nav,.wz.sent .wz-prog,.wz.sent .wz-bar{display:none}
+@media (max-width:640px){.wz-prog{font-size:0;gap:6px}.wz-prog li{justify-content:center}}
 /* Diensten + Nieuws: rustige grids, zelfde kopritme als Over ons */
 .oh-p{color:var(--g);max-width:62ch;margin-top:18px;font-size:clamp(17px,1.3vw,19px);line-height:1.6}
 .gg{display:grid;gap:clamp(16px,2vw,28px)}
@@ -2516,8 +2576,34 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
  w.hidden=false;w.querySelector("b").textContent=title;
  const f=document.getElementById("f-vacature");if(f)f.value=title;})();
 
+// CV-wizard: stap voor stap, valideert per stap, samenvatting, bevestiging
+(()=>{const f=document.getElementById("wz");if(!f)return;
+ const st=[...f.querySelectorAll("[data-step]")],pr=[...f.querySelectorAll(".wz-prog li")],bar=f.querySelector(".wz-bar i"),
+  prev=f.querySelector("[data-prev]"),next=f.querySelector("[data-next]");let k=0;
+ const show=(i,init)=>{k=i;st.forEach((s,j)=>s.hidden=j!==i);pr.forEach((p,j)=>p.className=j<i?"done":j===i?"on":"");
+  bar.style.width=((i+1)/st.length*100)+"%";prev.hidden=i===0;next.hidden=i===st.length-1;
+  if(i===st.length-1)sum();if(!init)f.scrollIntoView({block:"start",behavior:"smooth"});};
+ const ok=()=>{for(const el of st[k].querySelectorAll("input,select,textarea")){
+   if(el.tagName==="SELECT"&&el.required&&el.selectedIndex===0){el.setCustomValidity("Maak een keuze");}else el.setCustomValidity("");
+   if(!el.checkValidity()){el.reportValidity();return false}}return true};
+ next.addEventListener("click",()=>{if(ok())show(k+1)});prev.addEventListener("click",()=>show(k-1));
+ const val=n=>[...f.querySelectorAll(`[name="${n}"]`)].filter(x=>x.type!=="checkbox"||x.checked).map(x=>x.type==="checkbox"?x.value:x.value).filter(Boolean).join(", ");
+ const sum=()=>{const r=[["Naam",val("voornaam")+" "+val("achternaam")],["Contact",val("email")+" · "+val("telefoon")],["Vak",val("discipline")+(val("ervaring")?" · "+val("ervaring")+" jaar":"")],["Certificaten",val("certificaten")],["Beschikbaar",val("beschikbaarheid")],["Werkvorm",val("werkvorm")],["Werkgebied",val("werkgebied")]];
+  f.querySelector("#wz-sum").innerHTML=r.filter(x=>x[1].trim()&&!/^Kies/.test(x[1])).map(([a,b])=>`<b>${a}</b>${b.replace(/</g,"&lt;")}`).join("<br>")};
+ const d=f.querySelector(".drop"),fi=d.querySelector("input"),fn=d.querySelector(".drop-f");
+ const shown=()=>{const x=fi.files[0];fn.textContent=x?"✓ "+x.name:"";d.classList.toggle("has",!!x)};
+ fi.addEventListener("change",shown);["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("over")}));
+ ["dragleave","drop"].forEach(t=>d.addEventListener(t,()=>d.classList.remove("over")));
+ d.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length){fi.files=e.dataTransfer.files;shown()}});
+ f.querySelectorAll("select").forEach(s=>s.required=true);
+ f.addEventListener("submit",e=>{e.preventDefault();if(!ok())return;
+  const ts=f.querySelector(".cf-turnstile");if(ts&&window.turnstile&&!turnstile.getResponse(ts))return;
+  f.querySelector("[data-name]").textContent=val("voornaam")?", "+val("voornaam"):"";
+  f.classList.add("sent");f.querySelector(".wz-done").hidden=false;const n=f.querySelector(".note");if(n)n.hidden=false;f.scrollIntoView({block:"start",behavior:"smooth"})});
+ show(0,1);})();
+
 // Regel 10: formulieren versturen niets in de preview
-document.querySelectorAll("form[data-preview]").forEach(f=>{
+document.querySelectorAll("form[data-preview]:not(#wz)").forEach(f=>{
  f.addEventListener("submit",e=>{e.preventDefault();
   const ts=f.querySelector(".cf-turnstile"),v=f.querySelector(".verify");
   if(ts&&window.turnstile&&!turnstile.getResponse(ts)){if(v)v.hidden=false;return}
