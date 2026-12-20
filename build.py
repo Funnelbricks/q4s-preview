@@ -437,8 +437,6 @@ def footer(depth: int) -> str:
                        for label, href in items)
         return f'<div><h3>{esc(title)}</h3><ul>{rows}</ul></div>'
 
-    disciplines = sorted({v["disciplineLabel"] for v in VAC if v.get("disciplineLabel")})
-    opts = "".join(f"<option>{esc(d)}</option>" for d in disciplines)
     return f"""<footer><div class="w">
   <div class="ft-news">
     <div class="ft-news-tx">
@@ -450,8 +448,6 @@ def footer(depth: int) -> str:
       <div class="ft-row">
         <label class="sr" for="ft-email">E-mailadres</label>
         <input id="ft-email" name="email" type="email" placeholder="jouw@email.nl" autocomplete="email" required>
-        <label class="sr" for="ft-vak">Vakgebied</label>
-        <select id="ft-vak" name="vakgebied"><option value="">Alle vakgebieden</option>{opts}</select>
         <button class="btn o" type="submit">Aanmelden <span class="arr">&rarr;</span></button>
       </div>
       <div class="ft-opts">
@@ -770,9 +766,6 @@ def vacancies_page() -> str:
     v = NL["vacancies"]
     disc_photo = PHOTOS["vacatures"]["disciplines"]
     rows = "".join(vac_row(job, 1, img_src(disc_photo[disc(job)], 1)) for job in VAC)
-    chips = f'<span class="chip on" data-d="">{esc(v["search"]["allDisciplines"])}</span>'
-    chips += "".join(f'<span class="chip" data-d="{esc(d)}">{esc(d)}</span>'
-                     for d in DISCIPLINES)
 
     steps = NL["wayWeWork"]["forCandidates"]["steps"]
     step_rows = "".join(
@@ -801,7 +794,6 @@ def vacancies_page() -> str:
       <input type="search" aria-label="{esc(v["search"]["placeholder"])}" placeholder="{esc(v["search"]["placeholder"])}">
       <span class="vcount"><b id="vcount">{len(VAC)}</b> {esc(v["results"])}</span>
     </div>
-    <div class="chips">{chips}</div>
   </div>
   <div class="vlist" id="vlist">{rows}</div>
   <p class="vempty" id="vempty" hidden>{esc(v["noResults"])}</p>
@@ -2093,7 +2085,7 @@ footer{padding:0 0 28px}
 .ft-news .mono{color:var(--o)}
 .ft-news h2{color:#fff;font-size:clamp(30px,3.4vw,52px);margin:14px 0 14px;max-width:16ch}
 .ft-news p{max-width:44ch}
-.ft-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;border:1px solid rgba(255,255,255,.22);transition:border-color .3s}
+.ft-row{display:grid;grid-template-columns:minmax(0,1fr) auto;border:1px solid rgba(255,255,255,.22);transition:border-color .3s}
 .ft-row:focus-within{border-color:var(--o)}
 .ft-row input,.ft-row select{font:inherit;font-size:16px;color:#fff;background:transparent;border:0;padding:18px 18px;min-width:0;outline:none}
 .ft-row select{border-left:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.75);cursor:pointer}

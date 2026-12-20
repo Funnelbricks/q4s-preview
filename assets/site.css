@@ -430,7 +430,7 @@ footer{padding:0 0 28px}
 .ft-news .mono{color:var(--o)}
 .ft-news h2{color:#fff;font-size:clamp(30px,3.4vw,52px);margin:14px 0 14px;max-width:16ch}
 .ft-news p{max-width:44ch}
-.ft-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;border:1px solid rgba(255,255,255,.22);transition:border-color .3s}
+.ft-row{display:grid;grid-template-columns:minmax(0,1fr) auto;border:1px solid rgba(255,255,255,.22);transition:border-color .3s}
 .ft-row:focus-within{border-color:var(--o)}
 .ft-row input,.ft-row select{font:inherit;font-size:16px;color:#fff;background:transparent;border:0;padding:18px 18px;min-width:0;outline:none}
 .ft-row select{border-left:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.75);cursor:pointer}
