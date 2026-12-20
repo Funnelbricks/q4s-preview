@@ -60,7 +60,7 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
  addEventListener("pointermove",e=>{x=e.clientX;y=e.clientY},{passive:true});})();
 
 // Fotoband opent zodra hij in beeld komt
-(()=>{const bands=document.querySelectorAll(".band");if(!bands.length)return;
+(()=>{const bands=document.querySelectorAll(".band,.kv");if(!bands.length)return;
  const io=new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");o.unobserve(e.target)}}),{threshold:.25});
  bands.forEach(b=>io.observe(b));})();
 

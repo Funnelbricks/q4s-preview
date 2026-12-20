@@ -93,7 +93,7 @@ PHOTOS: dict[str, dict] = {
         "sticky": "petrochemie-1",
         "band": "haven-3",
         "values": [("lassen-1", "Laswerk met de hand"),
-                   ("staalbouw-1", "Zware staalconstructie"),
+                   ("staalbouw-4", "Staalconstructie in de werkplaats"),
                    ("wind-1", "Offshore windturbine"),
                    ("scheepsbouw-1", "Scheepswerf")],
         "rows": ["offshore-2", "wind-2", "lassen-3"],
@@ -1176,9 +1176,10 @@ def about_page() -> str:
     a = NL["about"]
     p = PHOTOS["over-ons"]
     story = "".join(f"<p>{esc(par)}</p>" for par in a["story"]["body"].split("\n\n"))
-    values = num_rows([(f"{i + 1:02d}", item["title"], item["desc"], "")
-                       for i, item in enumerate(a["values"]["items"])],
-                      depth=1, photos=p["values"])
+    values = "".join(
+        f'<article class="kvp" style="--d:{i * 0.12:.2f}s"><img src="{img_src(f, 1)}" alt="{esc(alt)}" loading="lazy">'
+        f'<span class="kvn">{i + 1:02d}</span><div class="kvt"><h3>{esc(item["title"])}</h3><p>{esc(item["desc"])}</p></div></article>'
+        for i, (item, (f, alt)) in enumerate(zip(a["values"]["items"], p["values"])))
     cross = [
         (link("diensten/", 1), NL["nav"]["services"], "Onze diensten",
          "Werving, detachering, inspectie en projectuitvoering", img_src(p["rows"][0], 1)),
@@ -1214,9 +1215,9 @@ def about_page() -> str:
   </div>
 </section>
 
-<section><div class="w">
-  <div class="head"><h2>{esc(a["values"]["title"])}</h2></div>
-  {values}
+<section class="dark kvs"><div class="w">
+  <div class="kvh"><span class="mono">Waar we voor staan</span><h2>{esc(a["values"]["title"])}</h2></div>
+  <div class="kv" data-story>{values}</div>
 </div></section>
 
 <section class="tight"><div class="w">
@@ -2225,6 +2226,30 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .sticky>.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
 .sticky:hover>.ph img{transform:scale(1.04)}
 .sticky .tx{align-self:center}
+/* Over ons: kernwaarden = 4 fotopanelen, openen bij hover, rijzen gestaffeld op bij scrollen */
+.kvh{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:clamp(28px,4vw,48px)}
+.kvh .mono{color:var(--o);order:2}
+.kvh h2{font-size:clamp(34px,4.4vw,64px);color:#fff}
+.kv{display:flex;gap:2px;height:clamp(420px,62vh,560px)}
+.kvp{position:relative;flex:1;overflow:hidden;background:#000;color:#fff;cursor:default;transition:flex .8s cubic-bezier(.16,1,.3,1);
+ clip-path:inset(100% 0 0 0);transition:flex .8s cubic-bezier(.16,1,.3,1),clip-path 1.1s cubic-bezier(.16,1,.3,1) var(--d)}
+.kv.in .kvp{clip-path:inset(0 0 0 0)}
+.kvp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45;transform:scale(1.12);transition:opacity .7s,transform 1.4s cubic-bezier(.16,1,.3,1)}
+.kv.in .kvp img{transform:scale(1)}
+.kvp:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,7,10,.92),rgba(5,7,10,.15) 65%)}
+.kvn{position:absolute;z-index:2;top:22px;left:24px;font:500 13px/1 "Geist Mono",monospace;color:var(--o);letter-spacing:.08em}
+.kvt{position:absolute;z-index:2;left:24px;right:24px;bottom:26px}
+.kvt h3{font-size:clamp(22px,2vw,32px);letter-spacing:-.03em;position:relative;padding-bottom:14px}
+.kvt h3:after{content:"";position:absolute;left:0;bottom:0;height:2px;width:32px;background:var(--o);transition:width .7s cubic-bezier(.16,1,.3,1)}
+.kvt p{max-width:34ch;font-size:16px;line-height:1.55;color:rgba(255,255,255,.85);margin-top:14px;opacity:0;transform:translateY(14px);max-height:0;transition:opacity .5s,transform .7s cubic-bezier(.16,1,.3,1),max-height .7s}
+.kv:hover .kvp{flex:.8}
+.kv .kvp:hover{flex:2.2}
+.kvp:hover img{opacity:.8;transform:scale(1.04)}
+.kvp:hover .kvt p{opacity:1;transform:none;max-height:9em}
+.kvp:hover .kvt h3:after{width:100%}
+@media (hover:none),(max-width:860px){.kvt p{opacity:1;transform:none;max-height:none}.kvp img{opacity:.6}}
+@media (max-width:860px){.kvh{flex-direction:column;align-items:start}.kvh .mono{order:0}.kv{height:auto}.kv .kvp{min-height:440px;flex:0 0 84%}}
+@media (prefers-reduced-motion:reduce){.kvp,.kv .kvp{clip-path:none;transition:none}.kvp img{transform:none}}
 /* Over ons: alleen tekst, kop links, lopende tekst rechts */
 .story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:start}
 .story h2{font-size:clamp(34px,4vw,60px)}
@@ -2404,7 +2429,7 @@ const VACT=__VACT__;
  addEventListener("pointermove",e=>{x=e.clientX;y=e.clientY},{passive:true});})();
 
 // Fotoband opent zodra hij in beeld komt
-(()=>{const bands=document.querySelectorAll(".band");if(!bands.length)return;
+(()=>{const bands=document.querySelectorAll(".band,.kv");if(!bands.length)return;
  const io=new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");o.unobserve(e.target)}}),{threshold:.25});
  bands.forEach(b=>io.observe(b));})();
 
