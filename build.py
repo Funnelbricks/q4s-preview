@@ -1194,12 +1194,9 @@ def about_page() -> str:
        alt="Haven van Rotterdam")}
 
 <section><div class="w">
-  <div class="sticky">
-    <div class="ph"><img src="{img_src(p["sticky"], 1)}" alt="Petrochemische installatie bij avond" loading="lazy"></div>
-    <div class="tx">
-      <h2>{esc(a["story"]["title"])}</h2>
-      {story}
-    </div>
+  <div class="story">
+    <h2>{esc(a["story"]["title"])}</h2>
+    <div class="story-tx">{story}</div>
   </div>
 </div></section>
 
@@ -2228,6 +2225,12 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .sticky>.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
 .sticky:hover>.ph img{transform:scale(1.04)}
 .sticky .tx{align-self:center}
+/* Over ons: alleen tekst, kop links, lopende tekst rechts */
+.story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:start}
+.story h2{font-size:clamp(34px,4vw,60px)}
+.story-tx p{font-size:clamp(18px,1.4vw,21px);line-height:1.65;color:var(--ink);margin-bottom:1.1em}
+.story-tx p:last-child{margin-bottom:0}
+@media (max-width:860px){.story{grid-template-columns:minmax(0,1fr);gap:20px}}
 .sticky .tx>*+*{margin-top:26px}
 .sticky .tx p{color:var(--g)}
 .dark .sticky .tx p{color:rgba(255,255,255,.7)}
