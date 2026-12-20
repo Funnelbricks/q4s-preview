@@ -2361,13 +2361,16 @@ body.go .phero .pmeta{opacity:1;transform:none}
 @media (max-width:560px){.vsearch{grid-template-columns:1fr}}
 
 /* TEAMKAARTEN */
-.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,280px));gap:clamp(20px,3vw,44px)}
+.pgrid .p{overflow:hidden}
+.pgrid .p img{aspect-ratio:1;object-position:50% 20%;transition:transform .9s cubic-bezier(.16,1,.3,1),filter .5s}
+.pgrid .p:hover img{transform:scale(1.04);filter:none}
 .pgrid .p a{display:block;font-size:14px;font-weight:600;margin-top:8px;overflow-wrap:anywhere}
 .pgrid .p a.wa{display:inline-flex}
 .pgrid .p a:hover{color:var(--o)}
 .pgrid .p .rl{color:var(--g);font-size:14px;display:block;margin-top:2px}
 .dark .pgrid .p .rl{color:rgba(255,255,255,.6)}
-@media (max-width:760px){.pgrid{grid-template-columns:1fr}}
+@media (max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}.pgrid .p img{aspect-ratio:4/3}}
 
 .cl{color:var(--g);margin-bottom:22px;display:block}
 
