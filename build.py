@@ -1160,9 +1160,10 @@ def about_page() -> str:
   <div class="kv" data-story>{values}</div>
 </div></section>
 
-<section class="oo"><div class="w">
-  <div class="oh row"><div><span class="mono">Het team</span><h2>{esc(a["teamGrid"]["title"])}</h2></div><a class="btn l" href="{link("contact/", 1)}">{esc(NL["nav"]["contact"])} <span class="arr">&rarr;</span></a></div>
+<section class="oo tm"><div class="w">
+  <div class="oh"><span class="mono">Het team</span><h2>{esc(a["teamGrid"]["title"])}</h2></div>
   {team_grid()}
+  <a class="btn l tm-c" href="{link("contact/", 1)}">{esc(NL["nav"]["contact"])} <span class="arr">&rarr;</span></a>
 </div></section>
 
 <section class="tight">
@@ -2534,6 +2535,11 @@ body.go .phero .pmeta{opacity:1;transform:none}
 /* TEAMKAARTEN */
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,280px));gap:clamp(20px,3vw,44px)}
 .pgrid .p{overflow:hidden}
+.tm .oh{text-align:center}.tm .oh h2{margin-inline:auto;max-width:none;text-wrap:balance}
+.tm .pgrid{justify-content:center}
+.tm .pgrid .p{text-align:center}
+.tm .pgrid .p a.wa{justify-content:center}
+.tm .tm-c{display:table;margin:clamp(36px,4vw,56px) auto 0}
 .pgrid .p img{aspect-ratio:1;object-position:50% 20%;transition:transform .9s cubic-bezier(.16,1,.3,1),filter .5s}
 .pgrid .p:hover img{transform:scale(1.04);filter:none}
 .pgrid .p a{display:block;font-size:14px;font-weight:600;margin-top:8px;overflow-wrap:anywhere}
