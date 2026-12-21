@@ -49,10 +49,7 @@ nav .w{display:flex;align-items:center;justify-content:space-between;gap:24px;ma
 .langm a[aria-current]:after{content:"";margin-left:auto;width:6px;height:6px;background:var(--o)}
 .burger{display:none;background:none;border:0;padding:6px;cursor:pointer}
 .burger span{display:block;width:20px;height:2px;background:#374151;margin:4px 0}
-.fc{position:fixed;right:0;top:33%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:6px}
-.fc a{width:48px;height:48px;display:grid;place-items:center;background:var(--o);transition:background .2s}
-.fc a:hover{background:var(--o2)}
-@media (max-width:1023px){nav{height:56px}.logo img{height:46px}.links,.vbtn{display:none}.burger{display:block}.fc a{width:32px;height:32px}.fc svg{width:16px;height:16px}}
+@media (max-width:1023px){nav{height:56px}.logo img{height:46px}.links,.vbtn{display:none}.burger{display:block}}
 
 /* HERO */
 .hero{position:relative;overflow:hidden;overflow:clip;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;padding-top:68px}
@@ -959,7 +956,6 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .dark .quote cite{color:rgba(255,255,255,.6)}
 
 /* MOBIEL: rustiger typografie, afwisseling slider/stapel, niets over de tekst */
-@media (max-width:1023px){.fc{display:none}}
 @media (max-width:760px){
  body{font-size:16px}
  .hero h1{font-size:clamp(34px,10vw,40px)}

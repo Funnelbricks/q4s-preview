@@ -411,13 +411,6 @@ def nav(depth: int, active: str | None) -> str:
 <div class="mmenu" id="mmenu" hidden>{menu}<a class="vbtn" href="{link("cv-uploaden/", depth)}">Upload je CV</a></div></nav>"""
 
 
-SIDE_BUTTONS = """<div class="fc">
-  <a href="tel:+31857826818" title="+31 (0) 85 782 6818" aria-label="Bellen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
-  <a href="mailto:info@q4s.nl" title="info@q4s.nl" aria-label="Mailen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></a>
-  <a href="https://www.linkedin.com/company/q4s/" target="_blank" rel="noopener" aria-label="Q4S op LinkedIn"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
-</div>"""
-
-
 def footer(depth: int) -> str:
     f = NL["footer"]
     nav_links = [(f["links"]["home"], ""), (f["links"]["about"], "over-ons/"),
@@ -624,7 +617,6 @@ def doc(*, depth: int, title: str, description: str, body: str,
 </head>
 <body{cls}>
 {nav(depth, active)}
-{SIDE_BUTTONS}
 {body}
 {footer(depth)}
 <script src="{r}assets/site.js"></script>
@@ -1751,10 +1743,7 @@ nav .w{display:flex;align-items:center;justify-content:space-between;gap:24px;ma
 .langm a[aria-current]:after{content:"";margin-left:auto;width:6px;height:6px;background:var(--o)}
 .burger{display:none;background:none;border:0;padding:6px;cursor:pointer}
 .burger span{display:block;width:20px;height:2px;background:#374151;margin:4px 0}
-.fc{position:fixed;right:0;top:33%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:6px}
-.fc a{width:48px;height:48px;display:grid;place-items:center;background:var(--o);transition:background .2s}
-.fc a:hover{background:var(--o2)}
-@media (max-width:1023px){nav{height:56px}.logo img{height:46px}.links,.vbtn{display:none}.burger{display:block}.fc a{width:32px;height:32px}.fc svg{width:16px;height:16px}}
+@media (max-width:1023px){nav{height:56px}.logo img{height:46px}.links,.vbtn{display:none}.burger{display:block}}
 
 /* HERO */
 .hero{position:relative;overflow:hidden;overflow:clip;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;padding-top:68px}
@@ -2661,7 +2650,6 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .dark .quote cite{color:rgba(255,255,255,.6)}
 
 /* MOBIEL: rustiger typografie, afwisseling slider/stapel, niets over de tekst */
-@media (max-width:1023px){.fc{display:none}}
 @media (max-width:760px){
  body{font-size:16px}
  .hero h1{font-size:clamp(34px,10vw,40px)}
