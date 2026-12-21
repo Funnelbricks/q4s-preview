@@ -150,7 +150,7 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
    if(!el.checkValidity()){el.reportValidity();return false}}return true};
  next.addEventListener("click",()=>{if(ok())show(k+1)});prev.addEventListener("click",()=>show(k-1));
  const val=n=>[...f.querySelectorAll(`[name="${n}"]`)].filter(x=>x.type!=="checkbox"||x.checked).map(x=>x.type==="checkbox"?x.value:x.value).filter(Boolean).join(", ");
- const sum=()=>{const r=[["Naam",val("voornaam")+" "+val("achternaam")],["Contact",val("email")+" · "+val("telefoon")],["Vak",val("discipline")+(val("ervaring")?" · "+val("ervaring")+" jaar":"")],["Certificaten",val("certificaten")],["Beschikbaar",val("beschikbaarheid")],["Werkvorm",val("werkvorm")],["Werkgebied",val("werkgebied")]];
+ const sum=()=>{const r=[["Naam",val("voornaam")+" "+val("achternaam")],["Contact",val("email")+" · "+val("telefoon")],["Beschikbaar",val("beschikbaarheid")],["Werkvorm",val("werkvorm")],["Werkgebied",val("werkgebied")]];
   f.querySelector("#wz-sum").innerHTML=r.filter(x=>x[1].trim()&&!/^Kies/.test(x[1])).map(([a,b])=>`<b>${a}</b>${b.replace(/</g,"&lt;")}`).join("<br>")};
  f.querySelectorAll("select").forEach(s=>s.required=true);
  f.addEventListener("submit",e=>{e.preventDefault();if(!ok())return;

@@ -1453,13 +1453,6 @@ def upload_page() -> str:
     e = u["employer"]
     ef = e["form"]
     p = PHOTOS["cv-uploaden"]
-    vak = ["Lasser", "Pijpfitter", "Monteur (mechanisch)", "E&I-monteur", "Engineer",
-           "Werkvoorbereider / planner", "Uitvoerder / supervisor", "Projectleider",
-           "QA/QC-inspecteur", "NDT-inspecteur", "Lasinspecteur", "Anders"]
-    certs = ["VCA Basis", "VCA VOL", "ISO 9606-1 lascertificaat", "NEN-EN-ISO 9712 (NDT)",
-             "CSWIP / IWI", "BOSIET / FOET", "GWO", "Rijbewijs B"]
-    vorm = ["Uitzenden / detachering", "Vaste baan", "ZZP / freelance"]
-    gebied = ["Eigen regio", "Heel Nederland", "Buitenland", "Offshore"]
     chk = lambda name, opts: "".join(
         f'<label class="chip-ck"><input type="checkbox" name="{name}" value="{esc(o)}"><span>{esc(o)}</span></label>' for o in opts)
     steps = ["Over jou", "Je cv"]
@@ -1492,12 +1485,8 @@ def upload_page() -> str:
           {field("email", f["email"], kind="email", attrs=' autocomplete="email"')}
           {field("telefoon", f["phone"], kind="tel", attrs=' autocomplete="tel"')}
           {field("woonplaats", "Woonplaats", attrs=' autocomplete="address-level2"')}
-          {field("discipline", "Wat is je vak?", options=["Kies je vak"] + vak)}
-          {field("ervaring", f["experience"], kind="number", attrs=' min="0" max="60" inputmode="numeric"')}
           {field("beschikbaarheid", f["availability"], options=["Kies wanneer je kunt starten", "Direct beschikbaar", "Binnen 1 maand", "Binnen 3 maanden", "Later"])}
         </div>
-        <p class="wz-l">Welke certificaten heb je? <small>Kies alles wat geldig is</small></p>
-        <div class="chips-ck">{chk("certificaten", certs)}</div>
       </fieldset>
 
       <fieldset data-step hidden>
@@ -2421,6 +2410,7 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .wz-ok input{accent-color:var(--o);width:18px;height:18px;margin-top:3px;flex:none}
 .wz-nav{display:flex;justify-content:space-between;gap:12px;margin-top:32px}
 .wz-nav [data-next]{margin-left:auto}
+.wz-nav [hidden]{display:none}
 .wz .ts{margin:4px 0 16px}
 .wz-done{animation:wzin .6s cubic-bezier(.16,1,.3,1)}
 .wz-done .mono{color:var(--o)}
@@ -2800,7 +2790,7 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
    if(!el.checkValidity()){el.reportValidity();return false}}return true};
  next.addEventListener("click",()=>{if(ok())show(k+1)});prev.addEventListener("click",()=>show(k-1));
  const val=n=>[...f.querySelectorAll(`[name="${n}"]`)].filter(x=>x.type!=="checkbox"||x.checked).map(x=>x.type==="checkbox"?x.value:x.value).filter(Boolean).join(", ");
- const sum=()=>{const r=[["Naam",val("voornaam")+" "+val("achternaam")],["Contact",val("email")+" · "+val("telefoon")],["Vak",val("discipline")+(val("ervaring")?" · "+val("ervaring")+" jaar":"")],["Certificaten",val("certificaten")],["Beschikbaar",val("beschikbaarheid")],["Werkvorm",val("werkvorm")],["Werkgebied",val("werkgebied")]];
+ const sum=()=>{const r=[["Naam",val("voornaam")+" "+val("achternaam")],["Contact",val("email")+" · "+val("telefoon")],["Beschikbaar",val("beschikbaarheid")],["Werkvorm",val("werkvorm")],["Werkgebied",val("werkgebied")]];
   f.querySelector("#wz-sum").innerHTML=r.filter(x=>x[1].trim()&&!/^Kies/.test(x[1])).map(([a,b])=>`<b>${a}</b>${b.replace(/</g,"&lt;")}`).join("<br>")};
  f.querySelectorAll("select").forEach(s=>s.required=true);
  f.addEventListener("submit",e=>{e.preventDefault();if(!ok())return;
