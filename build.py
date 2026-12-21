@@ -430,8 +430,7 @@ def footer(depth: int) -> str:
                  (f["forEmployers"]["services"], "diensten/"),
                  (f["forEmployers"]["contact"], "contact/")]
     candidates = [(f["forCandidates"]["vacancies"], "vacatures/"),
-                  (f["forCandidates"]["uploadCv"], "cv-uploaden/"),
-                  (f["forCandidates"]["ndt"], "ndt/")]
+                  (f["forCandidates"]["uploadCv"], "cv-uploaden/")]
 
     def column(title: str, items) -> str:
         rows = "".join(f'<li><a href="{link(href, depth)}">{esc(label)}</a></li>'
