@@ -110,7 +110,7 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
 // Vacaturefilter: zoekveld + disciplinerij werken op de typografische rijen
 (()=>{const root=document.getElementById("vfilter");if(!root)return;
  const q=root.querySelector("input"),chips=[...root.querySelectorAll(".chip")],
-  rows=[...document.querySelectorAll("#vlist .vr")],cnt=document.getElementById("vcount"),
+  rows=[...document.querySelectorAll("#vlist .vr,#vlist .vc")],cnt=document.getElementById("vcount"),
   empty=document.getElementById("vempty");
  let disc="";
  const apply=()=>{const t=q.value.trim().toLowerCase();let n=0;
@@ -165,6 +165,11 @@ document.querySelectorAll(".drop").forEach(d=>{const fi=d.querySelector("input")
  fi.addEventListener("change",shown);["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("over")}));
  ["dragleave","drop"].forEach(t=>d.addEventListener(t,()=>d.classList.remove("over")));
  d.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length){fi.files=e.dataTransfer.files;shown()}})});
+
+// Vacature-inhoud: actieve sectie in de inhoudsopgave
+(()=>{const ls=[...document.querySelectorAll(".vd-g .lg-toc a[href^='#']")];if(!ls.length)return;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)ls.forEach(a=>a.classList.toggle("on",a.hash==="#"+e.target.id))}),{rootMargin:"-30% 0px -60% 0px"});
+ ls.forEach(a=>{const t=document.querySelector(a.hash);if(t)io.observe(t)})})();
 
 // Google Maps pas laden na klik (cookies van Google), keuze onthouden
 document.querySelectorAll("[data-map]").forEach(m=>{const go=()=>{m.innerHTML=`<iframe src="${m.dataset.map}" title="Kaart: Q4S, Driemanssteeweg 412, Rotterdam" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;try{localStorage.q4sMap=1}catch(e){}};

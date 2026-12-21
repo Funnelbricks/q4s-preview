@@ -15,6 +15,7 @@ import json
 import re
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).parent
 PIMG = "pimg/"
@@ -765,10 +766,37 @@ def vac_row(vacancy: dict, depth: int, src: str) -> str:
             f'<span class="va">&rarr;</span></a>')
 
 
+IC = {  # kleine lijn-iconen voor vacature-meta
+    "loc": '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    "job": '<rect x="3" y="7" width="18" height="13" rx="1"/><path d="M8 7V4h8v3"/>',
+    "tag": '<path d="M6 3h12v18l-6-4-6 4z"/>',
+    "eur": '<path d="M17 6.5A6 6 0 1 0 17 17.5M4 10h9M4 14h9"/>',
+}
+
+
+def ico(k: str) -> str:
+    return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">{IC[k]}</svg>'
+
+
+def vac_metas(vacancy: dict) -> str:
+    items = [("job", emp_label(vacancy)), ("tag", disc(vacancy)), ("loc", vacancy["location"]), ("eur", sal_label(vacancy))]
+    return "".join(f"<li>{ico(k)}{esc(v)}</li>" for k, v in items if v)
+
+
+def vac_card(vacancy: dict, depth: int) -> str:
+    haystack = " ".join(filter(None, [
+        vacancy["title"], vacancy["location"], disc(vacancy), emp_label(vacancy)])).lower()
+    href = link("vacatures/" + vacancy["slug"] + "/", depth)
+    return (f'<a class="vc" href="{href}" data-d="{esc(disc(vacancy))}" data-q="{esc(haystack)}">'
+            f'<div class="vc-tx"><h3>{esc(vacancy["title"])}</h3><ul class="vmeta">{vac_metas(vacancy)}</ul>'
+            f'<p>{esc(vacancy["summary"])}</p></div>'
+            f'<span class="vc-go"><i>&rarr;</i>Bekijk vacature</span></a>')
+
+
 def vacancies_page() -> str:
     v = NL["vacancies"]
     disc_photo = PHOTOS["vacatures"]["disciplines"]
-    rows = "".join(vac_row(job, 1, img_src(disc_photo[disc(job)], 1)) for job in VAC)
+    rows = "".join(vac_card(job, 1) for job in VAC)
 
     road = [("Stuur je cv", "Twee minuten werk. Upload je cv, meer hoeven we niet om te beginnen."),
             ("We bellen je", "Geen sollicitatie in pak. Gewoon een goed gesprek over je vak, je certificaten en waar je heen wilt."),
@@ -800,9 +828,8 @@ def vacancies_page() -> str:
       <span class="vcount"><b id="vcount">{len(VAC)}</b> {esc(v["results"])}</span>
     </div>
   </div>
-  <div class="vlist" id="vlist">{rows}</div>
+  <div class="vcards" id="vlist">{rows}</div>
   <p class="vempty" id="vempty" hidden>{esc(v["noResults"])}</p>
-  <div class="vfloat" id="vfloat"></div>
 </div></section>
 
 <section class="dark tight">
@@ -848,75 +875,76 @@ def vacancy_page(vacancy: dict) -> str:
     key = disc(vacancy)
     pics = PHOTOS["vacature"][key]
     others = [j for j in VAC if j["slug"] != vacancy["slug"]]
-    related = [j for j in others if disc(j) == key][:3]
-    if not related:  # enige vacature in zijn discipline: toon de nieuwste drie
-        related = others[:3]
-    rows = "".join(vac_row(job, 2, img_src(pics[2 + i], 2))
-                   for i, job in enumerate(related))
+    related = ([j for j in others if disc(j) == key] + [j for j in others if disc(j) != key])[:5]
+    rel_rows = "".join(f'<li><a href="{link("vacatures/" + j["slug"] + "/", 2)}"><span>{esc(j["title"])}</span>'
+                       f'<small>{esc(vac_meta(j))}</small><i>&rarr;</i></a></li>' for j in related)
 
-    details = [(v["location"], vacancy["location"]),
-               (v["contractType"], emp_label(vacancy)),
-               (v["discipline"], key),
-               (v["compensation"], sal_label(vacancy)),
-               (v["posted"], nl_date(vacancy["publishedAt"]))]
-    dl = "".join(f"<dt>{esc(label)}</dt><dd>{esc(value)}</dd>"
-                 for label, value in details if value)
+    secs = [("doen", "Wat ga je doen?", f'<p>{esc(vacancy["summary"])}</p>' + feature_list(vacancy["responsibilities"] or [])),
+            ("mee", "Wat neem je mee?", feature_list(vacancy["requirements"] or [])),
+            ("plus", "Mooi meegenomen", feature_list(vacancy["niceToHave"] or [])),
+            ("terug", "Wat krijg je terug?", feature_list([x for x in [
+                f'Salaris: {sal_label(vacancy)}' if sal_label(vacancy) else "",
+                f'Dienstverband: {emp_label(vacancy)}' if emp_label(vacancy) else ""] if x] + NL["uploadCv"]["why"]["items"])),
+            ("waar", "Waar ga je werken?", f'<p>Bij een opdrachtgever in de sector {esc(key.lower() or "techniek")}, regio {esc(vacancy["location"])}. '
+                                          'Welke opdrachtgever het is, vertellen we je in het eerste gesprek.</p>')]
+    secs = [x for x in secs if x[2] and x[2] != feature_list([])]
+    toc = "".join(f'<li><a href="#{i}">{esc(t)}</a></li>' for i, t, _ in secs)
+    body_secs = "".join(f'<section id="{i}"><h2>{esc(t)}</h2>{c}</section>' for i, t, c in secs)
 
-    blocks = []
-    for title, items in ((v["responsibilities"], vacancy["responsibilities"]),
-                         (v["requirements"], vacancy["requirements"]),
-                         (v["niceToHave"], vacancy["niceToHave"])):
-        if items:
-            blocks.append(f"<h2>{esc(title)}</h2>{feature_list(items)}")
+    road = [("Je solliciteert", "We hebben je sollicitatie binnen en lezen je cv dezelfde week."),
+            ("Het eerste contact", "Zien we een match, dan bellen we je voor een kort kennismakingsgesprek. Geen match? Dan hoor je dat ook, en houden we je op de hoogte van andere vacatures."),
+            ("Voorstel bij de opdrachtgever", "Samen besluiten we of we je voorstellen. Pas met jouw akkoord gaat je profiel naar de opdrachtgever."),
+            ("Kennismaking", "We plannen het gesprek met de opdrachtgever en bereiden je erop voor."),
+            ("Aan de slag", "Contract, planning en verloning regelen wij. Jij staat op de werkvloer.")]
+    tl = "".join(f'<li><b>Stap {n + 1}. {esc(t)}</b><p>{esc(d)}</p></li>' for n, (t, d) in enumerate(road))
 
     apply_href = link("cv-uploaden/?vacature=" + vacancy["slug"], 2)
+    wa_txt = f'Hoi Gjil, ik heb interesse in de vacature {vacancy["title"]}.'
     json_ld = ""
     if vacancy.get("jobPosting"):
         blob = json.dumps(vacancy["jobPosting"], ensure_ascii=False).replace("</", "<\\/")
         json_ld = f'<script type="application/ld+json">{blob}</script>\n'
 
     body = f"""
-{phero(img_src(pics[0], 2), eyebrow=key or NL["seo"]["vacancySuffix"],
-       title=esc(vacancy["title"]),
-       meta=[vacancy["location"], emp_label(vacancy), sal_label(vacancy),
-             v["postedOn"] + " " + nl_date(vacancy["publishedAt"])],
-       alt=f"Werk in de sector {key.lower()}" if key else "Technisch werk op locatie")}
+<header class="vh">
+  <div class="w"><div class="vh-c">
+    <a class="vh-back" href="{link("vacatures/", 2)}">&larr; Bekijk alle vacatures</a>
+    <span class="mono">{esc(key or "Vacature")}</span>
+    <h1>{esc(vacancy["title"])}</h1>
+    <div class="vh-b">
+      <ul class="vmeta">{vac_metas(vacancy)}</ul>
+      <div class="vh-btns">
+        <a class="btn o" href="{apply_href}">{esc(v["applyNow"])} <span class="arr">&rarr;</span></a>
+        <a class="btn l" href="tel:+{esc(GJIL["whatsapp"])}">Bel {esc(GJIL["phone"])}</a>
+        <a class="btn l" href="https://wa.me/{esc(GJIL["whatsapp"])}?text={quote(wa_txt)}">Via WhatsApp</a>
+      </div>
+    </div>
+  </div></div>
+  <div class="vh-ph"><img src="{img_src(pics[0], 2)}" alt="" fetchpriority="high"></div>
+</header>
 
-<section><div class="w">
-  <div class="aside">
-    <div class="prose">
-      <h2>{esc(v["aboutRole"])}</h2>
-      <p>{esc(vacancy["summary"])}</p>
-      {"".join(blocks)}
-    </div>
-    <div class="card">
-      <h3>{esc(v["applyTitle"])}</h3>
-      <p>{esc(v["applyBody"])}</p>
-      <dl>{dl}</dl>
-      <a class="btn o" href="{apply_href}">{esc(v["applyNow"])} <span class="arr">&rarr;</span></a>
-      <a class="btn l" href="{link("vacatures/", 2)}">{esc(v["allVacanciesBtn"])}</a>
-    </div>
+<section class="oo vdx"><div class="w">
+  <div class="vd-rec">
+    <span><img src="{TEAM_URL}{GJIL["photo"]}" alt="{esc(GJIL["name"])}" loading="lazy"></span>
+    <div><p class="vd-q">{esc(vacancy["summary"])}</p>
+      <div class="vd-who"><b>{esc(GJIL["name"])}</b><a href="tel:+{esc(GJIL["whatsapp"])}">{esc(GJIL["phone"])}</a><a href="mailto:{esc(GJIL["email"])}">{esc(GJIL["email"])}</a></div></div>
+  </div>
+  <div class="lg-g vd-g">
+    <div class="lg-toc" role="navigation" aria-label="Inhoud vacature"><ol>{toc}</ol>
+      <a class="btn o" href="{apply_href}">{esc(v["applyNow"])} <span class="arr">&rarr;</span></a></div>
+    <div class="prose lg-b">{body_secs}</div>
   </div>
 </div></section>
 
-<section class="dark tight">
-  {band(img_src(pics[1], 2), "Projectlocatie van Q4S")}
-  <div class="w">
-  <div class="lead">
-    <h2>{esc(NL["uploadCv"]["why"]["title"])}</h2>
-    <div>{big_list(NL["uploadCv"]["why"]["items"])}
-      <div class="mt"><a class="btn o" href="{apply_href}">{esc(v["applyNow"])} <span class="arr">&rarr;</span></a></div>
-    </div>
-  </div>
-  </div>
-</section>
-""" + (f"""
-<section><div class="w">
-  <div class="head"><h2>Ook interessant</h2><a class="btn l" href="{link("vacatures/", 2)}">{esc(v["allOpenVacancies"])} <span class="arr">&rarr;</span></a></div>
-  <div class="vlist" data-story>{rows}</div><div class="vfloat" id="vfloat"></div>
+<section class="oo soft"><div class="w vd-tl">
+  <div class="oh"><span class="mono">Zo gaat het verder</span><h2>Sollicitatieprocedure</h2></div>
+  <ol class="tl">{tl}</ol>
 </div></section>
-""" if rows else "") + f"""
-{gjil_block(2)}
+
+<section class="oo"><div class="w">
+  <div class="oh row"><div><span class="mono">Meer werk</span><h2>Gerelateerde vacatures</h2></div><a class="btn l" href="{link("vacatures/", 2)}">{esc(v["allOpenVacancies"])} <span class="arr">&rarr;</span></a></div>
+  <ul class="rl">{rel_rows}</ul>
+</div></section>
 
 {end_cta(2,
          (v["applyTitle"], v["applyBody"], v["applyNow"],
@@ -2261,6 +2289,57 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .sticky>.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
 .sticky:hover>.ph img{transform:scale(1.04)}
 .sticky .tx{align-self:center}
+/* Vacatures: kaarten + detail */
+.vmeta{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;font-weight:600;color:var(--ink)}
+.vmeta li{display:inline-flex;align-items:center;gap:7px}
+.vmeta svg{width:16px;height:16px;color:var(--o);flex:none}
+.vcards{display:grid;gap:16px}
+.vcards .vc[hidden]{display:none}
+.vc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center;background:#fff;border:1px solid var(--line);padding:clamp(24px,3vw,40px) clamp(22px,3.4vw,48px);transition:border-color .3s,transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s}
+.vc:hover{border-color:var(--ink);transform:translateY(-3px);box-shadow:0 24px 54px -32px rgba(11,11,12,.32)}
+.vc h3{font-size:clamp(22px,2vw,28px);letter-spacing:-.025em;margin-bottom:14px;transition:color .25s}
+.vc:hover h3{color:var(--o)}
+.vc p{color:var(--g);margin-top:14px;max-width:78ch;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vc-go{display:inline-flex;align-items:center;gap:14px;font-weight:600;font-size:15px;white-space:nowrap}
+.vc-go i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--o);color:#fff;font-style:normal;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.vc:hover .vc-go i{transform:translateX(5px)}
+.vh{position:relative;padding-top:clamp(96px,10vw,130px)}
+.vh-ph{position:relative;height:clamp(240px,24vw,360px);margin-top:calc(-1 * clamp(70px,7vw,110px));overflow:hidden}
+.vh-ph img{width:100%;height:100%;object-fit:cover}
+.vh-ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,12,.15),rgba(11,11,12,.45))}
+.vh .w{position:relative;z-index:1}
+.vh-c{background:#fff;border:1px solid var(--line);box-shadow:0 30px 70px -40px rgba(11,11,12,.35);padding:clamp(26px,3.4vw,48px) clamp(22px,4vw,56px)}
+.vh-back{display:inline-block;font-size:14px;font-weight:600;color:var(--g);margin-bottom:18px;transition:color .2s}.vh-back:hover{color:var(--o)}
+.vh-c .mono{display:block;color:var(--o);margin-bottom:10px}
+.vh h1{font-size:clamp(34px,4.4vw,64px);letter-spacing:-.04em;line-height:1.02}
+.vh-b{display:flex;justify-content:space-between;align-items:center;gap:20px 32px;flex-wrap:wrap;margin-top:28px;padding-top:24px;border-top:2px solid var(--ink)}
+.vh-btns{display:flex;gap:10px;flex-wrap:wrap}
+.vdx{padding-top:clamp(56px,7vw,96px)}
+.vd-rec{display:grid;grid-template-columns:120px minmax(0,1fr);gap:28px;align-items:center;max-width:900px;margin:0 0 clamp(48px,6vw,80px) auto}
+.vd-rec>span{width:120px;height:120px;overflow:hidden;display:block}
+.vd-rec img{width:100%;height:100%;object-fit:cover;object-position:58% 18%;transform:scale(1.5);transform-origin:58% 18%}
+.vd-q{font-size:clamp(19px,1.7vw,24px);line-height:1.4;font-weight:500;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vd-who{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:14px;font-size:14px}
+.vd-who a{color:var(--g)}.vd-who a:hover{color:var(--o)}
+.vd-g .lg-toc ol{background:#fff}
+.vd-g .lg-toc .btn{margin-top:24px}
+.vd-g .lg-toc li a.on{color:var(--o)}
+.vd-tl{max-width:980px}
+.tl{list-style:none;padding:0;margin:0;position:relative}
+.tl li:not(:last-child):after{content:"";position:absolute;left:7px;top:24px;bottom:2px;border-left:2px dotted var(--o)}
+.tl li{position:relative;padding:0 0 34px 44px}
+.tl li:last-child{padding-bottom:0}
+.tl li:before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:var(--o);box-shadow:0 0 0 5px var(--soft)}
+.tl b{font-size:19px;letter-spacing:-.015em}
+.tl p{color:var(--g);margin-top:6px;max-width:68ch;line-height:1.6}
+.rl{list-style:none;padding:0;margin:0;border-top:2px solid var(--ink)}
+.rl a{display:grid;grid-template-columns:minmax(0,1fr) auto 30px;gap:20px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);transition:padding .35s cubic-bezier(.16,1,.3,1)}
+.rl span{font-weight:600;font-size:clamp(17px,1.4vw,20px)}
+.rl small{color:var(--g);font-size:14px}
+.rl i{font-style:normal;text-align:right;transition:transform .35s}
+.rl a:hover{padding-left:12px}.rl a:hover span,.rl a:hover i{color:var(--o)}.rl a:hover i{transform:translateX(4px)}
+@media (max-width:860px){.vc{grid-template-columns:minmax(0,1fr);gap:20px}.vh-btns{width:100%}.vh-btns .btn{flex:1 1 auto;justify-content:center}
+ .vd-rec{grid-template-columns:72px minmax(0,1fr);gap:18px}.vd-rec>span{width:72px;height:72px}.rl a{grid-template-columns:minmax(0,1fr) 24px}.rl small{grid-row:2}}
 /* Juridische pagina's */
 .lg-h{padding:clamp(130px,14vw,190px) 0 clamp(40px,5vw,64px);border-bottom:1px solid var(--line)}
 .lg-h .mono{display:block;color:var(--o);margin-bottom:16px}
@@ -2681,7 +2760,7 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
 // Vacaturefilter: zoekveld + disciplinerij werken op de typografische rijen
 (()=>{const root=document.getElementById("vfilter");if(!root)return;
  const q=root.querySelector("input"),chips=[...root.querySelectorAll(".chip")],
-  rows=[...document.querySelectorAll("#vlist .vr")],cnt=document.getElementById("vcount"),
+  rows=[...document.querySelectorAll("#vlist .vr,#vlist .vc")],cnt=document.getElementById("vcount"),
   empty=document.getElementById("vempty");
  let disc="";
  const apply=()=>{const t=q.value.trim().toLowerCase();let n=0;
@@ -2736,6 +2815,11 @@ document.querySelectorAll(".drop").forEach(d=>{const fi=d.querySelector("input")
  fi.addEventListener("change",shown);["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("over")}));
  ["dragleave","drop"].forEach(t=>d.addEventListener(t,()=>d.classList.remove("over")));
  d.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length){fi.files=e.dataTransfer.files;shown()}})});
+
+// Vacature-inhoud: actieve sectie in de inhoudsopgave
+(()=>{const ls=[...document.querySelectorAll(".vd-g .lg-toc a[href^='#']")];if(!ls.length)return;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)ls.forEach(a=>a.classList.toggle("on",a.hash==="#"+e.target.id))}),{rootMargin:"-30% 0px -60% 0px"});
+ ls.forEach(a=>{const t=document.querySelector(a.hash);if(t)io.observe(t)})})();
 
 // Google Maps pas laden na klik (cookies van Google), keuze onthouden
 document.querySelectorAll("[data-map]").forEach(m=>{const go=()=>{m.innerHTML=`<iframe src="${m.dataset.map}" title="Kaart: Q4S, Driemanssteeweg 412, Rotterdam" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;try{localStorage.q4sMap=1}catch(e){}};
