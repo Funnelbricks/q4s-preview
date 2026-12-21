@@ -714,7 +714,7 @@ HERO_AND_REST
           "Vertel wat je zoekt, dan stellen wij een shortlist samen.",
           "Vraag een specialist aan", "cv-uploaden/#opdrachtgever"))}"""
     return doc(depth=0,
-               title="Q4S Project Partners | Technische vakmensen (preview)",
+               title="Technisch Uitzendbureau & Detachering | Q4S Rotterdam",
                description=NL["seo"]["home"]["description"],
                body=body.replace("HERO_AND_REST", hero),
                body_class="")
