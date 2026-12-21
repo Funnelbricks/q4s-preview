@@ -2297,8 +2297,8 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .vc-go{display:inline-flex;align-items:center;gap:14px;font-weight:600;font-size:15px;white-space:nowrap}
 .vc-go i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--o);color:#fff;font-style:normal;transition:transform .4s cubic-bezier(.16,1,.3,1)}
 .vc:hover .vc-go i{transform:translateX(5px)}
-.vh{position:relative;padding-top:clamp(96px,10vw,130px)}
-.vh-ph{position:relative;height:clamp(240px,24vw,360px);margin-top:calc(-1 * clamp(70px,7vw,110px));overflow:hidden}
+.vh{position:relative;padding:clamp(110px,11vw,150px) 0 clamp(90px,10vw,150px)}
+.vh-ph{position:absolute;inset:0;overflow:hidden}
 .vh-ph img{width:100%;height:100%;object-fit:cover}
 .vh-ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,12,.15),rgba(11,11,12,.45))}
 .vh .w{position:relative;z-index:1}
