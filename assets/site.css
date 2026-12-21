@@ -606,7 +606,10 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .vh-c .mono{display:block;color:var(--o);margin-bottom:10px}
 .vh h1{font-size:clamp(34px,4.4vw,64px);letter-spacing:-.04em;line-height:1.02}
 .vh-b{display:flex;justify-content:space-between;align-items:center;gap:20px 32px;flex-wrap:wrap;margin-top:28px;padding-top:24px;border-top:2px solid var(--ink)}
-.vh-btns{display:flex;gap:10px;flex-wrap:wrap}
+.vh-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.vh .pct{display:flex;gap:10px;margin:0}.vh .pct a{padding:0 18px;justify-content:center}
+.vh .wa-s{display:none}
+@media (max-width:860px){.vh .wa-n{display:none}.vh .wa-s{display:inline}.vh .pct{white-space:nowrap}.vh .pct{width:100%}.vh .pct a{flex:1 1 0;min-height:50px}}
 .vdx{padding-top:clamp(56px,7vw,96px)}
 .vd-rec{display:grid;grid-template-columns:120px minmax(0,1fr);gap:28px;align-items:center;max-width:900px;margin:0 0 clamp(48px,6vw,80px) auto}
 .vd-rec>span{width:120px;height:120px;overflow:hidden;display:block}
@@ -921,12 +924,12 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .pgrid .p a:hover{color:var(--o)}
 .pct{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .tm .pct{justify-content:center}
-.pgrid .p .pct a{display:inline-flex;align-items:center;gap:8px;margin:0;padding:10px 14px;border:1px solid var(--line);font-size:14px;font-weight:600;transition:background .25s,border-color .25s,color .25s}
-.pgrid .p .pct svg{width:17px;height:17px;flex:none}
-.pgrid .p .pct .wa svg{color:#25d366}
-.pgrid .p .pct .tel{background:var(--ink);border-color:var(--ink);color:#fff}
-.pgrid .p .pct .wa:hover{border-color:#25d366;color:var(--ink)}
-.pgrid .p .pct .tel:hover{background:var(--o);border-color:var(--o);color:#fff}
+.pgrid .p .pct a,.vh .pct a{display:inline-flex;align-items:center;gap:8px;margin:0;padding:10px 14px;border:1px solid var(--line);font-size:14px;font-weight:600;transition:background .25s,border-color .25s,color .25s}
+.pgrid .p .pct svg,.vh .pct svg{width:17px;height:17px;flex:none}
+.pgrid .p .pct .wa svg,.vh .pct .wa svg{color:#25d366}
+.pgrid .p .pct .tel,.vh .pct .tel{background:var(--ink);border-color:var(--ink);color:#fff}
+.pgrid .p .pct .wa:hover,.vh .pct .wa:hover{border-color:#25d366;color:var(--ink)}
+.pgrid .p .pct .tel:hover,.vh .pct .tel:hover{background:var(--o);border-color:var(--o);color:#fff}
 .pgrid .p .rl{color:var(--g);font-size:14px;display:block;margin-top:2px}
 .dark .pgrid .p .rl{color:rgba(255,255,255,.6)}
 @media (max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}.pgrid .p img{aspect-ratio:4/3}}
