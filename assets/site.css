@@ -891,6 +891,7 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .tabs{display:flex;gap:30px;border-bottom:1px solid var(--line);margin-bottom:clamp(32px,4vw,52px)}
 .tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:0 0 16px;font:600 16px/1 inherit;color:var(--g);cursor:pointer;transition:color .2s}
 .tabs button:hover{color:var(--ink)}
+#opdrachtgever{scroll-margin-top:110px}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--o)}
 [data-pane][hidden]{display:none}
 

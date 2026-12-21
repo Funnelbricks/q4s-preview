@@ -129,7 +129,8 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
   panes.forEach((p,j)=>{p.hidden=j!==k})};
  btns.forEach((b,k)=>b.addEventListener("click",()=>{go(k);
   history.replaceState(null,"",k?"#opdrachtgever":location.pathname+location.search)}));
- go(location.hash==="#opdrachtgever"?1:0);})();
+ if(location.hash==="#opdrachtgever"){go(1);const p=document.getElementById("opdrachtgever");
+  requestAnimationFrame(()=>{p.scrollIntoView({block:"start"});const i=p.querySelector("input");if(i)i.focus({preventScroll:true})})}else go(0);})();
 
 // ?vacature=<slug> vult de functietitel voor
 (()=>{const w=document.getElementById("prefill");if(!w)return;

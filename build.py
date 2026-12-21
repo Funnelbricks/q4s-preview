@@ -656,8 +656,8 @@ HERO_AND_REST
     hero = f"""<header class="hero"><div class="bg"><video id="hv" muted loop playsinline autoplay preload="none" poster="hero.jpg"></video></div><div class="w">
   <h1>Elk project begint met <em>de juiste mensen.</em></h1>
   <div class="routes">
-    <a class="route" href="#vac"><div><span class="mono">Voor vakmensen</span><h3>Ik zoek werk</h3><small>{len(VAC)} open vacatures en opdrachten</small></div><span class="circ"><i>&rarr;</i></span></a>
-    <a class="route c" href="#og"><div><span class="mono">Voor opdrachtgevers</span><h3>Ik zoek personeel</h3><small>Vraag een specialist aan</small></div><span class="circ"><i>&rarr;</i></span></a>
+    <a class="route" href="{link("vacatures/")}"><div><span class="mono">Voor vakmensen</span><h3>Ik zoek werk</h3><small>{len(VAC)} open vacatures en opdrachten</small></div><span class="circ"><i>&rarr;</i></span></a>
+    <a class="route c" href="{to_emp}"><div><span class="mono">Voor opdrachtgevers</span><h3>Ik zoek personeel</h3><small>Vraag een specialist aan</small></div><span class="circ"><i>&rarr;</i></span></a>
   </div>
 </div></header>
 
@@ -2587,6 +2587,7 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .tabs{display:flex;gap:30px;border-bottom:1px solid var(--line);margin-bottom:clamp(32px,4vw,52px)}
 .tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:0 0 16px;font:600 16px/1 inherit;color:var(--g);cursor:pointer;transition:color .2s}
 .tabs button:hover{color:var(--ink)}
+#opdrachtgever{scroll-margin-top:110px}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--o)}
 [data-pane][hidden]{display:none}
 
@@ -2769,7 +2770,8 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
   panes.forEach((p,j)=>{p.hidden=j!==k})};
  btns.forEach((b,k)=>b.addEventListener("click",()=>{go(k);
   history.replaceState(null,"",k?"#opdrachtgever":location.pathname+location.search)}));
- go(location.hash==="#opdrachtgever"?1:0);})();
+ if(location.hash==="#opdrachtgever"){go(1);const p=document.getElementById("opdrachtgever");
+  requestAnimationFrame(()=>{p.scrollIntoView({block:"start"});const i=p.querySelector("input");if(i)i.focus({preventScroll:true})})}else go(0);})();
 
 // ?vacature=<slug> vult de functietitel voor
 (()=>{const w=document.getElementById("prefill");if(!w)return;
