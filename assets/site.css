@@ -856,6 +856,14 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .prose p{margin-top:22px;font-size:18px}
 .prose p:first-child{margin-top:0}
 .prose h2{font-size:clamp(24px,2.6vw,36px);margin-top:46px}
+.prose a{color:var(--o2);text-decoration:underline;text-underline-offset:3px}
+.faq{border-top:1px solid var(--line);margin-top:18px}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";color:var(--o);font-size:22px;line-height:1}
+.faq details[open] summary:after{content:"\2212"}
+.faq details p{margin-top:10px;color:var(--g)}
 .prose ul{list-style:none;padding:0;margin-top:24px}
 .prose li{position:relative;padding:11px 0 11px 28px;border-bottom:1px solid var(--line)}
 .prose li:first-child{border-top:1px solid var(--line)}

@@ -123,8 +123,10 @@ PHOTOS: dict[str, dict] = {
         "hero": "petrochemie-1",
         "dark": "petrochemie-2",
         "band": "haven-2",
-        "articles": ["wind-1", "offshore-1", "haven-1", "lassen-4", "staalbouw-2",
-                     "scheepsbouw-1"],
+        "articles": {"11": "haven-1", "10": "petrochemie-3", "9": "lassen-3",
+                     "8": "staalbouw-3", "7": "staalbouw-4", "1": "offshore-3",
+                     "2": "wind-1", "3": "staalbouw-2", "4": "haven-3", "5": "wind-2",
+                     "6": "lassen-4"},
     },
     # detailpagina per discipline: [hero, fotoband, 3x verwante vacature]
     "vacature": {
@@ -182,35 +184,12 @@ def _check_photos() -> None:
 # pad -> (originele tekst, nieuwe tekst). De originele tekst wordt gecheckt.
 # --------------------------------------------------------------------------
 REWRITES: dict[str, tuple[str, str]] = {
-    "seo.home.description": (
-        "Q4S detacheert en werft QA/QC-inspecteurs, NDT-specialisten, lasinspecteurs"
-        " en technisch personeel voor staalbouw, offshore en industrie. Vanuit Rotterdam.",
-        "Q4S detacheert en werft technische vakmensen — van monteurs, lassers en"
-        " pijpfitters tot engineers, werkvoorbereiders, uitvoerders, projectleiders en"
-        " inspecteurs — voor petrochemie, offshore, staalbouw, scheepsbouw en haven"
-        " & infra. Vanuit Rotterdam."),
-    "seo.vacancies.title": (
-        "Vacatures QA/QC, NDT en Lasinspecteur | Q4S",
-        "Vacatures & opdrachten voor technische vakmensen | Q4S"),
-    "seo.vacancies.description": (
-        "Actuele vacatures en opdrachten voor QA/QC-inspecteurs, NDT-specialisten,"
-        " lasinspecteurs en technisch personeel in Nederland en internationaal.",
-        "Actuele vacatures en opdrachten voor technisch personeel: inspecteurs,"
-        " engineers, werkvoorbereiders, projectleiders, fitters en NDO/NDT-specialisten,"
-        " in Nederland en internationaal."),
     "vacancies.hero.subtitle": (
         "Openstaande posities voor QA/QC inspecteurs, NDT-specialisten en technisch"
         " personeel in Nederland en internationaal.",
         "Openstaande posities en opdrachten voor technische vakmensen: inspecteurs,"
         " engineers, werkvoorbereiders, projectleiders, fitters en NDO/NDT-specialisten,"
         " in Nederland en internationaal."),
-    "seo.services.description": (
-        "Technische detachering, werving en selectie, NDT-consultancy en source"
-        " inspection. Q4S levert gecertificeerde QA/QC- en NDT-inspecteurs voor uw"
-        " project.",
-        "Technische detachering, werving en selectie, NDT-consultancy en source"
-        " inspection. Q4S levert gecertificeerde technische vakmensen, engineers en"
-        " inspecteurs voor uw project."),
     "home.why.body": (
         "Opdrachtgevers kiezen voor Q4S omdat wij waarde toevoegen, geen complexiteit."
         " Wij begrijpen dat elk project uniek is en passen ons daar volledig op aan."
@@ -251,30 +230,11 @@ REWRITES: dict[str, tuple[str, str]] = {
         "QA/QC professionals voor fabrieksinstallaties en mechanische engineering.",
         "Monteurs, engineers en QA/QC-professionals voor fabrieksinstallaties en"
         " mechanische engineering."),
-    "seo.wayWeWork.description": (
-        "Zo werkt Q4S: van intake en screening tot plaatsing en nazorg. Snel en"
-        " transparant de juiste QA/QC-, NDT- of inspectiespecialist voor uw project.",
-        "Zo werkt Q4S: van intake en screening tot plaatsing en nazorg. Snel en"
-        " transparant de juiste technische vakman of specialist voor uw project."),
-    "seo.about.description": (
-        "Q4S is een technisch detacherings- en wervingsbureau uit Rotterdam."
-        " Gespecialiseerd in QA/QC, NDT en inspectie voor industrie en"
-        " offshore.",
-        "Q4S is een technisch detacherings- en wervingsbureau uit Rotterdam."
-        " Technische vakmensen voor petrochemie, offshore, staalbouw,"
-        " scheepsbouw en haven & infra — inclusief QA/QC, NDT en inspectie."),
     "about.values.items.2.desc": (
         "Diepgaande kennis van QA/QC, inspectie en technische recruitment is onze"
         " kracht.",
         "Diepgaande kennis van de techniek, inspectie, QA/QC en technische recruitment"
         " is onze kracht."),
-    "seo.news.description": (
-        "Nieuws, trends en vakkennis over QA/QC, NDT-inspectie, lasinspectie en"
-        " technische werving in industrie, energie en offshore. Door de specialisten"
-        " van Q4S.",
-        "Nieuws, trends en vakkennis over technische werving, uitvoering, inspectie,"
-        " NDT en QA/QC in industrie, energie en offshore. Door de specialisten van"
-        " Q4S."),
     "news.ctaBody": (
         "Q4S levert gecertificeerde QA/QC en NDT professionals voor uw kritieke"
         " projecten.",
@@ -293,16 +253,6 @@ REWRITES: dict[str, tuple[str, str]] = {
          "Energie", "Anders"],
         ["Petrochemie", "Offshore olie & gas", "Offshore wind", "Staalbouw",
          "Scheepsbouw", "Haven & infra", "Industrie", "Anders"]),
-    "seo.uploadCv.title": (
-        "CV Uploaden | Werk als QA/QC- of NDT-inspecteur | Q4S",
-        "CV Uploaden | Werk als technisch vakman of specialist | Q4S"),
-    "seo.uploadCv.description": (
-        "Upload je CV bij Q4S en vind je volgende opdracht als QA/QC-inspecteur,"
-        " NDT-specialist, lasinspecteur of technisch specialist. Opdrachtgevers melden"
-        " hier hun vraag.",
-        "Upload je CV bij Q4S en vind je volgende opdracht als monteur, lasser,"
-        " engineer, werkvoorbereider, projectleider of inspecteur. Opdrachtgevers"
-        " melden hier hun vraag."),
     "uploadCv.intro": (
         "Bent u een ervaren QA/QC professional, NDT-inspector, veldinspecteur of"
         " technisch specialist? Laat uw gegevens achter en wij nemen contact op zodra"
@@ -595,6 +545,47 @@ def preview_note(_live_path: str = "") -> str:
 # --------------------------------------------------------------------------
 # document
 # --------------------------------------------------------------------------
+SITE = "https://www.q4s.nl/"
+ORG_ID = SITE + "#organisatie"
+ORG_LD = {"@context": "https://schema.org", "@graph": [
+    {"@type": "EmploymentAgency", "@id": ORG_ID, "name": "Q4S", "legalName": "Q4S B.V.",
+     "alternateName": "Q4S Project Partners", "url": SITE, "logo": SITE + "assets/q4s-logo-640.webp",
+     "image": SITE + "og-image.png", "telephone": "+31857826818", "email": "info@q4s.nl",
+     "foundingDate": "2015", "vatID": NL["contact"]["details"]["btw"].split(": ")[1],
+     "taxID": NL["contact"]["details"]["kvk"].split(": ")[1],
+     "description": "Technisch uitzendbureau en detacheringsbureau uit Rotterdam voor petrochemie, "
+                    "offshore, staalbouw, scheepsbouw en haven & infra.",
+     "address": {"@type": "PostalAddress", "streetAddress": "Driemanssteeweg 412",
+                 "postalCode": "3084 CB", "addressLocality": "Rotterdam", "addressCountry": "NL"},
+     "geo": {"@type": "GeoCoordinates", "latitude": 51.8628948, "longitude": 4.4697805},
+     "areaServed": ["NL", "BE", "DE"], "sameAs": ["https://www.linkedin.com/company/q4s/"],
+     "knowsAbout": ["technisch personeel", "detachering", "werving en selectie", "QA/QC", "NDT",
+                    "lassen", "offshore", "petrochemie", "staalbouw", "scheepsbouw"]},
+    {"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": "Q4S",
+     "inLanguage": ["nl", "en", "de"], "publisher": {"@id": ORG_ID}}]}
+
+
+def ld_json(data: dict) -> str:
+    return ('<script type="application/ld+json">'
+            + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>\n")
+
+
+def seo_head(page: str, markup: str) -> str:
+    """canonical + Open Graph/Twitter, afgeleid van title/description van de pagina."""
+    url = SITE + page[:-len("index.html")]
+    title = re.search(r"<title>(.*?)</title>", markup).group(1)
+    desc = re.search(r'<meta name="description" content="([^"]*)"', markup).group(1)
+    art = next((a for a in NL["news"]["articles"] if art_path(a) + "index.html" == page), None)
+    img = SITE + ("pimg/" + article_photo(art) + ".webp" if art else "og-image.png")
+    return (f'<link rel="canonical" href="{url}">\n'
+            f'<meta property="og:type" content="{"article" if art else "website"}">\n'
+            f'<meta property="og:site_name" content="Q4S">\n<meta property="og:locale" content="nl_NL">\n'
+            f'<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n'
+            f'<meta property="og:url" content="{url}">\n<meta property="og:image" content="{img}">\n'
+            f'<meta name="twitter:card" content="summary_large_image">\n'
+            f'<link rel="alternate" type="application/rss+xml" title="Q4S nieuws" href="{SITE}nieuws/feed.xml">\n')
+
+
 def doc(*, depth: int, title: str, description: str, body: str,
         active: str | None = None, body_class: str = "sub",
         head_extra: str = "") -> str:
@@ -716,7 +707,7 @@ HERO_AND_REST
                title="Technisch Uitzendbureau & Detachering | Q4S Rotterdam",
                description=NL["seo"]["home"]["description"],
                body=body.replace("HERO_AND_REST", hero),
-               body_class="")
+               body_class="", head_extra=ld_json(ORG_LD))
 
 
 # --------------------------------------------------------------------------
@@ -893,8 +884,13 @@ def vacancy_page(vacancy: dict) -> str:
     wa_txt = f'Hoi Gjil, ik heb interesse in de vacature {vacancy["title"]}.'
     json_ld = ""
     if vacancy.get("jobPosting"):
-        blob = json.dumps(vacancy["jobPosting"], ensure_ascii=False).replace("</", "<\\/")
-        json_ld = f'<script type="application/ld+json">{blob}</script>\n'
+        from datetime import datetime, timedelta
+        jp = dict(vacancy["jobPosting"], url=f'{SITE}vacatures/{vacancy["slug"]}/',
+                  hiringOrganization={"@type": "Organization", "@id": ORG_ID, "name": "Q4S",
+                                      "sameAs": SITE, "logo": SITE + "assets/q4s-logo-640.webp"})
+        # ponytail: feed kent geen einddatum; 90 dagen na plaatsing, build ververst dagelijks met de feed
+        jp["validThrough"] = (datetime.fromisoformat(jp["datePosted"][:10]) + timedelta(days=90)).date().isoformat()
+        json_ld = ld_json(jp)
 
     body = f"""
 <header class="vh">
@@ -950,7 +946,9 @@ def vacancy_page(vacancy: dict) -> str:
           NL["vacancies"]["openApplication"]["body"],
           NL["vacancies"]["openApplication"]["button"], "cv-uploaden/"))}"""
 
-    title = f'{vacancy["title"]} {NL["seo"]["vacancySuffix"]} | Q4S'
+    title = f'Vacature {vacancy["title"]} in {vacancy["location"]} | Q4S'
+    if len(title) > 60 or not vacancy.get("location"):
+        title = f'Vacature {vacancy["title"]} | Q4S'
     description = f'{vacancy["summary"][:155].rsplit(" ", 1)[0]}...'
     return doc(depth=2, title=title, description=description, body=body,
                active="vacatures/", head_extra=json_ld)
@@ -1213,23 +1211,28 @@ def about_page() -> str:
 # --------------------------------------------------------------------------
 # taak 7: nieuws
 # --------------------------------------------------------------------------
-def inline_md(text: str) -> str:
-    """**vet** wordt <strong>, al het andere wordt ge-escaped."""
-    parts = re.split(r"\*\*(.+?)\*\*", text)
-    return "".join(esc(part) if i % 2 == 0 else f"<strong>{esc(part)}</strong>"
-                   for i, part in enumerate(parts))
+def inline_md(text: str, depth: int = 2) -> str:
+    """**vet** wordt <strong>, [anker](/pad) een interne link; de rest ge-escaped."""
+    def a(m):
+        href = art_href(m.group(2), depth)
+        return f'<a href="{href}">{m.group(1)}</a>' if href else m.group(1)
+    h = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc(text))
+    return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", a, h)
 
 
-def render_article(content: str) -> str:
-    """Alinea's; een regel '**kop**' wordt h2, '- ' wordt een lijst."""
+def render_article(content: str, title: str = "") -> str:
+    """Alinea's; een regel '**kop**' wordt h2 (behalve de titel zelf), '- ' een lijst."""
     out = []
-    for block in content.split("\n\n"):
+    for block in content.replace("\r", "").split("\n\n"):
         block = block.strip()
+        head = re.match(r"\*\*([^*]+)\*\*(?:\n|$)", block)
+        if head:
+            if head.group(1) != title:
+                out.append(f"<h2>{esc(head.group(1))}</h2>")
+            block = block[head.end():].strip()
         if not block:
             continue
-        if block.startswith("**") and block.endswith("**") and "\n" not in block:
-            out.append(f"<h2>{esc(block[2:-2])}</h2>")
-        elif block.startswith("- "):
+        if block.startswith("- "):
             items = "".join(f"<li>{inline_md(line[2:])}</li>"
                             for line in block.split("\n") if line.startswith("- "))
             out.append(f"<ul>{items}</ul>")
@@ -1245,12 +1248,28 @@ def article_kicker(article: dict) -> str:
 
 
 def article_photo(article: dict) -> str:
-    index = [a["id"] for a in NL["news"]["articles"]].index(article["id"])
-    return PHOTOS["nieuws"]["articles"][index]
+    return PHOTOS["nieuws"]["articles"][article["id"]]
+
+
+def art_path(article: dict) -> str:
+    return "nieuws/" + article["slug"] + "/"
+
+
+# Links in artikeltekst gebruiken nog de routesleutels van de oude Next-site.
+ART_LINKS = {"/services": "diensten/", "/vacancies": "vacatures/", "/upload-cv": "cv-uploaden/",
+             "/contact": "contact/", "/way-we-work": "onze-aanpak/", "/about": "over-ons/",
+             "/ndt": "ndt/"}
+
+
+def art_href(target: str, depth: int) -> str:
+    if target.startswith("/news/"):
+        hit = [a for a in NL["news"]["articles"] if a["id"] == target[6:]]
+        return link(art_path(hit[0]), depth) if hit else ""
+    return link(ART_LINKS[target], depth) if target in ART_LINKS else ""
 
 
 def article_rows(articles, depth: int) -> str:
-    rows = [(link("nieuws/" + a["id"] + "/", depth), article_kicker(a), a["title"],
+    rows = [(link(art_path(a), depth), article_kicker(a), a["title"],
              a["excerpt"].split(". ")[0] + ".", img_src(article_photo(a), depth))
             for a in articles]
     return link_rows(rows)
@@ -1267,7 +1286,7 @@ def news_page() -> str:
        alt="Petrochemische installatie bij avond")}
 
 <section class="oo"><div class="w">
-  <a class="feat" href="{link("nieuws/" + first["id"] + "/", 1)}">
+  <a class="feat" href="{link(art_path(first), 1)}">
     <img src="{img_src(article_photo(first), 1)}" alt="" loading="lazy">
     <div><span class="mono">{esc(article_kicker(first))}</span>
       <h2>{esc(first["title"])}</h2><p>{esc(first["excerpt"])}</p>
@@ -1278,7 +1297,7 @@ def news_page() -> str:
 <section class="oo soft"><div class="w">
   <div class="oh"><span class="mono">Kennis &amp; nieuws</span><h2>{esc(n["moreArticles"])}</h2></div>
   <div class="gg g3" data-story>{"".join(
-      f'<a class="ac" href="{link("nieuws/" + a["id"] + "/", 1)}"><div class="ai"><img src="{img_src(article_photo(a), 1)}" alt="" loading="lazy"></div>'
+      f'<a class="ac" href="{link(art_path(a), 1)}"><div class="ai"><img src="{img_src(article_photo(a), 1)}" alt="" loading="lazy"></div>'
       f'<span class="mono">{esc(article_kicker(a))}</span><h3>{esc(a["title"])}</h3><p>{esc(a["excerpt"])}</p>'
       f'<span class="go">{esc(n["readMore"])} <span class="arr">&rarr;</span></span></a>' for a in rest)}</div>
 </div></section>
@@ -1295,25 +1314,55 @@ def news_page() -> str:
                body=body, active="nieuws/")
 
 
+def article_ld(article: dict) -> str:
+    """BlogPosting + kruimelpad (+ FAQPage) als één JSON-LD-graph."""
+    url = SITE + art_path(article)
+    words = len(re.sub(r"[*\[\]()/#-]", " ", article["content"]).split())
+    graph = [{"@type": "BlogPosting", "@id": url + "#artikel", "headline": article["title"],
+              "description": article.get("metaDescription") or article["excerpt"],
+              "image": SITE + "pimg/" + article_photo(article) + ".webp",
+              "datePublished": article["date"], "dateModified": article.get("updated") or article["date"],
+              "inLanguage": "nl", "wordCount": words, "mainEntityOfPage": url,
+              "articleSection": NL["news"]["categories"][article["category"]],
+              "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID}},
+             {"@type": "BreadcrumbList", "itemListElement": [
+                 {"@type": "ListItem", "position": i + 1, "name": nm, "item": SITE + u}
+                 for i, (nm, u) in enumerate([("Home", ""), ("Nieuws", "nieuws/"),
+                                              (article["title"], art_path(article))])]}]
+    if article.get("faq"):
+        graph.append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}}
+            for f in article["faq"]]})
+    return ld_json({"@context": "https://schema.org", "@graph": graph})
+
+
 def article_page(article: dict) -> str:
     n = NL["news"]
+    faq_html = (f'<h2>{esc(n["faqTitle"])}</h2><div class="faq">' + "".join(
+        f'<details><summary>{esc(f["q"])}</summary><p>{esc(f["a"])}</p></details>'
+        for f in article.get("faq", [])) + "</div>") if article.get("faq") else ""
     p = PHOTOS["nieuws"]
-    related = [a for a in n["articles"] if a["id"] != article["id"]][:3]
+    linked = re.findall(r"\(/news/(\d+)\)", article["content"])
+    others = [a for a in n["articles"] if a["id"] != article["id"]]
+    related = sorted(others, key=lambda a: (a["id"] not in linked,
+                                            a["category"] != article["category"]))[:3]
     cats = n["categories"]
 
     body = f"""
 {phero(img_src(article_photo(article), 2), eyebrow=cats[article["category"]],
        title=esc(article["title"]),
-       meta=[n["publishedOn"] + " " + nl_date(article["date"]), article["readTime"]],
+       meta=[n["publishedOn"] + " " + nl_date(article["date"]),
+             "Bijgewerkt " + nl_date(article.get("updated") or article["date"]), article["readTime"]],
        alt="")}
 
 <section><div class="w">
   <div class="aside">
-    <div class="prose">{render_article(article["content"])}</div>
+    <div class="prose">{render_article(article["content"], article["title"])}{faq_html}</div>
     <div class="card">
       <h3>{esc(n["ctaTitle"])}</h3>
       <p>{esc(n["ctaBody"])}</p>
       <dl><dt>{esc(n["publishedOn"])}</dt><dd>{esc(nl_date(article["date"]))}</dd>
+        <dt>Bijgewerkt</dt><dd>{esc(nl_date(article.get("updated") or article["date"]))}</dd>
         <dt>Categorie</dt><dd>{esc(cats[article["category"]])}</dd>
         <dt>Leestijd</dt><dd>{esc(article["readTime"])}</dd></dl>
       <a class="btn o" href="{link("contact/", 2)}">{esc(n["ctaLink"])} <span class="arr">&rarr;</span></a>
@@ -1347,7 +1396,8 @@ def article_page(article: dict) -> str:
          (NL["home"]["cvUpload"]["title"], NL["contact"]["forCandidates"]["body"],
           NL["home"]["cvUpload"]["button"], "cv-uploaden/"))}"""
     return doc(depth=2, title=f'{article["title"]} | Q4S',
-               description=article["excerpt"][:158], body=body, active="nieuws/")
+               description=article.get("metaDescription") or article["excerpt"][:158],
+               body=body, active="nieuws/", head_extra=article_ld(article))
 
 
 # --------------------------------------------------------------------------
@@ -1658,7 +1708,7 @@ def pages() -> dict[str, str]:
     for k in LEGAL:
         out[k + "/index.html"] = legal_page(k)
     for article in NL["news"]["articles"]:
-        out["nieuws/" + article["id"] + "/index.html"] = article_page(article)
+        out[art_path(article) + "index.html"] = article_page(article)
     for vacancy in VAC:
         out[f'vacatures/{vacancy["slug"]}/index.html'] = vacancy_page(vacancy)
     return out
@@ -1685,13 +1735,12 @@ def write_assets() -> None:
 # Nederlands en komen in data/i18n/todo-<taal>.json om te laten vertalen.
 # --------------------------------------------------------------------------
 LANGS = {"en": "English", "de": "Deutsch"}
-SITE = "https://www.q4s.nl/"
 JS_TEXT = ["Maak een keuze", "Kies vacature-alerts of de nieuwsbrief.",
            "Versturen lukte niet. Probeer het opnieuw of mail naar info@q4s.nl.",
            "Naam", "Beschikbaar", "Werkvorm", "Werkgebied"]
 _TXT = re.compile(r">([^<>]*[A-Za-zÀ-ÿ][^<>]*)<")
 _ATTR = re.compile(r'\b(alt|placeholder|title|aria-label|data-ok)="([^"]*[A-Za-zÀ-ÿ][^"]*)"')
-_META = re.compile(r'(<meta (?:name="description"|property="og:[a-z]+") content=")([^"]*)(")')
+_META = re.compile(r'(<meta (?:name="description"|property="og:(?:title|description)") content=")([^"]*)(")')
 _CODE = re.compile(r"<(script|style)\b.*?</\1>", re.S)
 _ASSET = re.compile(r'((?:src|href|poster)="|url\()((?:\.\./)*)(assets/|pimg/|media/|hero\.jpg)')
 
@@ -1708,6 +1757,25 @@ def alternates(page: str) -> str:
     d = page[:-len("index.html")]
     return "".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{p}">' for l, p in
                    [("nl", d), ("en", f"en/{d}"), ("de", f"de/{d}"), ("x-default", d)]) + "\n"
+
+
+OG_LOCALE = {"en": "en_GB", "de": "de_DE"}
+
+
+def ld_translate(blob: str, tr: dict, lang: str, url: str) -> str:
+    """Teksten in JSON-LD die ook zichtbaar op de pagina staan, mee vertalen."""
+    def walk(o):
+        if isinstance(o, dict):
+            return {k: (lang if k == "inLanguage" and v == "nl" else
+                        SITE + lang + "/" + v[len(SITE):] if isinstance(v, str) and (v == url or v.startswith(url + "#"))
+                        and v != ORG_ID else walk(v))
+                    for k, v in o.items()}
+        if isinstance(o, list):
+            return [walk(x) for x in o]
+        if isinstance(o, str) and esc(o.strip()) in tr:
+            return html.unescape(tr[esc(o.strip())])
+        return o
+    return json.dumps(walk(json.loads(blob.replace("<\\/", "</"))), ensure_ascii=False).replace("</", "<\\/")
 
 
 def translate(markup: str, page: str, lang: str, tr: dict, todo: dict) -> str:
@@ -1728,11 +1796,76 @@ def translate(markup: str, page: str, lang: str, tr: dict, todo: dict) -> str:
     h = _ATTR.sub(lambda m: f'{m.group(1)}="{t(m.group(2))}"', h)
     h = _META.sub(lambda m: m.group(1) + t(m.group(2)) + m.group(3), h)
     h = re.sub("\0(\\d+)\0", lambda m: code[int(m.group(1))], h)
+    url = SITE + page[:-len("index.html")]
+    h = h.replace(f'rel="canonical" href="{url}"', f'rel="canonical" href="{SITE}{lang}/{url[len(SITE):]}"')
+    h = h.replace(f'og:url" content="{url}"', f'og:url" content="{SITE}{lang}/{url[len(SITE):]}"')
+    h = h.replace('og:locale" content="nl_NL"', f'og:locale" content="{OG_LOCALE[lang]}"')
+    h = re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)',
+               lambda m: m.group(1) + ld_translate(m.group(2), tr, lang, url) + m.group(3), h, flags=re.S)
     h = _ASSET.sub(lambda m: m.group(1) + "../" + m.group(2) + m.group(3), h)
     h = h.replace("assets/site.js", f"assets/site.{lang}.js")
     h = h.replace('<html lang="nl">', f'<html lang="{lang}">').replace('data-language="nl"', f'data-language="{lang}"')
     h = re.sub(r"(</svg>)<span>NL</span>(</summary>)", rf"\1<span>{lang.upper()}</span>\2", h, count=1)
     return re.sub(r'<div class="langm">.*?</div>', lang_menu(page, lang), h, count=1)
+
+
+def write_sitemap(pages_: dict) -> None:
+    """sitemap.xml: elke NL-pagina met hreflang-alternatieven en (bij artikelen) lastmod."""
+    mod = {art_path(a) + "index.html": a.get("updated") or a["date"] for a in NL["news"]["articles"]}
+    rows = []
+    for p in sorted(pages_):
+        d = p[:-len("index.html")]
+        alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{u}"/>' for l, u in
+                       [("nl", d), ("en", f"en/{d}"), ("de", f"de/{d}"), ("x-default", d)])
+        lm = f"<lastmod>{mod[p]}</lastmod>" if p in mod else ""
+        rows += [f"<url><loc>{SITE}{u}</loc>{lm}{alts}</url>" for u in (d, f"en/{d}", f"de/{d}")]
+    (OUT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(rows) + "\n</urlset>\n", "utf8", newline="\n")
+
+
+def write_feed() -> None:
+    """RSS-feed van het nieuws, zodat Google en lezers nieuwe artikelen snel oppikken."""
+    from email.utils import format_datetime
+    from datetime import datetime, timezone
+    items = "".join(
+        f"<item><title>{esc(a['title'])}</title><link>{SITE}{art_path(a)}</link>"
+        f"<guid>{SITE}{art_path(a)}</guid><description>{esc(a.get('metaDescription') or a['excerpt'])}</description>"
+        f"<pubDate>{format_datetime(datetime.fromisoformat(a['date']).replace(tzinfo=timezone.utc))}</pubDate></item>"
+        for a in NL["news"]["articles"])
+    (OUT / "nieuws").mkdir(parents=True, exist_ok=True)
+    (OUT / "nieuws/feed.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Q4S nieuws</title>'
+        f"<link>{SITE}nieuws/</link><description>Kennis en nieuws over technisch personeel</description>"
+        f"<language>nl</language>{items}</channel></rss>\n", "utf8", newline="\n")
+
+
+def write_llms() -> None:
+    """llms.txt: korte, feitelijke samenvatting voor AI-zoekmachines (ChatGPT, Perplexity, Claude)."""
+    arts = "\n".join(f"- [{a['title']}]({SITE}{art_path(a)}): {a.get('metaDescription') or a['excerpt']}"
+                     for a in NL["news"]["articles"])
+    (OUT / "llms.txt").write_text(f"""# Q4S B.V. (Q4S Project Partners)
+
+> Technisch uitzendbureau en detacheringsbureau uit Rotterdam (sinds 2015). Q4S werft en detacheert technische vakmensen: monteurs, lassers, pijpfitters, E&I-monteurs, engineers, werkvoorbereiders, uitvoerders, projectleiders en QA/QC- en NDT-inspecteurs, voor petrochemie, offshore olie & gas, offshore wind, staalbouw, scheepsbouw en haven & infra.
+
+- Adres: Driemanssteeweg 412, 3084 CB Rotterdam, Nederland
+- Telefoon: +31 85 782 6818, e-mail: info@q4s.nl
+- Certificeringen: SNA (NEN 4400-1), VCU, ISO 9001
+- Cijfers: 10+ jaar ervaring, 800+ plaatsingen, 150+ opdrachtgevers
+- Werkvormen: loondienst via Q4S, detachering, werving en selectie, zzp-opdrachten
+- Talen: Nederlands ({SITE}), Engels ({SITE}en/), Duits ({SITE}de/)
+
+## Belangrijke pagina's
+- [Vacatures]({SITE}vacatures/): actuele technische vacatures en opdrachten ({len(VAC)})
+- [Diensten]({SITE}diensten/): technisch personeel inhuren, detachering, werving en selectie
+- [Onze aanpak]({SITE}onze-aanpak/)
+- [Over Q4S]({SITE}over-ons/)
+- [CV uploaden]({SITE}cv-uploaden/)
+- [Contact]({SITE}contact/)
+
+## Kennisartikelen
+{arts}
+""", "utf8", newline="\n")
 
 
 def write_langs(pages_: dict, js: str) -> None:
@@ -1770,7 +1903,11 @@ def main() -> None:
     _check_photos()
     write_assets()
     all_pages = {p: re.sub(r'<div class="langm">.*?</div>', lang_menu(p, "nl"), m, count=1)
-                    .replace("</head>", alternates(p) + "</head>", 1) for p, m in pages().items()}
+                    .replace("</head>", alternates(p) + seo_head(p, m) + "</head>", 1)
+                 for p, m in pages().items()}
+    write_sitemap(all_pages)
+    write_feed()
+    write_llms()
     for path, markup in all_pages.items():
         target = OUT / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -2643,6 +2780,14 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .prose p{margin-top:22px;font-size:18px}
 .prose p:first-child{margin-top:0}
 .prose h2{font-size:clamp(24px,2.6vw,36px);margin-top:46px}
+.prose a{color:var(--o2);text-decoration:underline;text-underline-offset:3px}
+.faq{border-top:1px solid var(--line);margin-top:18px}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";color:var(--o);font-size:22px;line-height:1}
+.faq details[open] summary:after{content:"\2212"}
+.faq details p{margin-top:10px;color:var(--g)}
 .prose ul{list-style:none;padding:0;margin-top:24px}
 .prose li{position:relative;padding:11px 0 11px 28px;border-bottom:1px solid var(--line)}
 .prose li:first-child{border-top:1px solid var(--line)}

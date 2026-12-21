@@ -71,4 +71,22 @@ assert (ROOT / "media/hero.mp4").exists(), "media/hero.mp4 ontbreekt (homepage-v
 assert dead == [], f"dode relatieve links: {dead}"
 assert "Disallow: /" in (ROOT / "robots.txt").read_text("utf8")
 
+# SEO: per pagina 1 canonical (eigen URL), 1 h1, unieke title/description, geldige JSON-LD
+import html as _h, json as _j
+seen_t, seen_d = {}, {}
+for rel_path in expected:
+    markup = (ROOT / rel_path).read_text("utf8")
+    url = build.SITE + rel_path[:-len("index.html")]
+    assert markup.count('rel="canonical"') == 1 and f'rel="canonical" href="{url}"' in markup, f"canonical: {rel_path}"
+    assert markup.count("<h1") == 1, f"h1-aantal: {rel_path}"
+    t = _h.unescape(re.search(r"<title>(.*?)</title>", markup).group(1))
+    d = _h.unescape(re.search(r'name="description" content="([^"]*)"', markup).group(1))
+    assert len(t) <= (70 if "/" not in rel_path[:3] else 85) and 50 <= len(d) <= (165 if "/" not in rel_path[:3] else 185), f"title/description-lengte: {rel_path} ({len(t)}/{len(d)})"
+    assert t not in seen_t, f"dubbele title: {rel_path} = {seen_t.get(t)}"
+    assert d not in seen_d, f"dubbele description: {rel_path} = {seen_d.get(d)}"
+    seen_t[t], seen_d[d] = rel_path, rel_path
+    for blob in re.findall(r'ld\+json">(.*?)</script>', markup, re.S):
+        _j.loads(blob.replace("<\\/", "</"))
+assert (ROOT / "sitemap.xml").read_text("utf8").count("<loc>") == len(expected), "sitemap mist pagina's"
+
 print(f"ok {len(expected)} pagina's, {refs_total} relatieve verwijzingen, 0 dood")
