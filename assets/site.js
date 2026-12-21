@@ -164,6 +164,10 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
   f.classList.add("sent");f.querySelector(".wz-done").hidden=false;const n=f.querySelector(".note");if(n)n.hidden=false;f.scrollIntoView({block:"start",behavior:"smooth"})});
  show(0,1);})();
 
+// Google Maps pas laden na klik (cookies van Google), keuze onthouden
+document.querySelectorAll("[data-map]").forEach(m=>{const go=()=>{m.innerHTML=`<iframe src="${m.dataset.map}" title="Kaart: Q4S, Driemanssteeweg 412, Rotterdam" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;try{localStorage.q4sMap=1}catch(e){}};
+ if(localStorage.q4sMap)go();else m.querySelector("button").addEventListener("click",e=>{if(!e.target.closest("a"))go()})});
+
 // Regel 10: formulieren versturen niets in de preview
 document.querySelectorAll("form[data-preview]:not(#wz)").forEach(f=>{
  f.addEventListener("submit",e=>{e.preventDefault();

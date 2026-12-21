@@ -357,7 +357,7 @@ def rel(depth: int) -> str:
 #: Alle routes van de preview. Elke interne link loopt via link(), zodat een
 #: typefout meteen opvalt en geen enkele pagina nog naar q4s.nl/nl/... wijst.
 ROUTES = {"", "vacatures/", "diensten/", "ndt/", "onze-aanpak/", "over-ons/",
-          "nieuws/", "contact/", "cv-uploaden/"}
+          "nieuws/", "contact/", "cv-uploaden/", "privacy/", "cookies/", "algemene-voorwaarden/"}
 
 
 def link(path: str, depth: int = 0) -> str:
@@ -481,7 +481,7 @@ def footer(depth: int) -> str:
       </div>
     </div>
   </div>
-  <div class="ft-bot"><span>{esc(f["copyright"].replace("{year}", str(YEAR)))} &middot; {esc(f["kvk"])} &middot; {esc(f["btw"])}</span><a class="fb" href="https://funnelbricks.vercel.app" target="_blank" rel="noopener"><span>Gemaakt door</span><img src="{rel(depth)}assets/funnelbricks-wit.svg" alt="Funnelbricks"></a></div>
+  <div class="ft-bot"><span>{esc(f["copyright"].replace("{year}", str(YEAR)))} &middot; {esc(f["kvk"])} &middot; {esc(f["btw"])}</span><div class="ft-legal" role="navigation" aria-label="Juridisch"><a href="{link("privacy/", depth)}">Privacybeleid</a><a href="{link("cookies/", depth)}">Cookiebeleid</a><a href="{link("algemene-voorwaarden/", depth)}">Algemene voorwaarden</a></div><a class="fb" href="https://funnelbricks.vercel.app" target="_blank" rel="noopener"><span>Gemaakt door</span><img src="{rel(depth)}assets/funnelbricks-wit.svg" alt="Funnelbricks"></a></div>
 </div></footer>"""
 
 
@@ -1393,7 +1393,7 @@ def contact_page() -> str:
       <dt>KvK</dt><dd>{esc(d["kvk"].split(": ")[1])}</dd>
       <dt>BTW</dt><dd>{esc(d["btw"].split(": ")[1])}</dd>
     </dl>
-    <div class="cmap"><iframe src="{MAP_EMBED}" title="Kaart: Q4S, Driemanssteeweg 412, Rotterdam" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <div class="cmap" data-map="{MAP_EMBED}"><button type="button" class="cmap-ok"><b>Kaart laden</b><small>Google Maps plaatst cookies. <a href="{link("cookies/", 1)}">Meer info</a></small></button></div>
     <a class="btn l" href="{MAPS}" target="_blank" rel="noopener">Route plannen <span class="arr">&rarr;</span></a>
   </aside>
 </div></section>
@@ -1551,6 +1551,94 @@ def upload_page() -> str:
 # --------------------------------------------------------------------------
 # pagina's
 # --------------------------------------------------------------------------
+UPDATED = "21 december 2026"
+CO = "Q4S B.V., Driemanssteeweg 412, 3084 CB Rotterdam · KvK 69073287 · info@q4s.nl · +31 (0) 85 782 6818"
+
+LEGAL = {
+"privacy": ("Privacybeleid", "Hoe Q4S omgaat met je persoonsgegevens: welke gegevens, waarom, hoe lang en wat je rechten zijn.", [
+ ("Wie we zijn", ["Q4S B.V. is een technisch uitzend- en detacheringsbureau. Wij zijn verwerkingsverantwoordelijke voor de persoonsgegevens die we via deze website en in onze bemiddeling verwerken.", CO]),
+ ("Welke gegevens we verwerken", [
+   "<b>Kandidaten:</b> naam, e-mailadres, telefoonnummer, woonplaats, cv, vak, werkervaring, certificaten, beschikbaarheid, werkwensen, LinkedIn-profiel en wat je ons zelf in een bericht vertelt.",
+   "<b>Opdrachtgevers:</b> naam, bedrijfsnaam, zakelijke contactgegevens en de inhoud van je aanvraag.",
+   "<b>Nieuwsbrief en vacature-alerts:</b> je e-mailadres en je keuzes.",
+   "<b>Websitebezoek:</b> geanonimiseerde bezoekstatistieken zonder cookies en technische gegevens die nodig zijn om de site veilig te laten werken (zoals de spamcontrole op formulieren).",
+   "We vragen niet om bijzondere persoonsgegevens. Een kopie van je identiteitsbewijs of je BSN verwerken we pas als je bij ons in dienst gaat of via ons gaat werken, omdat de wet dat dan verplicht."]),
+ ("Waarom en op welke grondslag", [
+   "<b>Bemiddeling naar werk</b>: om je te koppelen aan passende opdrachten en contact met je op te nemen. Grondslag: jouw verzoek en ons gerechtvaardigd belang; voor het langer bewaren van je cv vragen we je toestemming.",
+   "<b>Uitzenden en detacheren</b>: arbeids- en opdrachtovereenkomsten, loonadministratie en wettelijke controles. Grondslag: uitvoering van de overeenkomst en wettelijke verplichtingen.",
+   "<b>Contact met opdrachtgevers</b>: aanvragen beantwoorden en offertes maken. Grondslag: gerechtvaardigd belang en (pre)contractuele verplichtingen.",
+   "<b>Nieuwsbrief en vacature-alerts</b>: alleen met je toestemming. Afmelden kan altijd via de link in elke e-mail."]),
+ ("Hoe lang we gegevens bewaren", [
+   "Sollicitatie- en inschrijfgegevens bewaren we tot 4 weken na afloop van de procedure. Met jouw toestemming bewaren we je profiel en cv maximaal 2 jaar, zodat we je kunnen benaderen voor nieuwe opdrachten.",
+   "Gegevens van medewerkers en opdrachtgevers bewaren we zolang de wet dat voorschrijft, bijvoorbeeld 7 jaar voor de fiscale administratie en 5 jaar na einde dienstverband voor een kopie van het identiteitsbewijs.",
+   "Na afloop van de bewaartermijn verwijderen of anonimiseren we je gegevens."]),
+ ("Met wie we gegevens delen", [
+   "We delen je profiel alleen met een opdrachtgever als jij daar vooraf mee instemt. We verkopen nooit gegevens.",
+   "We werken met zorgvuldig gekozen dienstverleners (verwerkers) voor hosting, e-mail, beveiliging en onze kandidatendatabase. Met hen hebben we afspraken gemaakt over beveiliging en geheimhouding. Gegevens worden zoveel mogelijk binnen de Europese Economische Ruimte opgeslagen; waar dat niet zo is, gelden passende waarborgen zoals de standaardcontractbepalingen van de Europese Commissie.",
+   "Waar de wet dat verplicht, verstrekken we gegevens aan overheidsinstanties zoals de Belastingdienst."]),
+ ("Beveiliging", ["We beveiligen je gegevens met passende technische en organisatorische maatregelen, waaronder versleutelde verbindingen (HTTPS), toegangsbeheer op basis van functie en spambeveiliging op alle formulieren."]),
+ ("Jouw rechten", [
+   "Je hebt het recht om je gegevens in te zien, te laten corrigeren of verwijderen, de verwerking te laten beperken, bezwaar te maken en je gegevens over te laten dragen. Gegeven toestemming kun je altijd intrekken.",
+   "Stuur je verzoek naar <a href=\"mailto:info@q4s.nl\">info@q4s.nl</a>. We reageren binnen een maand.",
+   "Ben je niet tevreden over hoe we met je gegevens omgaan? Dan kun je een klacht indienen bij de <a href=\"https://www.autoriteitpersoonsgegevens.nl\" target=\"_blank\" rel=\"noopener\">Autoriteit Persoonsgegevens</a>."]),
+ ("Cookies", ["Lees in ons <a href=\"../cookies/\">cookiebeleid</a> welke cookies en vergelijkbare technieken deze website gebruikt."]),
+ ("Wijzigingen", [f"We kunnen dit privacybeleid aanpassen. De nieuwste versie staat altijd op deze pagina. Laatst bijgewerkt: {UPDATED}."]),
+]),
+"cookies": ("Cookiebeleid", "Welke cookies en vergelijkbare technieken q4s.nl gebruikt en hoe je ze beheert.", [
+ ("Kort gezegd", ["Deze website plaatst geen tracking- of advertentiecookies. We gebruiken alleen wat nodig is om de site te laten werken en meten bezoeken zonder cookies. Daarom tonen we geen cookiemelding.",
+   "Alleen de Google-kaart op de contactpagina plaatst cookies van Google. Die kaart laadt pas als jij daar zelf op klikt."]),
+ ("Wat we gebruiken", ["<table class=\"lg-t\"><thead><tr><th>Wat</th><th>Doel</th><th>Soort</th><th>Bewaartijd</th></tr></thead><tbody>"
+   "<tr><td>Introductie-animatie (sessionStorage)</td><td>Onthoudt dat je de openingsanimatie al hebt gezien</td><td>Functioneel</td><td>Tot je het tabblad sluit</td></tr>"
+   "<tr><td>Kaartkeuze (localStorage)</td><td>Onthoudt dat je de Google-kaart wilt laden</td><td>Functioneel</td><td>Tot je het wist in je browser</td></tr>"
+   "<tr><td>Cloudflare Turnstile</td><td>Beschermt formulieren tegen spam en bots</td><td>Functioneel / beveiliging</td><td>Sessie</td></tr>"
+   "<tr><td>Vercel Web Analytics</td><td>Anonieme bezoekstatistieken, zonder cookies en zonder persoonsgegevens</td><td>Analytisch (cookieloos)</td><td>n.v.t.</td></tr>"
+   "<tr><td>Google Maps (alleen na klik)</td><td>Toont onze locatie op de kaart</td><td>Derde partij</td><td>Volgens <a href=\"https://policies.google.com/technologies/cookies\" target=\"_blank\" rel=\"noopener\">Google</a></td></tr>"
+   "</tbody></table>"]),
+ ("Externe diensten", ["We laden lettertypen via Google Fonts. Daarbij ziet Google je IP-adres, maar er worden geen cookies geplaatst.",
+   "Links naar LinkedIn, Instagram en WhatsApp openen de betreffende dienst. Op hun eigen site gelden hun eigen cookieregels."]),
+ ("Cookies beheren", ["Je kunt cookies en opgeslagen sitegegevens altijd verwijderen of blokkeren via de instellingen van je browser. De website blijft dan gewoon werken; alleen de kaart vraagt opnieuw om toestemming."]),
+ ("Vragen", [f"Neem contact op via <a href=\"mailto:info@q4s.nl\">info@q4s.nl</a>. Zie ook ons <a href=\"../privacy/\">privacybeleid</a>. Laatst bijgewerkt: {UPDATED}."]),
+]),
+"algemene-voorwaarden": ("Algemene voorwaarden", "De voorwaarden voor het gebruik van q4s.nl en voor de dienstverlening van Q4S B.V.", [
+ ("1. Toepasselijkheid", ["Deze voorwaarden gelden voor het gebruik van de website q4s.nl en voor alle offertes, opdrachten en overeenkomsten van Q4S B.V. (KvK 69073287), tenzij schriftelijk anders is afgesproken.",
+   "Voor uitzenden, detacheren en werving &amp; selectie gelden daarnaast de leveringsvoorwaarden en tarieven die Q4S met de offerte of opdrachtbevestiging meestuurt. Bij strijdigheid gaan die specifieke afspraken voor.",
+   "Algemene voorwaarden van een opdrachtgever zijn niet van toepassing, tenzij Q4S die schriftelijk heeft aanvaard."]),
+ ("2. Offertes en opdrachten", ["Alle offertes zijn vrijblijvend en 30 dagen geldig. Een opdracht komt tot stand door schriftelijke bevestiging van Q4S of doordat Q4S met de uitvoering begint.",
+   "Q4S spant zich in om geschikte vakmensen te leveren, maar geeft geen garantie op het resultaat van een werving, tenzij uitdrukkelijk anders afgesproken."]),
+ ("3. Uitzenden en detacheren", ["Op uitgeleende medewerkers is de toepasselijke cao voor uitzendkrachten van toepassing. De opdrachtgever informeert Q4S tijdig en volledig over de functie, de werkzaamheden, de werktijden en de beloning die volgens de inlenersbeloning geldt.",
+   "De opdrachtgever zorgt voor een veilige werkplek, geeft de benodigde veiligheidsinstructies en verstrekt waar nodig de persoonlijke beschermingsmiddelen, zoals de Arbowet voorschrijft. Bedrijfsongevallen meldt de opdrachtgever direct aan Q4S.",
+   "Wil de opdrachtgever een via Q4S voorgestelde of ingezette kandidaat binnen 12 maanden zelf in dienst nemen of op een andere manier inzetten, dan is een redelijke vergoeding verschuldigd volgens de opdrachtbevestiging."]),
+ ("4. Tarieven en betaling", ["Alle tarieven zijn exclusief btw. Facturen worden betaald binnen de termijn op de factuur, standaard 14 dagen.",
+   "Bij te late betaling is de opdrachtgever de wettelijke handelsrente en redelijke incassokosten verschuldigd."]),
+ ("5. Aansprakelijkheid", ["De aansprakelijkheid van Q4S is beperkt tot het bedrag dat de verzekering van Q4S in het betreffende geval uitkeert, of, als die niet uitkeert, tot het factuurbedrag van de opdracht over de laatste drie maanden.",
+   "Q4S is niet aansprakelijk voor indirecte schade, zoals gevolgschade of gederfde winst, en niet voor schade die een medewerker onder leiding en toezicht van de opdrachtgever veroorzaakt.",
+   "Deze beperkingen gelden niet bij opzet of bewuste roekeloosheid van Q4S."]),
+ ("6. Geheimhouding en privacy", ["Partijen houden vertrouwelijke informatie van elkaar geheim. Persoonsgegevens verwerkt Q4S volgens de AVG en ons <a href=\"../privacy/\">privacybeleid</a>."]),
+ ("7. Gebruik van de website", ["De informatie op q4s.nl is met zorg samengesteld, maar kan onvolledig of verouderd zijn. Vacatures zijn onder voorbehoud en kunnen zonder bericht vervallen.",
+   "Teksten, foto's, logo's en vormgeving op deze website zijn eigendom van Q4S of haar licentiegevers en mogen niet zonder toestemming worden overgenomen.",
+   "Je mag via de formulieren geen onjuiste gegevens of gegevens van anderen insturen zonder hun toestemming."]),
+ ("8. Toepasselijk recht", ["Op deze voorwaarden en alle overeenkomsten is Nederlands recht van toepassing. Geschillen worden voorgelegd aan de bevoegde rechter in het arrondissement Rotterdam.",
+   f"Vragen over deze voorwaarden? Mail naar <a href=\"mailto:info@q4s.nl\">info@q4s.nl</a>. Laatst bijgewerkt: {UPDATED}."]),
+]),
+}
+
+
+def legal_page(key: str) -> str:
+    title, desc, secs = LEGAL[key]
+    toc = "".join(f'<li><a href="#s{i}">{esc(h)}</a></li>' for i, (h, _) in enumerate(secs))
+    body_secs = "".join(f'<section id="s{i}"><h2>{esc(h)}</h2>' + "".join(
+        p if p.startswith("<table") else f"<p>{p}</p>" for p in ps) + "</section>" for i, (h, ps) in enumerate(secs))
+    body = f"""
+<header class="lg-h"><div class="w"><span class="mono">Juridisch</span><h1>{esc(title)}</h1><p>{esc(desc)}</p><p class="lg-u">Laatst bijgewerkt: {UPDATED}</p></div></header>
+<section class="oo lg"><div class="w lg-g">
+  <div class="lg-toc" role="navigation" aria-label="Inhoud"><span class="mono">Inhoud</span><ol>{toc}</ol>
+    <div class="lg-x">{"".join(f'<a href="{link(k + "/", 1)}"{" aria-current=page" if k == key else ""}>{esc(LEGAL[k][0])}</a>' for k in LEGAL)}</div></div>
+  <div class="prose lg-b">{body_secs}</div>
+</div></section>
+"""
+    return doc(depth=1, title=f"{title} | Q4S", description=desc, body=body)
+
+
 def pages() -> dict[str, str]:
     """pad -> html. Eén bron voor build.py en check.py."""
     out = {"index.html": home(), "vacatures/index.html": vacancies_page(),
@@ -1561,6 +1649,8 @@ def pages() -> dict[str, str]:
            "nieuws/index.html": news_page(),
            "contact/index.html": contact_page(),
            "cv-uploaden/index.html": upload_page()}
+    for k in LEGAL:
+        out[k + "/index.html"] = legal_page(k)
     for article in NL["news"]["articles"]:
         out["nieuws/" + article["id"] + "/index.html"] = article_page(article)
     for vacancy in VAC:
@@ -2183,6 +2273,36 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .sticky>.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
 .sticky:hover>.ph img{transform:scale(1.04)}
 .sticky .tx{align-self:center}
+/* Juridische pagina's */
+.lg-h{padding:clamp(130px,14vw,190px) 0 clamp(40px,5vw,64px);border-bottom:1px solid var(--line)}
+.lg-h .mono{display:block;color:var(--o);margin-bottom:16px}
+.lg-h h1{font-size:clamp(40px,5vw,72px);letter-spacing:-.04em}
+.lg-h p{color:var(--g);max-width:60ch;margin-top:16px;font-size:clamp(17px,1.3vw,19px)}
+.lg-h .lg-u{font-size:14px;margin-top:10px}
+.lg-g{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:clamp(32px,6vw,96px);align-items:start}
+.lg-toc{position:sticky;top:110px}
+.lg-toc .mono{display:block;color:var(--g);margin-bottom:14px}
+.lg-toc ol{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.lg-toc li a{display:block;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--g);transition:color .2s,padding .3s}
+.lg-toc li a:hover{color:var(--ink);padding-left:6px}
+.lg-x{display:grid;gap:8px;margin-top:28px;font-size:14px;font-weight:600}
+.lg-x a[aria-current]{color:var(--o)}
+.lg-b section{scroll-margin-top:110px;padding:0 0 8px}
+.oo.lg{padding-top:clamp(48px,6vw,80px)}
+.lg-b section+section h2{border-top:1px solid var(--line);padding-top:40px}
+.lg-b h2{margin-top:40px}
+.lg-b section:first-child h2{margin-top:0}
+.lg-b p{font-size:17px;line-height:1.7;color:#3a3a3c}
+.lg-b a{color:var(--o);text-decoration:underline;text-underline-offset:3px}
+.lg-t{width:100%;border-collapse:collapse;margin-top:22px;font-size:15px}
+.lg-t th{text-align:left;font:500 12px/1.2 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--g);padding:0 12px 12px 0;border-bottom:2px solid var(--ink)}
+.lg-t td{padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.lg-t td:first-child{font-weight:600}
+.ft-legal{display:flex;gap:22px;flex-wrap:wrap}
+.ft-legal a{color:rgba(255,255,255,.6);transition:color .2s}.ft-legal a:hover{color:#fff}
+.cmap-ok{width:100%;height:100%;min-height:inherit;display:grid;place-content:center;gap:6px;text-align:center;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M40 0H0v40' fill='none' stroke='%23e4e4e2'/%3E%3C/svg%3E");border:0;cursor:pointer;font:inherit;color:var(--ink)}
+.cmap-ok b{font-size:17px}.cmap-ok small{color:var(--g)}.cmap-ok:hover b{color:var(--o)}
+@media (max-width:860px){.lg-g{grid-template-columns:minmax(0,1fr)}.lg-toc{position:static}.lg-t{display:block;overflow-x:auto}}
 /* NDT */
 .gcode{display:inline-block;font:600 clamp(30px,2.6vw,40px)/1 Geist,system-ui,sans-serif;letter-spacing:-.04em;color:var(--o);margin-bottom:18px}
 .ck{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
@@ -2611,6 +2731,10 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
   f.querySelector("[data-name]").textContent=val("voornaam")?", "+val("voornaam"):"";
   f.classList.add("sent");f.querySelector(".wz-done").hidden=false;const n=f.querySelector(".note");if(n)n.hidden=false;f.scrollIntoView({block:"start",behavior:"smooth"})});
  show(0,1);})();
+
+// Google Maps pas laden na klik (cookies van Google), keuze onthouden
+document.querySelectorAll("[data-map]").forEach(m=>{const go=()=>{m.innerHTML=`<iframe src="${m.dataset.map}" title="Kaart: Q4S, Driemanssteeweg 412, Rotterdam" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;try{localStorage.q4sMap=1}catch(e){}};
+ if(localStorage.q4sMap)go();else m.querySelector("button").addEventListener("click",e=>{if(!e.target.closest("a"))go()})});
 
 // Regel 10: formulieren versturen niets in de preview
 document.querySelectorAll("form[data-preview]:not(#wz)").forEach(f=>{
