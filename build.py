@@ -571,7 +571,7 @@ def num_rows(items, depth: int = 0, photos=None, story: bool = False) -> str:
                    f'alt="{esc(photos[i][1])}" loading="lazy"></div>')
         out.append(f'<div class="nrow"><div class="n">{esc(number)}</div>'
                    f'<div><h3>{esc(title)}</h3><p>{esc(text)}</p>{extra}</div>{pic}</div>')
-    attr = " data-story" if story else ""
+    attr = ' data-story="swipe"' if story else ""
     return f'<div class="nrows"{attr}>{"".join(out)}</div>'
 
 
@@ -671,7 +671,7 @@ HERO_AND_REST
     <div><p>Van werving tot detachering en complete projectuitvoering. Jij krijgt een shortlist van gescreende vakmensen, wij doen de rest.</p>
       </div>
   </div>
-  <div class="steps" data-story>
+  <div class="steps">
     <div class="step"><div class="n">Aanvraag</div><h3>Je vertelt wat je zoekt</h3><p>Functie, certificaten, locatie en looptijd. E&eacute;n gesprek is genoeg.</p></div>
     <div class="step"><div class="n">Shortlist</div><h3>Wij leveren kandidaten</h3><p>Gescreend op vakkennis, ervaring en referenties uit ons eigen netwerk.</p></div>
     <div class="step"><div class="n">Op locatie</div><h3>Je specialist start</h3><p>Contract, planning en verloning regelen wij. Jij focust op je project.</p></div>
@@ -689,7 +689,7 @@ HERO_AND_REST
 </div></section>
 
 <section style="padding-top:0"><div class="w">
-  <div class="trust" data-story>
+  <div class="trust">
     <div><b data-n="10">10+</b><span>jaar ervaring</span></div>
     <div><b data-n="800">800+</b><span>plaatsingen</span></div>
     <div><b data-n="150">150+</b><span>opdrachtgevers</span></div>
@@ -979,17 +979,17 @@ def services_page() -> str:
 
 <section class="oo"><div class="w">
   <div class="oh"><span class="mono">Wat we doen</span><h2>{esc(NL["home"]["services"]["title"])}</h2><p class="oh-p">{esc(s["intro"])}</p></div>
-  <div class="gg g2" data-story>{svc}</div>
+  <div class="gg g2" data-story="swipe">{svc}</div>
 </div></section>
 
 <section class="oo soft"><div class="w">
   <div class="oh"><span class="mono">Waarom Q4S</span><h2>{esc(why["title"])}</h2><p class="oh-p">{esc(why["body"])}</p></div>
-  <div class="gl g4" data-story>{whys}</div>
+  <div class="gl g4">{whys}</div>
 </div></section>
 
 <section class="oo"><div class="w">
   <div class="oh"><span class="mono">Sectoren</span><h2>{esc(sectors["title"])}</h2><p class="oh-p">Onze mensen werken in de sectoren waar techniek, veiligheid en planning samenkomen.</p></div>
-  <div class="gl g3" data-story>{secs}</div>
+  <div class="gl g3">{secs}</div>
 </div></section>
 
 {gjil_block(1)}
@@ -1027,7 +1027,7 @@ def ndt_page() -> str:
 
 <section class="oo"><div class="w">
   <div class="oh"><span class="mono">Inspectie zonder schade</span><h2>{esc(n["methods"]["title"])}</h2><p class="oh-p">{esc(n["intro"])}</p></div>
-  <div class="gg g3" data-story>{methods}</div>
+  <div class="gg g3" data-story="swipe">{methods}</div>
 </div></section>
 
 <section class="oo soft"><div class="w">
@@ -1109,7 +1109,7 @@ def approach_page() -> str:
     <h2>{esc(NL["uploadCv"]["employer"]["why"]["title"])}</h2>
     <div><p>{esc(NL["uploadCv"]["employer"]["intro"])}</p></div>
   </div>
-  <div class="mt">{big_list(NL["uploadCv"]["employer"]["why"]["items"], story=True)}</div>
+  <div class="mt">{big_list(NL["uploadCv"]["employer"]["why"]["items"])}</div>
   </div>
 </section>
 
@@ -1148,7 +1148,7 @@ def team_grid() -> str:
                       f'<a class="tel" href="tel:+{esc(member["whatsapp"])}" aria-label="Bel {esc(member["name"])}">{TEL_SVG}Bel</a></div>')
         cards.append(f'<div class="p">{photo}<h3>{esc(member["name"])}</h3>'
                      f'<span class="rl">{esc(member["role"])}</span>{links}</div>')
-    return f'<div class="pgrid" data-story>{"".join(cards)}</div>'
+    return f'<div class="pgrid" data-story="swipe">{"".join(cards)}</div>'
 
 
 # --------------------------------------------------------------------------
@@ -1537,7 +1537,7 @@ def upload_page() -> str:
 
 <section class="oo soft"><div class="w">
   <div class="oh"><span class="mono">Waarom Q4S</span><h2>{esc(u["why"]["title"])}</h2></div>
-  <div class="gl g4" data-story>{why_c}</div>
+  <div class="gl g4">{why_c}</div>
 </div></section>
 
 {gjil_block(1)}
@@ -2644,6 +2644,51 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .quote{font-size:clamp(22px,2.4vw,34px);font-weight:600;letter-spacing:-.025em;line-height:1.3;max-width:28ch}
 .quote cite{display:block;font-style:normal;font-size:14px;font-weight:400;color:var(--g);margin-top:20px;letter-spacing:0}
 .dark .quote cite{color:rgba(255,255,255,.6)}
+
+/* MOBIEL: rustiger typografie, afwisseling slider/stapel, niets over de tekst */
+@media (max-width:1023px){.fc{display:none}}
+@media (max-width:760px){
+ body{font-size:16px}
+ .hero h1{font-size:clamp(34px,10vw,40px)}
+ .phero h1{font-size:clamp(30px,9vw,36px)}
+ body h2:not(.sr){font-size:clamp(24px,7vw,28px);max-width:none}
+ .vh h1{font-size:clamp(28px,8.4vw,34px)}
+ .oh-p,.story-tx p,.leadtx,.hero p.sub,.phero .sub,.prose p,.lg-b p,.oo-mv p,.vd-q,.ft-news p{font-size:15.5px;line-height:1.6}
+ .gc h3,.gl h3,.ac h3,.vc h3{font-size:19px}
+ .gc p,.gl p,.ac p,.vc p,.tl p{font-size:15px}
+ .oo,.kvs{padding:56px 0}
+ .oh{margin-bottom:28px}
+ .oo-stats dt{font-size:34px}
+ /* vacaturelijst compact */
+ .vc{padding:20px;gap:16px}.vc p{display:none}.vc-go i{width:38px;height:38px}
+ /* gestapelde secties */
+ .trust{grid-template-columns:1fr 1fr}.trust div{padding:22px 16px}.trust div+div{border-top:0}
+ .trust div:nth-child(n+3){border-top:1px solid var(--line)}.trust div:nth-child(even){border-left:1px solid var(--line)}
+ .trust b{font-size:34px}
+ .gl.g3{grid-template-columns:1fr 1fr;gap:22px 16px}.gl>div{padding-top:14px}
+ /* handmatige slider: stippen eronder i.p.v. balkjes */
+ .gg.st>.gc,.gg.st>.ac{border:1px solid var(--line)!important}
+ .tm .pgrid.st{justify-content:flex-start}
+ .segs.dots{justify-content:center;gap:8px;margin:18px 0 0}
+ .segs.dots i{flex:0 0 7px;height:7px;border-radius:50%;transition:background .3s,flex-basis .3s}
+ .segs.dots i:before{display:none}
+ .segs.dots i.on{background:var(--o);flex-basis:22px;border-radius:4px}
+ .dark .segs.dots i{background:rgba(255,255,255,.3)}.dark .segs.dots i.on{background:var(--o)}
+ /* logo-slider kleiner */
+ .logos{padding:18px 0}.track{zoom:.6}
+ /* footer */
+ .ft-news{padding:44px 0;gap:22px}
+ .ft{gap:34px 20px;padding-top:40px}
+ .ft-contact{order:-1}.ft-brand{order:9;display:flex;flex-direction:column;align-items:flex-start;padding-top:26px;border-top:1px solid rgba(255,255,255,.1)}
+ .ft>div:nth-child(2){grid-row:span 2}
+ .ft-contact .big{display:flex;justify-content:space-between;align-items:center;padding:15px 16px;border:1px solid rgba(255,255,255,.18);margin-bottom:8px;font-size:17px}
+ .ft-contact .big:after{content:"\2192";color:var(--o)}
+ .ft h3{margin-bottom:14px}.ft ul{gap:12px}
+ .ft-logo{height:40px;margin-bottom:12px}.ft .tg{font-size:16px;margin-bottom:18px}.ft-cert img{height:30px}
+ .ft-bot{flex-direction:column;align-items:flex-start;gap:14px;margin-top:36px}
+ .ft-legal{gap:10px 18px}
+}
+@media (max-width:560px){.ft{grid-template-columns:1fr 1fr}}
 """
 
 # --------------------------------------------------------------------------
@@ -2732,13 +2777,15 @@ const VACT=__VACT__;
  document.querySelectorAll("[data-story]").forEach(tr=>{
   const sl=[...tr.children].filter(e=>!e.hidden),segs=document.createElement("div");segs.className="segs";
   if(!sl.length)return;
-  segs.innerHTML=sl.map(()=>"<i></i>").join("");tr.before(segs);
+  const sw=tr.dataset.story==="swipe";
+  segs.innerHTML=sl.map(()=>"<i></i>").join("");if(sw){segs.classList.add("dots");tr.after(segs)}else tr.before(segs);
   const box=tr.parentElement,bars=[...segs.children];if(tr.dataset.t)segs.style.setProperty("--t",tr.dataset.t);
   let cur=-1;
   const set=k=>{if(k===cur)return;cur=k;bars.forEach((b,j)=>{b.className=j<k?"done":""});
-    void bars[k].offsetWidth;if(!still)bars[k].className="on";sl.forEach((s,j)=>s.classList.toggle("act",j===k))};
+    void bars[k].offsetWidth;if(!still||sw)bars[k].className="on";sl.forEach((s,j)=>s.classList.toggle("act",j===k))};
   const go=k=>{k=(k+sl.length)%sl.length;tr.scrollTo({left:sl[k].offsetLeft-tr.offsetLeft-parseFloat(getComputedStyle(tr).paddingLeft||0),behavior:"smooth"});set(k)};
-  bars.forEach((b,k)=>b.addEventListener("animationend",()=>{if(k===cur&&mq.matches)go(k+1)}));
+  bars.forEach((b,k)=>b.addEventListener("animationend",()=>{if(k===cur&&mq.matches&&!sw)go(k+1)}));
+  if(sw)bars.forEach((b,k)=>b.addEventListener("click",()=>go(k)));
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(sl.indexOf(e.target))}),{root:tr,threshold:.6});
   const on=()=>{tr.classList.toggle("st",mq.matches);if(mq.matches){sl.forEach(s=>io.observe(s));if(cur<0)set(0)}else io.disconnect()};
   mq.addEventListener("change",on);on();

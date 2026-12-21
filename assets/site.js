@@ -81,13 +81,15 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
  document.querySelectorAll("[data-story]").forEach(tr=>{
   const sl=[...tr.children].filter(e=>!e.hidden),segs=document.createElement("div");segs.className="segs";
   if(!sl.length)return;
-  segs.innerHTML=sl.map(()=>"<i></i>").join("");tr.before(segs);
+  const sw=tr.dataset.story==="swipe";
+  segs.innerHTML=sl.map(()=>"<i></i>").join("");if(sw){segs.classList.add("dots");tr.after(segs)}else tr.before(segs);
   const box=tr.parentElement,bars=[...segs.children];if(tr.dataset.t)segs.style.setProperty("--t",tr.dataset.t);
   let cur=-1;
   const set=k=>{if(k===cur)return;cur=k;bars.forEach((b,j)=>{b.className=j<k?"done":""});
-    void bars[k].offsetWidth;if(!still)bars[k].className="on";sl.forEach((s,j)=>s.classList.toggle("act",j===k))};
+    void bars[k].offsetWidth;if(!still||sw)bars[k].className="on";sl.forEach((s,j)=>s.classList.toggle("act",j===k))};
   const go=k=>{k=(k+sl.length)%sl.length;tr.scrollTo({left:sl[k].offsetLeft-tr.offsetLeft-parseFloat(getComputedStyle(tr).paddingLeft||0),behavior:"smooth"});set(k)};
-  bars.forEach((b,k)=>b.addEventListener("animationend",()=>{if(k===cur&&mq.matches)go(k+1)}));
+  bars.forEach((b,k)=>b.addEventListener("animationend",()=>{if(k===cur&&mq.matches&&!sw)go(k+1)}));
+  if(sw)bars.forEach((b,k)=>b.addEventListener("click",()=>go(k)));
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(sl.indexOf(e.target))}),{root:tr,threshold:.6});
   const on=()=>{tr.classList.toggle("st",mq.matches);if(mq.matches){sl.forEach(s=>io.observe(s));if(cur<0)set(0)}else io.disconnect()};
   mq.addEventListener("change",on);on();
