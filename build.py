@@ -495,8 +495,8 @@ def gjil_block(depth: int, anchor: str = "") -> str:
     <p>Of je nu je volgende project zoekt of een specialist nodig hebt: Gjil kent de vakmensen, de opdrachtgevers en de sector. Geen callcenter, gewoon direct.</p>
     <div class="gj-who"><b>{esc(GJIL["name"])}</b><span>{esc(GJIL["role"])}</span></div>
     <div class="gj-btns">
-      <a class="btn o" href="https://wa.me/{esc(GJIL["whatsapp"])}">WhatsApp Gjil <span class="arr">&rarr;</span></a>
-      <a class="btn k" href="tel:+{esc(GJIL["whatsapp"])}">Bel {esc(GJIL["phone"])}</a>
+      <a class="btn o" href="https://wa.me/{esc(GJIL["whatsapp"])}" target="_blank" rel="noopener">{WA_SVG}WhatsApp Gjil</a>
+      <a class="btn k" href="tel:+{esc(GJIL["whatsapp"])}">{TEL_SVG}Bel {esc(GJIL["phone"])}</a>
       <a class="btn l" href="mailto:{esc(GJIL["email"])}">{esc(GJIL["email"])}</a>
     </div>
   </div>
@@ -2357,6 +2357,7 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .lg-t td{padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .lg-t td:first-child{font-weight:600}
 .ft-legal{display:flex;gap:22px;flex-wrap:wrap}
+.gj-btns .btn svg{width:18px;height:18px;flex:none}
 .ft-legal a{color:rgba(255,255,255,.6);transition:color .2s}.ft-legal a:hover{color:#fff}
 .cmap-ok{width:100%;height:100%;min-height:inherit;display:grid;place-content:center;gap:6px;text-align:center;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M40 0H0v40' fill='none' stroke='%23e4e4e2'/%3E%3C/svg%3E");border:0;cursor:pointer;font:inherit;color:var(--ink)}
 .cmap-ok b{font-size:17px}.cmap-ok small{color:var(--g)}.cmap-ok:hover b{color:var(--o)}
