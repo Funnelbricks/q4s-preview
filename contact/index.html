@@ -29,7 +29,7 @@
 <section class="cmain"><div class="w cgrid">
   <div class="cform">
     <h2>Stuur ons een bericht</h2>
-    <form class="form" data-preview>
+    <form class="form" data-preview data-api="contact" data-ok="Bedankt, je bericht is verstuurd. We nemen zo snel mogelijk contact met je op.">
       <div class="f"><label for="f-naam">Naam</label><input id="f-naam" name="naam" type="text" required></div>
       <div class="f"><label for="f-email">E-mailadres</label><input id="f-email" name="email" type="email" required></div>
       <div class="f"><label for="f-telefoon">Telefoonnummer (optioneel)</label><input id="f-telefoon" name="telefoon" type="tel"></div>
@@ -37,7 +37,7 @@
       <div class="f full"><label for="f-onderwerp">Onderwerp</label><select id="f-onderwerp" name="onderwerp" required><option>Ik zoek talent</option><option>Ik zoek een opdracht</option><option>Vraag over NDT</option><option>Overig</option></select></div>
       <div class="f full"><label for="f-bericht">Uw bericht</label><textarea id="f-bericht" name="bericht" required></textarea></div>
       <div class="ts"><div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-language="nl" data-theme="light"></div><p class="verify" hidden role="alert">Bevestig eerst dat u geen robot bent.</p></div><button class="btn o" type="submit">Verstuur bericht <span class="arr">&rarr;</span></button>
-      <div class="note" hidden role="status">Dit is een preview: er is niets verzonden. Gebruik het formulier op <a href="https://www.q4s.nl/nl/contact" target="_blank" rel="noopener">q4s.nl</a>.</div>
+      <div class="note" hidden role="status"></div>
     </form>
   </div>
   <aside class="cside">
@@ -67,7 +67,7 @@
       <h2>Nieuwe vacatures direct in je inbox.</h2>
       <p>Als eerste weten wanneer er een project in jouw vak opengaat. Geen spam, afmelden met één klik.</p>
     </div>
-    <form class="ft-form" data-preview>
+    <form class="ft-form" data-preview data-api="newsletter" data-ok="Gelukt! Je staat op de lijst.">
       <div class="ft-row">
         <label class="sr" for="ft-email">E-mailadres</label>
         <input id="ft-email" name="email" type="email" placeholder="jouw@email.nl" autocomplete="email" required>
@@ -78,7 +78,7 @@
         <label><input type="checkbox" name="nieuwsbrief"> Nieuwsbrief (maandelijks)</label>
       </div>
       <div class="ts"><div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-language="nl" data-theme="dark" data-appearance="interaction-only"></div><p class="verify" hidden role="alert">Bevestig eerst dat u geen robot bent.</p></div>
-      <div class="note" hidden role="status">Dit is een preview: er is niets verzonden. Gebruik het formulier op <a href="https://www.q4s.nl/nl/vacatures" target="_blank" rel="noopener">q4s.nl</a>.</div>
+      <div class="note" hidden role="status"></div>
     </form>
   </div>
   <div class="ft">

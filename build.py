@@ -11,6 +11,8 @@ zodat iedere pagina dezelfde kop, nav, zijknoppen, footer en scripts deelt.
 from __future__ import annotations
 
 import html
+import os
+import shutil
 import json
 import re
 from datetime import date
@@ -18,6 +20,11 @@ from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).parent
+# Q4S_OUT=<map>: live-build voor q4s.nl (echte Turnstile-sleutel, wel indexeren).
+OUT = Path(os.environ["Q4S_OUT"]) if os.environ.get("Q4S_OUT") else ROOT
+LIVE = OUT != ROOT
+ROBOTS_META = "" if LIVE else '<meta name="robots" content="noindex,nofollow">\n'
+ANALYTICS = '<script defer src="/_vercel/insights/script.js"></script>' if LIVE else ""
 PIMG = "pimg/"
 TEAM_URL = "https://www.q4s.nl/team/"
 LOGO = "https://www.q4s.nl/q4slogoOriginalNEW.jpg"
@@ -437,7 +444,7 @@ def footer(depth: int) -> str:
       <h2>Nieuwe vacatures direct in je inbox.</h2>
       <p>Als eerste weten wanneer er een project in jouw vak opengaat. Geen spam, afmelden met één klik.</p>
     </div>
-    <form class="ft-form" data-preview>
+    <form class="ft-form" data-preview data-api="newsletter" data-ok="Gelukt! Je staat op de lijst.">
       <div class="ft-row">
         <label class="sr" for="ft-email">E-mailadres</label>
         <input id="ft-email" name="email" type="email" placeholder="jouw@email.nl" autocomplete="email" required>
@@ -581,11 +588,9 @@ def link_rows(rows, story: bool = True) -> str:
             '<div class="vfloat" id="vfloat"></div>')
 
 
-def preview_note(live_path: str) -> str:
-    """Regel 10: formulieren versturen niets, maar tonen deze melding."""
-    return (f'<div class="note" hidden role="status">Dit is een preview: er is niets '
-            f'verzonden. Gebruik het formulier op <a href="{live_path}" target="_blank" '
-            f'rel="noopener">q4s.nl</a>.</div>')
+def preview_note(_live_path: str = "") -> str:
+    """Statusmelding onder elk formulier (gevuld door site.js na verzenden)."""
+    return '<div class="note" hidden role="status"></div>'
 
 
 # --------------------------------------------------------------------------
@@ -609,11 +614,10 @@ def doc(*, depth: int, title: str, description: str, body: str,
 <meta name="color-scheme" content="only light">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-<meta name="robots" content="noindex,nofollow">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+{ROBOTS_META}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{r}assets/site.css">
-{head_extra}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{head_extra}{ANALYTICS}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body{cls}>
 {nav(depth, active)}
@@ -1356,7 +1360,7 @@ MAP_EMBED = ("https://maps.google.com/maps?q=Driemanssteeweg+412,+3084+CB+Rotter
              "&amp;z=15&amp;hl=nl&amp;output=embed")
 # ponytail: Cloudflare's officiele test-sitekey (altijd geldig, op elk domein). Voor q4s.nl
 # een echte sitekey + secret uit het Cloudflare-dashboard; de server moet het token verifieren.
-TURNSTILE_KEY = "1x00000000000000000000AA"
+TURNSTILE_KEY = "0x4AAAAAAD_BIo7urtmRIXaY" if LIVE else "1x00000000000000000000AA"  # publieke sitekey
 
 
 def field(name: str, label: str, *, kind: str = "text", required: bool = True,
@@ -1402,7 +1406,7 @@ def contact_page() -> str:
 <section class="cmain"><div class="w cgrid">
   <div class="cform">
     <h2>{esc(f["title"])}</h2>
-    <form class="form" data-preview>
+    <form class="form" data-preview data-api="contact" data-ok="Bedankt, je bericht is verstuurd. We nemen zo snel mogelijk contact met je op.">
       {field("naam", f["name"])}
       {field("email", f["email"], kind="email")}
       {field("telefoon", "Telefoonnummer (optioneel)", kind="tel", required=False)}
@@ -1470,7 +1474,7 @@ def upload_page() -> str:
 
   <div data-pane>
     <div class="oh"><span class="mono">In twee korte stappen</span><h2>{esc(u["candidateTitle"])}</h2><p class="oh-p">Duurt een paar minuten. Hoe beter we je kennen, hoe beter de opdracht die we voor je vinden.</p></div>
-    <form class="wz" id="wz" data-preview novalidate>
+    <form class="wz" id="wz" data-preview data-api="submit-cv" novalidate>
       <ol class="wz-prog">{prog}</ol>
       <div class="wz-bar"><i></i></div>
 
@@ -1517,7 +1521,7 @@ def upload_page() -> str:
 
   <div data-pane id="opdrachtgever" hidden>
     <div class="oh"><span class="mono">Voor opdrachtgevers</span><h2>{esc(e["title"])}</h2><p class="oh-p">{esc(e["intro"])}</p></div>
-    <form class="form" data-preview>
+    <form class="form" data-preview data-api="submit-assignment" data-ok="Bedankt, uw aanvraag is ontvangen. We nemen zo snel mogelijk contact met u op.">
       {field("og-voornaam", ef["firstName"])}
       {field("og-achternaam", ef["lastName"])}
       {field("og-bedrijf", ef["company"])}
@@ -1669,20 +1673,24 @@ def page_paths() -> list[str]:
 # assets
 # --------------------------------------------------------------------------
 def write_assets() -> None:
-    (ROOT / "assets").mkdir(exist_ok=True)
-    (ROOT / "assets/site.css").write_text(SHARED_CSS, "utf8", newline="\n")
+    (OUT / "assets").mkdir(parents=True, exist_ok=True)
+    (OUT / "assets/site.css").write_text(SHARED_CSS, "utf8", newline="\n")
     js = SHARED_JS.replace("__VACT__", json.dumps(
         {v["slug"]: v["title"] for v in VAC}, ensure_ascii=False))
-    (ROOT / "assets/site.js").write_text(js, "utf8", newline="\n")
+    (OUT / "assets/site.js").write_text(js, "utf8", newline="\n")
 
 
 def main() -> None:
     _check_photos()
     write_assets()
     for path, markup in pages().items():
-        target = ROOT / path
+        target = OUT / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(markup, "utf8", newline="\n")
+    if LIVE:  # statische bestanden mee; robots.txt van de preview (Disallow) juist niet
+        for d in ("pimg", "media"):
+            shutil.copytree(ROOT / d, OUT / d, dirs_exist_ok=True)
+        shutil.copy2(ROOT / "hero.jpg", OUT / "hero.jpg")
     print(f"ok {len(pages())} pagina's + assets/site.css + assets/site.js")
 
 
@@ -2583,6 +2591,7 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .note{grid-column:1/-1;border-left:3px solid var(--o);background:var(--soft);padding:15px 18px;font-size:15px}
 .note a{text-decoration:underline;font-weight:600}
 .note[hidden]{display:none}
+.note.err{border-left-color:#d93025}
 .prefill{border-left:3px solid var(--o);padding:13px 16px;background:var(--soft);font-size:15px}
 .prefill b{font-weight:600}
 .form .prefill{grid-column:1/-1}
@@ -2858,8 +2867,10 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
  f.querySelectorAll("select").forEach(s=>s.required=true);
  f.addEventListener("submit",e=>{e.preventDefault();if(!ok())return;
   const ts=f.querySelector(".cf-turnstile");if(ts&&window.turnstile&&!turnstile.getResponse(ts))return;
+  const b=f.querySelector("button[type=submit]");b.disabled=true;
+  q4sSend(f).then(ok=>{b.disabled=false;if(!ok)return;
   f.querySelector("[data-name]").textContent=val("voornaam")?", "+val("voornaam"):"";
-  f.classList.add("sent");f.querySelector(".wz-done").hidden=false;const n=f.querySelector(".note");if(n)n.hidden=false;f.scrollIntoView({block:"start",behavior:"smooth"})});
+  f.classList.add("sent");f.querySelector(".wz-done").hidden=false;f.scrollIntoView({block:"start",behavior:"smooth"})})});
  show(0,1);})();
 
 // Bestand kiezen: nette dropzone (klik of sleep), toont gekozen bestand
@@ -2878,14 +2889,29 @@ document.querySelectorAll(".drop").forEach(d=>{const fi=d.querySelector("input")
 document.querySelectorAll("[data-map]").forEach(m=>{const go=()=>{m.innerHTML=`<iframe src="${m.dataset.map}" title="Kaart: Q4S, Driemanssteeweg 412, Rotterdam" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;try{localStorage.q4sMap=1}catch(e){}};
  if(localStorage.q4sMap)go();else m.querySelector("button").addEventListener("click",e=>{if(!e.target.closest("a"))go()})});
 
-// Regel 10: formulieren versturen niets in de preview
-document.querySelectorAll("form[data-preview]:not(#wz)").forEach(f=>{
- f.addEventListener("submit",e=>{e.preventDefault();
+// Formulieren -> API-routes van q4s.nl (zelfde domein). Veldnamen omzetten.
+const Q4S_MAP={"submit-cv":{voornaam:"firstName",achternaam:"lastName",telefoon:"phone",woonplaats:"location",beschikbaarheid:"availability",bericht:"message",vacature:"vacancySlug"},
+ "submit-assignment":{"og-voornaam":"firstName","og-achternaam":"lastName","og-bedrijf":"company","og-email":"email","og-telefoon":"phone","og-sector":"sector","og-aanvraag":"request","og-bestand":"file"},
+ contact:{naam:"name",onderwerp:"subject",bericht:"message"},newsletter:{nieuwsbrief:"newsletter"}};
+async function q4sSend(f){const api=f.dataset.api,map=Q4S_MAP[api]||{},n=f.querySelector(".note");
+ const ts=f.querySelector(".cf-turnstile"),tok=ts&&window.turnstile?turnstile.getResponse(ts):"";
+ const fd=new FormData();for(const [k,v] of new FormData(f)){if(v instanceof File&&!v.size)continue;fd.append(map[k]||k,v)}
+ fd.set("turnstileToken",tok||"");
+ if(api==="submit-cv"){fd.set("discipline","Niet opgegeven");const li=fd.get("linkedin");if(li)fd.set("message",(fd.get("message")||"")+"\n\nLinkedIn: "+li)}
+ if(api==="contact"){const x=[["Telefoon",fd.get("telefoon")],["Bedrijf",fd.get("bedrijf")]].filter(r=>r[1]).map(r=>r.join(": ")).join("\n");if(x)fd.set("message",fd.get("message")+"\n\n"+x)}
+ const json=api==="contact"||api==="newsletter";let ok=false;
+ try{const o=Object.fromEntries(fd);if(api==="newsletter"){o.alerts=!!f.querySelector("[name=alerts]:checked");o.newsletter=!!f.querySelector("[name=nieuwsbrief]:checked")}
+  const r=await fetch("/api/"+api+"/",{method:"POST",body:json?JSON.stringify(o):fd,headers:json?{"Content-Type":"application/json"}:{}});ok=r.ok}catch(e){}
+ if(ts&&window.turnstile)try{turnstile.reset(ts)}catch(e){}
+ if(n){n.hidden=!(f.dataset.ok||!ok);n.classList.toggle("err",!ok);n.textContent=ok?(f.dataset.ok||""):"Versturen lukte niet. Probeer het opnieuw of mail naar info@q4s.nl.";if(!n.hidden)n.scrollIntoView({block:"center",behavior:"smooth"})}
+ return ok}
+document.querySelectorAll("form[data-api]:not(#wz)").forEach(f=>{
+ f.addEventListener("submit",async e=>{e.preventDefault();const n=f.querySelector(".note");
+  if(f.classList.contains("ft-form")&&!f.querySelector("[name=alerts]:checked,[name=nieuwsbrief]:checked")){n.hidden=false;n.classList.add("err");n.textContent="Kies vacature-alerts of de nieuwsbrief.";return}
   const ts=f.querySelector(".cf-turnstile"),v=f.querySelector(".verify");
   if(ts&&window.turnstile&&!turnstile.getResponse(ts)){if(v)v.hidden=false;return}
-  if(v)v.hidden=true;
-  const n=f.querySelector(".note");if(!n)return;
-  n.hidden=false;n.scrollIntoView({block:"center",behavior:"smooth"})});
+  if(v)v.hidden=true;const b=f.querySelector("button[type=submit]");b.disabled=true;
+  if(await q4sSend(f))f.reset();b.disabled=false});
 });
 """
 

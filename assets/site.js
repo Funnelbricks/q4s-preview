@@ -159,8 +159,10 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
  f.querySelectorAll("select").forEach(s=>s.required=true);
  f.addEventListener("submit",e=>{e.preventDefault();if(!ok())return;
   const ts=f.querySelector(".cf-turnstile");if(ts&&window.turnstile&&!turnstile.getResponse(ts))return;
+  const b=f.querySelector("button[type=submit]");b.disabled=true;
+  q4sSend(f).then(ok=>{b.disabled=false;if(!ok)return;
   f.querySelector("[data-name]").textContent=val("voornaam")?", "+val("voornaam"):"";
-  f.classList.add("sent");f.querySelector(".wz-done").hidden=false;const n=f.querySelector(".note");if(n)n.hidden=false;f.scrollIntoView({block:"start",behavior:"smooth"})});
+  f.classList.add("sent");f.querySelector(".wz-done").hidden=false;f.scrollIntoView({block:"start",behavior:"smooth"})})});
  show(0,1);})();
 
 // Bestand kiezen: nette dropzone (klik of sleep), toont gekozen bestand
@@ -179,12 +181,27 @@ document.querySelectorAll(".drop").forEach(d=>{const fi=d.querySelector("input")
 document.querySelectorAll("[data-map]").forEach(m=>{const go=()=>{m.innerHTML=`<iframe src="${m.dataset.map}" title="Kaart: Q4S, Driemanssteeweg 412, Rotterdam" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;try{localStorage.q4sMap=1}catch(e){}};
  if(localStorage.q4sMap)go();else m.querySelector("button").addEventListener("click",e=>{if(!e.target.closest("a"))go()})});
 
-// Regel 10: formulieren versturen niets in de preview
-document.querySelectorAll("form[data-preview]:not(#wz)").forEach(f=>{
- f.addEventListener("submit",e=>{e.preventDefault();
+// Formulieren -> API-routes van q4s.nl (zelfde domein). Veldnamen omzetten.
+const Q4S_MAP={"submit-cv":{voornaam:"firstName",achternaam:"lastName",telefoon:"phone",woonplaats:"location",beschikbaarheid:"availability",bericht:"message",vacature:"vacancySlug"},
+ "submit-assignment":{"og-voornaam":"firstName","og-achternaam":"lastName","og-bedrijf":"company","og-email":"email","og-telefoon":"phone","og-sector":"sector","og-aanvraag":"request","og-bestand":"file"},
+ contact:{naam:"name",onderwerp:"subject",bericht:"message"},newsletter:{nieuwsbrief:"newsletter"}};
+async function q4sSend(f){const api=f.dataset.api,map=Q4S_MAP[api]||{},n=f.querySelector(".note");
+ const ts=f.querySelector(".cf-turnstile"),tok=ts&&window.turnstile?turnstile.getResponse(ts):"";
+ const fd=new FormData();for(const [k,v] of new FormData(f)){if(v instanceof File&&!v.size)continue;fd.append(map[k]||k,v)}
+ fd.set("turnstileToken",tok||"");
+ if(api==="submit-cv"){fd.set("discipline","Niet opgegeven");const li=fd.get("linkedin");if(li)fd.set("message",(fd.get("message")||"")+"\n\nLinkedIn: "+li)}
+ if(api==="contact"){const x=[["Telefoon",fd.get("telefoon")],["Bedrijf",fd.get("bedrijf")]].filter(r=>r[1]).map(r=>r.join(": ")).join("\n");if(x)fd.set("message",fd.get("message")+"\n\n"+x)}
+ const json=api==="contact"||api==="newsletter";let ok=false;
+ try{const o=Object.fromEntries(fd);if(api==="newsletter"){o.alerts=!!f.querySelector("[name=alerts]:checked");o.newsletter=!!f.querySelector("[name=nieuwsbrief]:checked")}
+  const r=await fetch("/api/"+api+"/",{method:"POST",body:json?JSON.stringify(o):fd,headers:json?{"Content-Type":"application/json"}:{}});ok=r.ok}catch(e){}
+ if(ts&&window.turnstile)try{turnstile.reset(ts)}catch(e){}
+ if(n){n.hidden=!(f.dataset.ok||!ok);n.classList.toggle("err",!ok);n.textContent=ok?(f.dataset.ok||""):"Versturen lukte niet. Probeer het opnieuw of mail naar info@q4s.nl.";if(!n.hidden)n.scrollIntoView({block:"center",behavior:"smooth"})}
+ return ok}
+document.querySelectorAll("form[data-api]:not(#wz)").forEach(f=>{
+ f.addEventListener("submit",async e=>{e.preventDefault();const n=f.querySelector(".note");
+  if(f.classList.contains("ft-form")&&!f.querySelector("[name=alerts]:checked,[name=nieuwsbrief]:checked")){n.hidden=false;n.classList.add("err");n.textContent="Kies vacature-alerts of de nieuwsbrief.";return}
   const ts=f.querySelector(".cf-turnstile"),v=f.querySelector(".verify");
   if(ts&&window.turnstile&&!turnstile.getResponse(ts)){if(v)v.hidden=false;return}
-  if(v)v.hidden=true;
-  const n=f.querySelector(".note");if(!n)return;
-  n.hidden=false;n.scrollIntoView({block:"center",behavior:"smooth"})});
+  if(v)v.hidden=true;const b=f.querySelector("button[type=submit]");b.disabled=true;
+  if(await q4sSend(f))f.reset();b.disabled=false});
 });

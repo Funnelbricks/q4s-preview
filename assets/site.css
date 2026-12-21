@@ -889,6 +889,7 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .note{grid-column:1/-1;border-left:3px solid var(--o);background:var(--soft);padding:15px 18px;font-size:15px}
 .note a{text-decoration:underline;font-weight:600}
 .note[hidden]{display:none}
+.note.err{border-left-color:#d93025}
 .prefill{border-left:3px solid var(--o);padding:13px 16px;background:var(--soft);font-size:15px}
 .prefill b{font-weight:600}
 .form .prefill{grid-column:1/-1}

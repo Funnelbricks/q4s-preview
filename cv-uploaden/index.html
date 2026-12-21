@@ -30,7 +30,7 @@
 
   <div data-pane>
     <div class="oh"><span class="mono">In twee korte stappen</span><h2>CV Uploaden &amp; Inschrijven</h2><p class="oh-p">Duurt een paar minuten. Hoe beter we je kennen, hoe beter de opdracht die we voor je vinden.</p></div>
-    <form class="wz" id="wz" data-preview novalidate>
+    <form class="wz" id="wz" data-preview data-api="submit-cv" novalidate>
       <ol class="wz-prog"><li class=on><span>1</span>Over jou</li><li><span>2</span>Je cv</li></ol>
       <div class="wz-bar"><i></i></div>
 
@@ -71,13 +71,13 @@
           <li><b>Jij beslist</b>welke opdracht je aanneemt.</li></ol>
         <a class="btn l" href="../vacatures/">Bekijk alvast de vacatures <span class="arr">&rarr;</span></a>
       </div>
-      <div class="note" hidden role="status">Dit is een preview: er is niets verzonden. Gebruik het formulier op <a href="https://www.q4s.nl/nl/cv-uploaden" target="_blank" rel="noopener">q4s.nl</a>.</div>
+      <div class="note" hidden role="status"></div>
     </form>
   </div>
 
   <div data-pane id="opdrachtgever" hidden>
     <div class="oh"><span class="mono">Voor opdrachtgevers</span><h2>Opdracht aanmelden</h2><p class="oh-p">Op zoek naar gekwalificeerd technisch talent voor uw project? Laat uw opdracht achter en wij laten u weten of en hoe Q4S u kan helpen.</p></div>
-    <form class="form" data-preview>
+    <form class="form" data-preview data-api="submit-assignment" data-ok="Bedankt, uw aanvraag is ontvangen. We nemen zo snel mogelijk contact met u op.">
       <div class="f"><label for="f-og-voornaam">Voornaam</label><input id="f-og-voornaam" name="og-voornaam" type="text" required></div>
       <div class="f"><label for="f-og-achternaam">Achternaam</label><input id="f-og-achternaam" name="og-achternaam" type="text" required></div>
       <div class="f"><label for="f-og-bedrijf">Bedrijfsnaam</label><input id="f-og-bedrijf" name="og-bedrijf" type="text" required></div>
@@ -87,7 +87,7 @@
       <div class="f full"><label for="f-og-aanvraag">Welk profiel of welke opdracht zoekt u?</label><textarea id="f-og-aanvraag" name="og-aanvraag" required></textarea></div>
       <div class="f full"><span class="flab">Upload opdracht of vacature (optioneel)</span><label class="drop sm" for="f-og-bestand"><input id="f-og-bestand" name="og-bestand" type="file" accept=".pdf,.doc,.docx"><span class="drop-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span><b>Kies een bestand</b><small>of sleep het hierheen · PDF, DOC of DOCX, max. 4 MB</small><span class="drop-f"></span></label></div>
       <div class="ts"><div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-language="nl" data-theme="light"></div><p class="verify" hidden role="alert">Bevestig eerst dat u geen robot bent.</p></div><button class="btn o" type="submit">Verstuur aanmelding <span class="arr">&rarr;</span></button>
-      <div class="note" hidden role="status">Dit is een preview: er is niets verzonden. Gebruik het formulier op <a href="https://www.q4s.nl/nl/cv-uploaden#opdrachtgever" target="_blank" rel="noopener">q4s.nl</a>.</div>
+      <div class="note" hidden role="status"></div>
     </form>
   </div>
 </div></section>
@@ -119,7 +119,7 @@
       <h2>Nieuwe vacatures direct in je inbox.</h2>
       <p>Als eerste weten wanneer er een project in jouw vak opengaat. Geen spam, afmelden met één klik.</p>
     </div>
-    <form class="ft-form" data-preview>
+    <form class="ft-form" data-preview data-api="newsletter" data-ok="Gelukt! Je staat op de lijst.">
       <div class="ft-row">
         <label class="sr" for="ft-email">E-mailadres</label>
         <input id="ft-email" name="email" type="email" placeholder="jouw@email.nl" autocomplete="email" required>
@@ -130,7 +130,7 @@
         <label><input type="checkbox" name="nieuwsbrief"> Nieuwsbrief (maandelijks)</label>
       </div>
       <div class="ts"><div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-language="nl" data-theme="dark" data-appearance="interaction-only"></div><p class="verify" hidden role="alert">Bevestig eerst dat u geen robot bent.</p></div>
-      <div class="note" hidden role="status">Dit is een preview: er is niets verzonden. Gebruik het formulier op <a href="https://www.q4s.nl/nl/vacatures" target="_blank" rel="noopener">q4s.nl</a>.</div>
+      <div class="note" hidden role="status"></div>
     </form>
   </div>
   <div class="ft">
