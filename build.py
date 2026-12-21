@@ -644,11 +644,8 @@ def home() -> str:
     to_emp = link("cv-uploaden/#opdrachtgever")
     body = f"""
 <div id="intro" aria-hidden="true">
-  <svg width="0" height="0" style="position:absolute"><filter id="melt" x="-30%" y="-30%" width="160%" height="160%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="4"/>
-    <feDisplacementMap id="disp" in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-  <div class="ring"></div>
-  <div class="lg"><img src="{LOGO}" alt=""></div>
+  <svg class="net"></svg>
+  <div class="lg"><img src="assets/q4s-logo-640.webp" alt="" fetchpriority="high"></div>
 </div>
 HERO_AND_REST
 """
@@ -2095,16 +2092,15 @@ nav.up,body.go nav.up{transform:translateY(-100%);box-shadow:none}
 .cline a{font-weight:500;transition:color .2s}.cline a:hover{color:var(--o)}
 @media (max-width:900px){.cgrid{grid-template-columns:1fr}.cline{grid-template-columns:1fr;gap:4px}}
 /* INTRO */
-#intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;overflow:hidden;transition:opacity .7s ease,visibility .7s}
-#intro.out{opacity:0;visibility:hidden}
+#intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;overflow:hidden;clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.76,0,.24,1),visibility .9s}
+#intro.out{clip-path:inset(0 0 100% 0);visibility:hidden}
+#intro.out .lg{transition:opacity .45s,transform .9s cubic-bezier(.76,0,.24,1);opacity:0;transform:translateY(-40px)}
+#intro .net{position:absolute;inset:0;width:100%;height:100%}
+#intro .net line{fill:none;stroke:rgba(255,255,255,.45);stroke-width:1;stroke-dasharray:var(--L) var(--L);stroke-dashoffset:var(--L);animation:zip var(--t) cubic-bezier(.65,0,.35,1) var(--d) both}
+#intro .net line.o{stroke:var(--o);stroke-width:1.4}
+@keyframes zip{to{stroke-dashoffset:calc(var(--L) * -1)}}
 #intro .lg{position:relative;width:clamp(170px,26vw,320px);animation:lgIn .6s cubic-bezier(.22,1,.36,1) both,lgGrow 2.4s ease-out both}
-#intro .lg img{width:100%;display:block;filter:invert(1) url(#melt)}
-#intro .ring{position:absolute;left:50%;top:50%;width:0;height:0;animation:spin 9s linear infinite}
-#intro .ring i{position:absolute;font:300 30px/1 Geist,sans-serif;color:rgba(255,255,255,.75);font-style:normal;
-  transform:rotate(var(--a)) translateX(var(--r)) ;animation:fadeIn .8s var(--d) both}
-#intro .ring i b{display:block;font-weight:300;animation:spin 3s linear infinite reverse}
-#intro .ring i.o{color:var(--o)}
-#intro.melt .ring{transition:opacity .6s;opacity:0}
+#intro .lg img{width:100%;display:block;filter:invert(1)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes fadeIn{from{opacity:0}}
 @keyframes lgIn{from{opacity:0;transform:scale(.92)}}
@@ -2670,24 +2666,25 @@ const VACT=__VACT__;
    n.classList.toggle("up",d>0&&scrollY>140&&!(m&&!m.hidden));y=scrollY;});},{passive:true});
   n.addEventListener("focusin",()=>n.classList.remove("up"));})();
 
-// Intro: logo + draaiende plusjes, logo smelt weg, site komt op. Eén keer per sessie, klik = overslaan.
+// Intro: logo + dunne lijnen die knooppunten verbinden en snel door beeld schieten; daarna schuift het scherm omhoog weg. Eén keer per sessie, klik = overslaan.
 (()=>{
   const intro=document.getElementById("intro");
   const reveal=()=>requestAnimationFrame(()=>document.body.classList.add("go"));
   if(!intro){reveal();return}
   if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.q4sIntro){intro.remove();reveal();return}
   sessionStorage.q4sIntro=1;
-  const ring=intro.querySelector(".ring");
-  [[0,170],[33,240],[70,150],[105,290],[140,200],[180,165],[215,260],[250,185],[290,230],[325,155],[20,330],[200,340]].forEach(([a,r],k)=>{
-    const i=document.createElement("i");if(k%5==2)i.className="o";
-    i.style.setProperty("--a",a+"deg");i.style.setProperty("--r",`min(${r}px,${r/4.2}vw)`);i.style.setProperty("--d",(k*.06)+"s");
-    i.innerHTML="<b>+</b>";ring.append(i)});
-  const disp=document.getElementById("disp"),img=intro.querySelector(".lg");let done=false;
-  const end=()=>{if(done)return;done=true;intro.classList.add("out");reveal();setTimeout(()=>intro.remove(),800)};
-  setTimeout(()=>{intro.classList.add("melt");const t0=performance.now();
-    (function f(t){const p=Math.min((t-t0)/900,1);disp.setAttribute("scale",(p*p*160).toFixed(1));img.style.opacity=1-p;
-      if(p<1&&!done)requestAnimationFrame(f)})(t0);
-    setTimeout(end,650)},1700);
+  const net=intro.querySelector(".net"),NS="http://www.w3.org/2000/svg";
+  // knooppunten rondom het logo; elk punt verbindt met de volgende en soms met een verder punt
+  const pts=[[4,18],[22,8],[38,30],[58,6],[80,22],[97,10],[88,48],[96,84],[72,70],[52,94],[30,76],[8,90],[14,52],[44,62],[66,40]];
+  const segs=[];pts.forEach((p,k)=>{segs.push([p,pts[(k+1)%pts.length]]);if(k%3==0)segs.push([p,pts[(k+5)%pts.length]])});
+  const W=innerWidth/100,H=innerHeight/100;net.setAttribute("viewBox",`0 0 ${innerWidth} ${innerHeight}`);
+  segs.forEach(([[a,b],[c,e]],k)=>{const l=document.createElementNS(NS,"line"),x1=a*W,y1=b*H,x2=c*W,y2=e*H;
+    Object.entries({x1,y1,x2,y2}).forEach(([n,v])=>l.setAttribute(n,v.toFixed(1)));l.style.setProperty("--L",Math.hypot(x2-x1,y2-y1).toFixed(1)+"px");
+    if(k%4==1)l.setAttribute("class","o");
+    l.style.setProperty("--d",(k*.07).toFixed(2)+"s");l.style.setProperty("--t",(0.7+(k%3)*.15).toFixed(2)+"s");net.append(l)});
+  let done=false;
+  const end=()=>{if(done)return;done=true;intro.classList.add("out");reveal();setTimeout(()=>intro.remove(),950)};
+  setTimeout(end,2300);
   intro.addEventListener("click",end);
 })();
 

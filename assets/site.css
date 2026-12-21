@@ -396,16 +396,15 @@ nav.up,body.go nav.up{transform:translateY(-100%);box-shadow:none}
 .cline a{font-weight:500;transition:color .2s}.cline a:hover{color:var(--o)}
 @media (max-width:900px){.cgrid{grid-template-columns:1fr}.cline{grid-template-columns:1fr;gap:4px}}
 /* INTRO */
-#intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;overflow:hidden;transition:opacity .7s ease,visibility .7s}
-#intro.out{opacity:0;visibility:hidden}
+#intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;overflow:hidden;clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.76,0,.24,1),visibility .9s}
+#intro.out{clip-path:inset(0 0 100% 0);visibility:hidden}
+#intro.out .lg{transition:opacity .45s,transform .9s cubic-bezier(.76,0,.24,1);opacity:0;transform:translateY(-40px)}
+#intro .net{position:absolute;inset:0;width:100%;height:100%}
+#intro .net line{fill:none;stroke:rgba(255,255,255,.45);stroke-width:1;stroke-dasharray:var(--L) var(--L);stroke-dashoffset:var(--L);animation:zip var(--t) cubic-bezier(.65,0,.35,1) var(--d) both}
+#intro .net line.o{stroke:var(--o);stroke-width:1.4}
+@keyframes zip{to{stroke-dashoffset:calc(var(--L) * -1)}}
 #intro .lg{position:relative;width:clamp(170px,26vw,320px);animation:lgIn .6s cubic-bezier(.22,1,.36,1) both,lgGrow 2.4s ease-out both}
-#intro .lg img{width:100%;display:block;filter:invert(1) url(#melt)}
-#intro .ring{position:absolute;left:50%;top:50%;width:0;height:0;animation:spin 9s linear infinite}
-#intro .ring i{position:absolute;font:300 30px/1 Geist,sans-serif;color:rgba(255,255,255,.75);font-style:normal;
-  transform:rotate(var(--a)) translateX(var(--r)) ;animation:fadeIn .8s var(--d) both}
-#intro .ring i b{display:block;font-weight:300;animation:spin 3s linear infinite reverse}
-#intro .ring i.o{color:var(--o)}
-#intro.melt .ring{transition:opacity .6s;opacity:0}
+#intro .lg img{width:100%;display:block;filter:invert(1)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes fadeIn{from{opacity:0}}
 @keyframes lgIn{from{opacity:0;transform:scale(.92)}}

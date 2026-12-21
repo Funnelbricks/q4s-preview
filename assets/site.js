@@ -15,24 +15,25 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
    n.classList.toggle("up",d>0&&scrollY>140&&!(m&&!m.hidden));y=scrollY;});},{passive:true});
   n.addEventListener("focusin",()=>n.classList.remove("up"));})();
 
-// Intro: logo + draaiende plusjes, logo smelt weg, site komt op. Eén keer per sessie, klik = overslaan.
+// Intro: logo + dunne lijnen die knooppunten verbinden en snel door beeld schieten; daarna schuift het scherm omhoog weg. Eén keer per sessie, klik = overslaan.
 (()=>{
   const intro=document.getElementById("intro");
   const reveal=()=>requestAnimationFrame(()=>document.body.classList.add("go"));
   if(!intro){reveal();return}
   if(matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.q4sIntro){intro.remove();reveal();return}
   sessionStorage.q4sIntro=1;
-  const ring=intro.querySelector(".ring");
-  [[0,170],[33,240],[70,150],[105,290],[140,200],[180,165],[215,260],[250,185],[290,230],[325,155],[20,330],[200,340]].forEach(([a,r],k)=>{
-    const i=document.createElement("i");if(k%5==2)i.className="o";
-    i.style.setProperty("--a",a+"deg");i.style.setProperty("--r",`min(${r}px,${r/4.2}vw)`);i.style.setProperty("--d",(k*.06)+"s");
-    i.innerHTML="<b>+</b>";ring.append(i)});
-  const disp=document.getElementById("disp"),img=intro.querySelector(".lg");let done=false;
-  const end=()=>{if(done)return;done=true;intro.classList.add("out");reveal();setTimeout(()=>intro.remove(),800)};
-  setTimeout(()=>{intro.classList.add("melt");const t0=performance.now();
-    (function f(t){const p=Math.min((t-t0)/900,1);disp.setAttribute("scale",(p*p*160).toFixed(1));img.style.opacity=1-p;
-      if(p<1&&!done)requestAnimationFrame(f)})(t0);
-    setTimeout(end,650)},1700);
+  const net=intro.querySelector(".net"),NS="http://www.w3.org/2000/svg";
+  // knooppunten rondom het logo; elk punt verbindt met de volgende en soms met een verder punt
+  const pts=[[4,18],[22,8],[38,30],[58,6],[80,22],[97,10],[88,48],[96,84],[72,70],[52,94],[30,76],[8,90],[14,52],[44,62],[66,40]];
+  const segs=[];pts.forEach((p,k)=>{segs.push([p,pts[(k+1)%pts.length]]);if(k%3==0)segs.push([p,pts[(k+5)%pts.length]])});
+  const W=innerWidth/100,H=innerHeight/100;net.setAttribute("viewBox",`0 0 ${innerWidth} ${innerHeight}`);
+  segs.forEach(([[a,b],[c,e]],k)=>{const l=document.createElementNS(NS,"line"),x1=a*W,y1=b*H,x2=c*W,y2=e*H;
+    Object.entries({x1,y1,x2,y2}).forEach(([n,v])=>l.setAttribute(n,v.toFixed(1)));l.style.setProperty("--L",Math.hypot(x2-x1,y2-y1).toFixed(1)+"px");
+    if(k%4==1)l.setAttribute("class","o");
+    l.style.setProperty("--d",(k*.07).toFixed(2)+"s");l.style.setProperty("--t",(0.7+(k%3)*.15).toFixed(2)+"s");net.append(l)});
+  let done=false;
+  const end=()=>{if(done)return;done=true;intro.classList.add("out");reveal();setTimeout(()=>intro.remove(),950)};
+  setTimeout(end,2300);
   intro.addEventListener("click",end);
 })();
 
