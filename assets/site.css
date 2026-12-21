@@ -919,6 +919,14 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .pgrid .p a{display:block;font-size:14px;font-weight:600;margin-top:8px;overflow-wrap:anywhere}
 .pgrid .p a.wa{display:inline-flex}
 .pgrid .p a:hover{color:var(--o)}
+.pct{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tm .pct{justify-content:center}
+.pgrid .p .pct a{display:inline-flex;align-items:center;gap:8px;margin:0;padding:10px 14px;border:1px solid var(--line);font-size:14px;font-weight:600;transition:background .25s,border-color .25s,color .25s}
+.pgrid .p .pct svg{width:17px;height:17px;flex:none}
+.pgrid .p .pct .wa svg{color:#25d366}
+.pgrid .p .pct .tel{background:var(--ink);border-color:var(--ink);color:#fff}
+.pgrid .p .pct .wa:hover{border-color:#25d366;color:var(--ink)}
+.pgrid .p .pct .tel:hover{background:var(--o);border-color:var(--o);color:#fff}
 .pgrid .p .rl{color:var(--g);font-size:14px;display:block;margin-top:2px}
 .dark .pgrid .p .rl{color:rgba(255,255,255,.6)}
 @media (max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}.pgrid .p img{aspect-ratio:4/3}}
