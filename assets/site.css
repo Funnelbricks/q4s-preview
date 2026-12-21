@@ -626,7 +626,7 @@ body.go .phero .pmeta{opacity:1;transform:none}
 @keyframes wzin{from{opacity:0;transform:translateX(18px)}}
 .wz legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .wz .form{margin-top:0}
-.wz-prog{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:14px;font-weight:600;color:var(--g)}
+.wz-prog{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:14px;font-weight:600;color:var(--g)}
 .wz-prog li{display:flex;align-items:center;gap:10px;transition:color .3s}
 .wz-prog span{display:grid;place-items:center;width:28px;height:28px;flex:none;border:1.5px solid var(--line);font-size:13px;transition:background .3s,border-color .3s,color .3s}
 .wz-prog li.on{color:var(--ink)}.wz-prog li.on span{border-color:var(--o);color:var(--o)}
@@ -646,6 +646,16 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
 .drop small{color:var(--g)}
 .drop-f{font-weight:600;color:var(--o)}
+.drop b{font-size:17px}
+.drop-i{display:grid;place-items:center;width:52px;height:52px;background:#fff;border:1px solid var(--line);color:var(--o);margin-bottom:6px;transition:background .25s,color .25s,transform .35s cubic-bezier(.16,1,.3,1)}
+.drop-i svg{width:24px;height:24px}
+.drop:hover .drop-i,.drop.over .drop-i{background:var(--o);color:#fff;transform:translateY(-3px)}
+.drop.sm{padding:26px 20px;margin-bottom:0}
+.f label.drop{font:400 16px/1.5 Geist,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
+.f label.drop small{font-size:14px;color:var(--g)}
+.drop.sm .drop-i{width:44px;height:44px}
+.drop:focus-within{outline:2px solid var(--o);outline-offset:2px}
+.flab{display:block;font:500 12px/1.2 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--g);margin-bottom:10px}
 .drop.has{border-style:solid;border-color:var(--o)}
 .wz-sum{margin:26px 0 18px;padding:18px 20px;border-left:3px solid var(--o);background:var(--soft);font-size:15px;line-height:1.7}
 .wz-sum:empty{display:none}.wz-sum b{display:inline-block;min-width:130px}
@@ -662,7 +672,7 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .wz-done li:before{content:counter(d);grid-row:span 2;font-weight:700;color:var(--o)}
 .wz-done li b{color:var(--ink);display:block}
 .wz.sent fieldset,.wz.sent .wz-nav,.wz.sent .wz-prog,.wz.sent .wz-bar{display:none}
-@media (max-width:640px){.wz-prog{font-size:0;gap:6px}.wz-prog li{justify-content:center}}
+
 /* Diensten + Nieuws: rustige grids, zelfde kopritme als Over ons */
 .oh-p{color:var(--g);max-width:62ch;margin-top:18px;font-size:clamp(17px,1.3vw,19px);line-height:1.6}
 .gg{display:grid;gap:clamp(16px,2vw,28px)}

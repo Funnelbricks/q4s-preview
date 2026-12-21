@@ -152,17 +152,19 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
  const val=n=>[...f.querySelectorAll(`[name="${n}"]`)].filter(x=>x.type!=="checkbox"||x.checked).map(x=>x.type==="checkbox"?x.value:x.value).filter(Boolean).join(", ");
  const sum=()=>{const r=[["Naam",val("voornaam")+" "+val("achternaam")],["Contact",val("email")+" · "+val("telefoon")],["Vak",val("discipline")+(val("ervaring")?" · "+val("ervaring")+" jaar":"")],["Certificaten",val("certificaten")],["Beschikbaar",val("beschikbaarheid")],["Werkvorm",val("werkvorm")],["Werkgebied",val("werkgebied")]];
   f.querySelector("#wz-sum").innerHTML=r.filter(x=>x[1].trim()&&!/^Kies/.test(x[1])).map(([a,b])=>`<b>${a}</b>${b.replace(/</g,"&lt;")}`).join("<br>")};
- const d=f.querySelector(".drop"),fi=d.querySelector("input"),fn=d.querySelector(".drop-f");
- const shown=()=>{const x=fi.files[0];fn.textContent=x?"✓ "+x.name:"";d.classList.toggle("has",!!x)};
- fi.addEventListener("change",shown);["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("over")}));
- ["dragleave","drop"].forEach(t=>d.addEventListener(t,()=>d.classList.remove("over")));
- d.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length){fi.files=e.dataTransfer.files;shown()}});
  f.querySelectorAll("select").forEach(s=>s.required=true);
  f.addEventListener("submit",e=>{e.preventDefault();if(!ok())return;
   const ts=f.querySelector(".cf-turnstile");if(ts&&window.turnstile&&!turnstile.getResponse(ts))return;
   f.querySelector("[data-name]").textContent=val("voornaam")?", "+val("voornaam"):"";
   f.classList.add("sent");f.querySelector(".wz-done").hidden=false;const n=f.querySelector(".note");if(n)n.hidden=false;f.scrollIntoView({block:"start",behavior:"smooth"})});
  show(0,1);})();
+
+// Bestand kiezen: nette dropzone (klik of sleep), toont gekozen bestand
+document.querySelectorAll(".drop").forEach(d=>{const fi=d.querySelector("input"),fn=d.querySelector(".drop-f");
+ const shown=()=>{const x=fi.files[0];fn.textContent=x?"✓ "+x.name:"";d.classList.toggle("has",!!x)};
+ fi.addEventListener("change",shown);["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("over")}));
+ ["dragleave","drop"].forEach(t=>d.addEventListener(t,()=>d.classList.remove("over")));
+ d.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length){fi.files=e.dataTransfer.files;shown()}})});
 
 // Google Maps pas laden na klik (cookies van Google), keuze onthouden
 document.querySelectorAll("[data-map]").forEach(m=>{const go=()=>{m.innerHTML=`<iframe src="${m.dataset.map}" title="Kaart: Q4S, Driemanssteeweg 412, Rotterdam" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;try{localStorage.q4sMap=1}catch(e){}};

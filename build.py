@@ -99,7 +99,7 @@ PHOTOS: dict[str, dict] = {
         "rows": ["offshore-2", "wind-2", "lassen-3"],
     },
     "cv-uploaden": {
-        "hero": "lassen-4",
+        "hero": "staalbouw-4",
         "sticky": "wind-1",
         "band": "scheepsbouw-1",
         "rows": ["offshore-3", "wind-2", "haven-2"],
@@ -1344,8 +1344,10 @@ def field(name: str, label: str, *, kind: str = "text", required: bool = True,
     elif kind == "textarea":
         control = f'<textarea id="{ident}" name="{name}"{req}></textarea>'
     elif kind == "file":
-        control = (f'<input id="{ident}" name="{name}" type="file" '
-                   f'accept=".pdf,.doc,.docx"{req}>')
+        return (f'<div class="{cls}"><span class="flab">{esc(label)}</span>'
+                f'<label class="drop sm" for="{ident}"><input id="{ident}" name="{name}" type="file" accept=".pdf,.doc,.docx"{req}>'
+                f'<span class="drop-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>'
+                f'<b>Kies een bestand</b><small>of sleep het hierheen{" · " + esc(note) if note else ""}</small><span class="drop-f"></span></label></div>')
     else:
         control = f'<input id="{ident}" name="{name}" type="{kind}"{req}{attrs}>'
     hint = f"<small>{esc(note)}</small>" if note else ""
@@ -1431,7 +1433,7 @@ def upload_page() -> str:
     gebied = ["Eigen regio", "Heel Nederland", "Buitenland", "Offshore"]
     chk = lambda name, opts: "".join(
         f'<label class="chip-ck"><input type="checkbox" name="{name}" value="{esc(o)}"><span>{esc(o)}</span></label>' for o in opts)
-    steps = ["Over jou", "Je vak", "Je wensen", "Je cv"]
+    steps = ["Over jou", "Je cv"]
     prog = "".join(f'<li{" class=on" if i == 0 else ""}><span>{i + 1}</span>{t}</li>' for i, t in enumerate(steps))
     why_c = "".join(f'<div><span class="gn">{i + 1:02d}</span><p>{esc(x)}</p></div>' for i, x in enumerate(u["why"]["items"]))
 
@@ -1447,7 +1449,7 @@ def upload_page() -> str:
   </div>
 
   <div data-pane>
-    <div class="oh"><span class="mono">In vier korte stappen</span><h2>{esc(u["candidateTitle"])}</h2><p class="oh-p">Duurt een paar minuten. Hoe beter we je kennen, hoe beter de opdracht die we voor je vinden.</p></div>
+    <div class="oh"><span class="mono">In twee korte stappen</span><h2>{esc(u["candidateTitle"])}</h2><p class="oh-p">Duurt een paar minuten. Hoe beter we je kennen, hoe beter de opdracht die we voor je vinden.</p></div>
     <form class="wz" id="wz" data-preview novalidate>
       <ol class="wz-prog">{prog}</ol>
       <div class="wz-bar"><i></i></div>
@@ -1461,34 +1463,19 @@ def upload_page() -> str:
           {field("email", f["email"], kind="email", attrs=' autocomplete="email"')}
           {field("telefoon", f["phone"], kind="tel", attrs=' autocomplete="tel"')}
           {field("woonplaats", "Woonplaats", attrs=' autocomplete="address-level2"')}
-        </div>
-      </fieldset>
-
-      <fieldset data-step hidden>
-        <legend>Je vak</legend>
-        <div class="form">
           {field("discipline", "Wat is je vak?", options=["Kies je vak"] + vak)}
           {field("ervaring", f["experience"], kind="number", attrs=' min="0" max="60" inputmode="numeric"')}
+          {field("beschikbaarheid", f["availability"], options=["Kies wanneer je kunt starten", "Direct beschikbaar", "Binnen 1 maand", "Binnen 3 maanden", "Later"])}
         </div>
         <p class="wz-l">Welke certificaten heb je? <small>Kies alles wat geldig is</small></p>
         <div class="chips-ck">{chk("certificaten", certs)}</div>
       </fieldset>
 
       <fieldset data-step hidden>
-        <legend>Je wensen</legend>
-        <div class="form">
-          {field("beschikbaarheid", f["availability"], options=["Kies wanneer je kunt starten", "Direct beschikbaar", "Binnen 1 maand", "Binnen 3 maanden", "Later"])}
-        </div>
-        <p class="wz-l">Hoe wil je werken?</p>
-        <div class="chips-ck">{chk("werkvorm", vorm)}</div>
-        <p class="wz-l">Waar wil je werken?</p>
-        <div class="chips-ck">{chk("werkgebied", gebied)}</div>
-      </fieldset>
-
-      <fieldset data-step hidden>
         <legend>Je cv</legend>
         <label class="drop" for="f-cv"><input id="f-cv" name="cv" type="file" accept=".pdf,.doc,.docx" required>
-          <b>Sleep je cv hierheen of klik om te kiezen</b><small>PDF of Word, max. 10 MB</small><span class="drop-f"></span></label>
+          <span class="drop-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
+          <b>Upload je cv</b><small>Klik om te kiezen of sleep het bestand hierheen · PDF of Word, max. 10 MB</small><span class="drop-f"></span></label>
         <div class="form">
           {field("linkedin", "LinkedIn-profiel (optioneel)", kind="url", required=False)}
           {field("bericht", f["message"], kind="textarea", required=False, full=True)}
@@ -2317,7 +2304,7 @@ body.go .phero .pmeta{opacity:1;transform:none}
 @keyframes wzin{from{opacity:0;transform:translateX(18px)}}
 .wz legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .wz .form{margin-top:0}
-.wz-prog{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:14px;font-weight:600;color:var(--g)}
+.wz-prog{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:14px;font-weight:600;color:var(--g)}
 .wz-prog li{display:flex;align-items:center;gap:10px;transition:color .3s}
 .wz-prog span{display:grid;place-items:center;width:28px;height:28px;flex:none;border:1.5px solid var(--line);font-size:13px;transition:background .3s,border-color .3s,color .3s}
 .wz-prog li.on{color:var(--ink)}.wz-prog li.on span{border-color:var(--o);color:var(--o)}
@@ -2337,6 +2324,16 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
 .drop small{color:var(--g)}
 .drop-f{font-weight:600;color:var(--o)}
+.drop b{font-size:17px}
+.drop-i{display:grid;place-items:center;width:52px;height:52px;background:#fff;border:1px solid var(--line);color:var(--o);margin-bottom:6px;transition:background .25s,color .25s,transform .35s cubic-bezier(.16,1,.3,1)}
+.drop-i svg{width:24px;height:24px}
+.drop:hover .drop-i,.drop.over .drop-i{background:var(--o);color:#fff;transform:translateY(-3px)}
+.drop.sm{padding:26px 20px;margin-bottom:0}
+.f label.drop{font:400 16px/1.5 Geist,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
+.f label.drop small{font-size:14px;color:var(--g)}
+.drop.sm .drop-i{width:44px;height:44px}
+.drop:focus-within{outline:2px solid var(--o);outline-offset:2px}
+.flab{display:block;font:500 12px/1.2 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--g);margin-bottom:10px}
 .drop.has{border-style:solid;border-color:var(--o)}
 .wz-sum{margin:26px 0 18px;padding:18px 20px;border-left:3px solid var(--o);background:var(--soft);font-size:15px;line-height:1.7}
 .wz-sum:empty{display:none}.wz-sum b{display:inline-block;min-width:130px}
@@ -2353,7 +2350,7 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .wz-done li:before{content:counter(d);grid-row:span 2;font-weight:700;color:var(--o)}
 .wz-done li b{color:var(--ink);display:block}
 .wz.sent fieldset,.wz.sent .wz-nav,.wz.sent .wz-prog,.wz.sent .wz-bar{display:none}
-@media (max-width:640px){.wz-prog{font-size:0;gap:6px}.wz-prog li{justify-content:center}}
+
 /* Diensten + Nieuws: rustige grids, zelfde kopritme als Over ons */
 .oh-p{color:var(--g);max-width:62ch;margin-top:18px;font-size:clamp(17px,1.3vw,19px);line-height:1.6}
 .gg{display:grid;gap:clamp(16px,2vw,28px)}
@@ -2720,17 +2717,19 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
  const val=n=>[...f.querySelectorAll(`[name="${n}"]`)].filter(x=>x.type!=="checkbox"||x.checked).map(x=>x.type==="checkbox"?x.value:x.value).filter(Boolean).join(", ");
  const sum=()=>{const r=[["Naam",val("voornaam")+" "+val("achternaam")],["Contact",val("email")+" · "+val("telefoon")],["Vak",val("discipline")+(val("ervaring")?" · "+val("ervaring")+" jaar":"")],["Certificaten",val("certificaten")],["Beschikbaar",val("beschikbaarheid")],["Werkvorm",val("werkvorm")],["Werkgebied",val("werkgebied")]];
   f.querySelector("#wz-sum").innerHTML=r.filter(x=>x[1].trim()&&!/^Kies/.test(x[1])).map(([a,b])=>`<b>${a}</b>${b.replace(/</g,"&lt;")}`).join("<br>")};
- const d=f.querySelector(".drop"),fi=d.querySelector("input"),fn=d.querySelector(".drop-f");
- const shown=()=>{const x=fi.files[0];fn.textContent=x?"✓ "+x.name:"";d.classList.toggle("has",!!x)};
- fi.addEventListener("change",shown);["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("over")}));
- ["dragleave","drop"].forEach(t=>d.addEventListener(t,()=>d.classList.remove("over")));
- d.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length){fi.files=e.dataTransfer.files;shown()}});
  f.querySelectorAll("select").forEach(s=>s.required=true);
  f.addEventListener("submit",e=>{e.preventDefault();if(!ok())return;
   const ts=f.querySelector(".cf-turnstile");if(ts&&window.turnstile&&!turnstile.getResponse(ts))return;
   f.querySelector("[data-name]").textContent=val("voornaam")?", "+val("voornaam"):"";
   f.classList.add("sent");f.querySelector(".wz-done").hidden=false;const n=f.querySelector(".note");if(n)n.hidden=false;f.scrollIntoView({block:"start",behavior:"smooth"})});
  show(0,1);})();
+
+// Bestand kiezen: nette dropzone (klik of sleep), toont gekozen bestand
+document.querySelectorAll(".drop").forEach(d=>{const fi=d.querySelector("input"),fn=d.querySelector(".drop-f");
+ const shown=()=>{const x=fi.files[0];fn.textContent=x?"✓ "+x.name:"";d.classList.toggle("has",!!x)};
+ fi.addEventListener("change",shown);["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("over")}));
+ ["dragleave","drop"].forEach(t=>d.addEventListener(t,()=>d.classList.remove("over")));
+ d.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length){fi.files=e.dataTransfer.files;shown()}})});
 
 // Google Maps pas laden na klik (cookies van Google), keuze onthouden
 document.querySelectorAll("[data-map]").forEach(m=>{const go=()=>{m.innerHTML=`<iframe src="${m.dataset.map}" title="Kaart: Q4S, Driemanssteeweg 412, Rotterdam" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;try{localStorage.q4sMap=1}catch(e){}};
