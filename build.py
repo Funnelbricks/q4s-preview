@@ -921,9 +921,15 @@ def vacancy_page(vacancy: dict) -> str:
 
 <section class="oo vdx"><div class="w">
   <div class="vd-rec">
-    <span><img src="{TEAM_URL}{GJIL["photo"]}" alt="{esc(GJIL["name"])}" loading="lazy"></span>
-    <div><p class="vd-q">{esc(vacancy["summary"])}</p>
-      <div class="vd-who"><b>{esc(GJIL["name"])}</b><a href="tel:+{esc(GJIL["whatsapp"])}">{esc(GJIL["phone"])}</a><a href="mailto:{esc(GJIL["email"])}">{esc(GJIL["email"])}</a></div></div>
+    <figure class="vd-ph"><span><img src="{TEAM_URL}{GJIL["photo"]}" alt="{esc(GJIL["name"])}" loading="lazy"></span></figure>
+    <div class="vd-tx">
+      <span class="mono">Jouw recruiter voor deze vacature</span>
+      <p class="vd-q">{esc(vacancy["summary"])}</p>
+      <div class="vd-who">
+        <div><b>{esc(GJIL["name"])}</b><small>{esc(GJIL["role"])}<i class="sep"> &middot; </i><a href="mailto:{esc(GJIL["email"])}">{esc(GJIL["email"])}</a></small></div>
+        <span class="pct"><a class="wa" href="https://wa.me/{esc(GJIL["whatsapp"])}?text={quote(wa_txt)}" target="_blank" rel="noopener" aria-label="WhatsApp Gjil">{WA_SVG}WhatsApp</a><a class="tel" href="tel:+{esc(GJIL["whatsapp"])}" aria-label="Bel Gjil">{TEL_SVG}Bel</a></span>
+      </div>
+    </div>
   </div>
   <div class="lg-g vd-g">
     <div class="lg-toc" role="navigation" aria-label="Inhoud vacature"><ol>{toc}</ol>
@@ -2306,12 +2312,20 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .vh .wa-s{display:none}
 @media (max-width:860px){.vh .wa-n{display:none}.vh .wa-s{display:inline}.vh .pct{white-space:nowrap}.vh .pct{width:100%}.vh .pct a{flex:1 1 0;min-height:50px}}
 .vdx{padding-top:clamp(56px,7vw,96px)}
-.vd-rec{display:grid;grid-template-columns:120px minmax(0,1fr);gap:28px;align-items:center;max-width:900px;margin:0 0 clamp(48px,6vw,80px) auto}
-.vd-rec>span{width:120px;height:120px;overflow:hidden;display:block}
-.vd-rec img{width:100%;height:100%;object-fit:cover;object-position:58% 18%;transform:scale(1.5);transform-origin:58% 18%}
+.vd-rec{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:center;background:var(--soft);padding:clamp(28px,3.4vw,44px) clamp(24px,4vw,56px);margin:0 0 clamp(48px,6vw,80px);border-left:3px solid var(--o)}
+.vd-ph{margin:0;position:relative;padding:0 10px 10px 0}
+.vd-ph:before{content:"";position:absolute;inset:10px 0 0 10px;border:2px solid var(--o)}
+.vd-ph>span{position:relative;display:block;width:clamp(120px,12vw,160px);aspect-ratio:1;overflow:hidden;border:6px solid #fff;box-shadow:0 18px 40px -22px rgba(11,11,12,.45)}
+.vd-ph img{width:100%;height:100%;object-fit:cover;object-position:58% 18%;transform:scale(1.5);transform-origin:58% 18%;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.vd-rec:hover .vd-ph img{transform:scale(1.58)}
+.vd-tx .mono{display:block;color:var(--o);margin-bottom:12px}
 .vd-q{font-size:clamp(19px,1.7vw,24px);line-height:1.4;font-weight:500;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.vd-who{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:14px;font-size:14px}
-.vd-who a{color:var(--g)}.vd-who a:hover{color:var(--o)}
+.vd-who{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 24px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.vd-who b{display:block;font-size:16px}
+.vd-who small{color:var(--g);font-size:14px}
+.vd-who small a:hover{color:var(--o)}
+.vd-who .sep{font-style:normal}
+.vd-rec .pct{display:flex;gap:8px}
 .vd-g .lg-toc ol{background:#fff}
 .vd-g .lg-toc .btn{margin-top:24px}
 .vd-g .lg-toc li a.on{color:var(--o)}
@@ -2330,7 +2344,7 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .rl i{font-style:normal;text-align:right;transition:transform .35s}
 .rl a:hover{padding-left:12px}.rl a:hover span,.rl a:hover i{color:var(--o)}.rl a:hover i{transform:translateX(4px)}
 @media (max-width:860px){.vc{grid-template-columns:minmax(0,1fr);gap:20px}.vh-btns{width:100%}.vh-btns .btn{flex:1 1 auto;justify-content:center}
- .vd-rec{grid-template-columns:72px minmax(0,1fr);gap:18px}.vd-rec>span{width:72px;height:72px}.rl a{grid-template-columns:minmax(0,1fr) 24px}.rl small{grid-row:2}}
+ .vd-rec{grid-template-columns:minmax(0,1fr);gap:22px;padding:26px 20px;justify-items:start}.vd-ph>span{width:110px}.vd-q{font-size:17px;-webkit-line-clamp:4}.vd-who{flex-direction:column;align-items:stretch}.vd-who .sep{display:none}.vd-who small a{display:block;margin-top:2px}.vd-rec .pct a{flex:1 1 0;justify-content:center;padding:13px 14px}.rl a{grid-template-columns:minmax(0,1fr) 24px}.rl small{grid-row:2}}
 /* Juridische pagina's */
 .lg-h{padding:clamp(130px,14vw,190px) 0 clamp(40px,5vw,64px);border-bottom:1px solid var(--line)}
 .lg-h .mono{display:block;color:var(--o);margin-bottom:16px}
@@ -2620,12 +2634,12 @@ body.go .phero .pmeta{opacity:1;transform:none}
 .pgrid .p a:hover{color:var(--o)}
 .pct{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .tm .pct{justify-content:center}
-.pgrid .p .pct a,.vh .pct a{display:inline-flex;align-items:center;gap:8px;margin:0;padding:10px 14px;border:1px solid var(--line);font-size:14px;font-weight:600;transition:background .25s,border-color .25s,color .25s}
-.pgrid .p .pct svg,.vh .pct svg{width:17px;height:17px;flex:none}
-.pgrid .p .pct .wa svg,.vh .pct .wa svg{color:#25d366}
-.pgrid .p .pct .tel,.vh .pct .tel{background:var(--ink);border-color:var(--ink);color:#fff}
-.pgrid .p .pct .wa:hover,.vh .pct .wa:hover{border-color:#25d366;color:var(--ink)}
-.pgrid .p .pct .tel:hover,.vh .pct .tel:hover{background:var(--o);border-color:var(--o);color:#fff}
+.pgrid .p .pct a,.vh .pct a,.vd-rec .pct a{display:inline-flex;align-items:center;gap:8px;margin:0;padding:10px 14px;border:1px solid var(--line);font-size:14px;font-weight:600;transition:background .25s,border-color .25s,color .25s}
+.pgrid .p .pct svg,.vh .pct svg,.vd-rec .pct svg{width:17px;height:17px;flex:none}
+.pgrid .p .pct .wa svg,.vh .pct .wa svg,.vd-rec .pct .wa svg{color:#25d366}
+.pgrid .p .pct .tel,.vh .pct .tel,.vd-rec .pct .tel{background:var(--ink);border-color:var(--ink);color:#fff}
+.pgrid .p .pct .wa:hover,.vh .pct .wa:hover,.vd-rec .pct .wa:hover{border-color:#25d366;color:var(--ink)}
+.pgrid .p .pct .tel:hover,.vh .pct .tel:hover,.vd-rec .pct .tel:hover{background:var(--o);border-color:var(--o);color:#fff}
 .pgrid .p .rl{color:var(--g);font-size:14px;display:block;margin-top:2px}
 .dark .pgrid .p .rl{color:rgba(255,255,255,.6)}
 @media (max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}.pgrid .p img{aspect-ratio:4/3}}
