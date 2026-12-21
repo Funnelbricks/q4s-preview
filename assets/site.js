@@ -3,7 +3,7 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
 
 (()=>{const track=document.getElementById("track");if(!track)return;
  const A={"bilfinger":3.81,"smulders":5.28,"damen":4.69,"deme":3.72,"ihc":1.68,"intero":3.54,"J-de-jonge":1.33,"kiwa":2.84,"hollandia":3.51,"one-dyas":1.45,"elia":2.67,"feadship":3.35,"mercon":1.45,"verwater":8.59,"sew":3.15,"spie":2.31,"strukton":4.28,"van-oord":1.48,"im-offshore":2.28,"robust-structures":4.02,"oceanco":6.49,"mercury":3.24};
- const own=new URL("logos/",document.querySelector('script[src$="assets/site.js"]').src);
+ const own=new URL("logos/",document.querySelector('script[src*="assets/site"]').src);
  // gelijk visueel oppervlak per logo (bijgesneden bestanden): h = sqrt(opp/ar), begrensd
  const h=Object.entries(A).map(([s,a])=>{const hh=Math.min(58,Math.max(22,Math.sqrt(4200/a)));return `<img src="${own}${s}.webp" alt="${s}" style="height:${hh.toFixed(0)}px;width:${(hh*a).toFixed(0)}px">`}).join("");
  track.innerHTML=h+h.replace(/<img/g,'<img aria-hidden="true"');})();
@@ -99,11 +99,10 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
   tr.querySelectorAll(".tap").forEach(t=>t.addEventListener("click",()=>go(cur+(t.classList.contains("r")?1:-1))));
  });})();
 
-addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;v.src="media/hero.mp4";v.play().catch(()=>{})});
+addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;v.src=new URL("../media/hero.mp4",document.querySelector('script[src*="assets/site"]').src);v.play().catch(()=>{})});
 
 (()=>{const d=document.querySelector("details.lang");if(!d)return;
- // ponytail: DE via Google Translate tot er een echte Duitse versie is
- d.querySelector("[data-de]").href="https://translate.google.com/translate?sl=nl&tl=de&u="+encodeURIComponent(location.href);
+ d.querySelectorAll("a[hreflang]").forEach(a=>a.addEventListener("click",()=>{try{localStorage.q4sLang=a.hreflang}catch(e){}}));
  document.addEventListener("click",e=>{if(!d.contains(e.target))d.open=false});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")d.open=false});})();
 (()=>{const b=document.querySelector(".burger"),m=document.getElementById("mmenu");if(!b||!m)return;

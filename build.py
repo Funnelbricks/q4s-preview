@@ -1679,17 +1679,103 @@ def write_assets() -> None:
     (OUT / "assets/site.js").write_text(js, "utf8", newline="\n")
 
 
+# --------------------------------------------------------------------------
+# Vertalingen: EN/DE-kopie van elke pagina onder /en/ en /de/. Teksten komen uit
+# data/i18n/<taal>.json (NL-tekst -> vertaling). Ontbrekende teksten blijven
+# Nederlands en komen in data/i18n/todo-<taal>.json om te laten vertalen.
+# --------------------------------------------------------------------------
+LANGS = {"en": "English", "de": "Deutsch"}
+SITE = "https://www.q4s.nl/"
+JS_TEXT = ["Maak een keuze", "Kies vacature-alerts of de nieuwsbrief.",
+           "Versturen lukte niet. Probeer het opnieuw of mail naar info@q4s.nl.",
+           "Naam", "Beschikbaar", "Werkvorm", "Werkgebied"]
+_TXT = re.compile(r">([^<>]*[A-Za-zÀ-ÿ][^<>]*)<")
+_ATTR = re.compile(r'\b(alt|placeholder|title|aria-label|data-ok)="([^"]*[A-Za-zÀ-ÿ][^"]*)"')
+_META = re.compile(r'(<meta (?:name="description"|property="og:[a-z]+") content=")([^"]*)(")')
+_CODE = re.compile(r"<(script|style)\b.*?</\1>", re.S)
+_ASSET = re.compile(r'((?:src|href|poster)="|url\()((?:\.\./)*)(assets/|pimg/|media/|hero\.jpg)')
+
+
+def lang_menu(page: str, cur: str) -> str:
+    d = page[:-len("index.html")]
+    opts = [("nl", "NL", "Nederlands", d)] + [(l, l.upper(), n, f"{l}/{d}") for l, n in LANGS.items()]
+    return '<div class="langm">' + "".join(
+        f'<a aria-current="true"><b>{c}</b>{n}</a>' if l == cur else
+        f'<a href="/{p}" hreflang="{l}"><b>{c}</b>{n}</a>' for l, c, n, p in opts) + "</div>"
+
+
+def alternates(page: str) -> str:
+    d = page[:-len("index.html")]
+    return "".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{p}">' for l, p in
+                   [("nl", d), ("en", f"en/{d}"), ("de", f"de/{d}"), ("x-default", d)]) + "\n"
+
+
+def translate(markup: str, page: str, lang: str, tr: dict, todo: dict) -> str:
+    def t(x: str) -> str:
+        k = x.strip()
+        if not k or not re.search(r"[A-Za-zÀ-ÿ]{2}", k):
+            return x
+        if k not in tr:
+            todo.setdefault(k, None)
+            return x
+        return x.replace(k, tr[k])
+    code: list[str] = []
+    def keep(m):
+        code.append(m.group(0))
+        return f"\0{len(code) - 1}\0"
+    h = _CODE.sub(keep, markup)
+    h = _TXT.sub(lambda m: ">" + t(m.group(1)) + "<", h)
+    h = _ATTR.sub(lambda m: f'{m.group(1)}="{t(m.group(2))}"', h)
+    h = _META.sub(lambda m: m.group(1) + t(m.group(2)) + m.group(3), h)
+    h = re.sub("\0(\\d+)\0", lambda m: code[int(m.group(1))], h)
+    h = _ASSET.sub(lambda m: m.group(1) + "../" + m.group(2) + m.group(3), h)
+    h = h.replace("assets/site.js", f"assets/site.{lang}.js")
+    h = h.replace('<html lang="nl">', f'<html lang="{lang}">').replace('data-language="nl"', f'data-language="{lang}"')
+    h = re.sub(r"(</svg>)<span>NL</span>(</summary>)", rf"\1<span>{lang.upper()}</span>\2", h, count=1)
+    return re.sub(r'<div class="langm">.*?</div>', lang_menu(page, lang), h, count=1)
+
+
+def write_langs(pages_: dict, js: str) -> None:
+    for lang in LANGS:
+        f = ROOT / f"data/i18n/{lang}.json"
+        tr = json.loads(f.read_text("utf8")) if f.exists() else {}
+        todo: dict = {}
+        out = {path: translate(markup, path, lang, tr, todo) for path, markup in pages_.items()}
+        todo.update({x: None for x in JS_TEXT if x not in tr})
+        if LIVE and todo:  # nooit half-Nederlandse EN/DE-pagina's live zetten
+            print(f"{lang}: OVERGESLAGEN, {len(todo)} teksten nog niet vertaald")
+            continue
+        for path, markup in out.items():
+            target = OUT / lang / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(markup, "utf8", newline="\n")
+        ljs = js
+        for x in JS_TEXT:
+            if x in tr:
+                ljs = ljs.replace(json.dumps(x, ensure_ascii=False), json.dumps(tr[x], ensure_ascii=False))
+            else:
+                todo.setdefault(x, None)
+        (OUT / f"assets/site.{lang}.js").write_text(ljs, "utf8", newline="\n")
+        (ROOT / f"data/i18n/todo-{lang}.json").write_text(
+            json.dumps(list(todo), ensure_ascii=False, indent=0), "utf8", newline="\n")
+        print(f"{lang}: {len(pages_)} pagina's, {len(todo)} teksten nog niet vertaald")
+
+
 def main() -> None:
+    if LIVE:  # statische bestanden mee; robots.txt van de preview (Disallow) juist niet
+        for d in ("pimg", "media", "assets"):
+            shutil.copytree(ROOT / d, OUT / d, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("site*.js", "site.css"))
+        shutil.copy2(ROOT / "hero.jpg", OUT / "hero.jpg")
     _check_photos()
     write_assets()
-    for path, markup in pages().items():
+    all_pages = {p: re.sub(r'<div class="langm">.*?</div>', lang_menu(p, "nl"), m, count=1)
+                    .replace("</head>", alternates(p) + "</head>", 1) for p, m in pages().items()}
+    for path, markup in all_pages.items():
         target = OUT / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(markup, "utf8", newline="\n")
-    if LIVE:  # statische bestanden mee; robots.txt van de preview (Disallow) juist niet
-        for d in ("pimg", "media"):
-            shutil.copytree(ROOT / d, OUT / d, dirs_exist_ok=True)
-        shutil.copy2(ROOT / "hero.jpg", OUT / "hero.jpg")
+    write_langs(all_pages, (OUT / "assets/site.js").read_text("utf8"))
     print(f"ok {len(pages())} pagina's + assets/site.css + assets/site.js")
 
 
@@ -2710,7 +2796,7 @@ const VACT=__VACT__;
 
 (()=>{const track=document.getElementById("track");if(!track)return;
  const A={"bilfinger":3.81,"smulders":5.28,"damen":4.69,"deme":3.72,"ihc":1.68,"intero":3.54,"J-de-jonge":1.33,"kiwa":2.84,"hollandia":3.51,"one-dyas":1.45,"elia":2.67,"feadship":3.35,"mercon":1.45,"verwater":8.59,"sew":3.15,"spie":2.31,"strukton":4.28,"van-oord":1.48,"im-offshore":2.28,"robust-structures":4.02,"oceanco":6.49,"mercury":3.24};
- const own=new URL("logos/",document.querySelector('script[src$="assets/site.js"]').src);
+ const own=new URL("logos/",document.querySelector('script[src*="assets/site"]').src);
  // gelijk visueel oppervlak per logo (bijgesneden bestanden): h = sqrt(opp/ar), begrensd
  const h=Object.entries(A).map(([s,a])=>{const hh=Math.min(58,Math.max(22,Math.sqrt(4200/a)));return `<img src="${own}${s}.webp" alt="${s}" style="height:${hh.toFixed(0)}px;width:${(hh*a).toFixed(0)}px">`}).join("");
  track.innerHTML=h+h.replace(/<img/g,'<img aria-hidden="true"');})();
@@ -2806,11 +2892,10 @@ const VACT=__VACT__;
   tr.querySelectorAll(".tap").forEach(t=>t.addEventListener("click",()=>go(cur+(t.classList.contains("r")?1:-1))));
  });})();
 
-addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;v.src="media/hero.mp4";v.play().catch(()=>{})});
+addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;v.src=new URL("../media/hero.mp4",document.querySelector('script[src*="assets/site"]').src);v.play().catch(()=>{})});
 
 (()=>{const d=document.querySelector("details.lang");if(!d)return;
- // ponytail: DE via Google Translate tot er een echte Duitse versie is
- d.querySelector("[data-de]").href="https://translate.google.com/translate?sl=nl&tl=de&u="+encodeURIComponent(location.href);
+ d.querySelectorAll("a[hreflang]").forEach(a=>a.addEventListener("click",()=>{try{localStorage.q4sLang=a.hreflang}catch(e){}}));
  document.addEventListener("click",e=>{if(!d.contains(e.target))d.open=false});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")d.open=false});})();
 (()=>{const b=document.querySelector(".burger"),m=document.getElementById("mmenu");if(!b||!m)return;

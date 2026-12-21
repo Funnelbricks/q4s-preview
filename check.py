@@ -16,6 +16,7 @@ ROOT = Path(__file__).parent
 EXTERNAL = re.compile(r"^(?:https?:|mailto:|tel:|data:|javascript:|//|#)")
 
 expected = build.page_paths()
+expected += [f"{l}/{p}" for l in build.LANGS for p in expected]
 missing = [p for p in expected if not (ROOT / p).exists()]
 assert not missing, f"pagina's ontbreken: {missing}"
 
@@ -45,7 +46,7 @@ def check_refs(source: Path, text: str, markup: bool = True) -> None:
         if not target:
             continue
         refs_total += 1
-        path = (source.parent / target).resolve()
+        path = (ROOT / target.lstrip("/") if target.startswith("/") else source.parent / target).resolve()
         if target.endswith("/"):
             path = path / "index.html"
         if not path.exists():
