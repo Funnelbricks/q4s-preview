@@ -550,7 +550,7 @@ ORG_ID = SITE + "#organisatie"
 ORG_LD = {"@context": "https://schema.org", "@graph": [
     {"@type": "EmploymentAgency", "@id": ORG_ID, "name": "Q4S", "legalName": "Q4S B.V.",
      "alternateName": "Q4S Project Partners", "url": SITE, "logo": SITE + "assets/q4s-logo-640.webp",
-     "image": SITE + "og-image.png", "telephone": "+31857826818", "email": "info@q4s.nl",
+     "image": SITE + "assets/og-q4s.png", "telephone": "+31857826818", "email": "info@q4s.nl",
      "foundingDate": "2015", "vatID": NL["contact"]["details"]["btw"].split(": ")[1],
      "taxID": NL["contact"]["details"]["kvk"].split(": ")[1],
      "description": "Technisch uitzendbureau en detacheringsbureau uit Rotterdam voor petrochemie, "
@@ -576,7 +576,7 @@ def seo_head(page: str, markup: str) -> str:
     title = re.search(r"<title>(.*?)</title>", markup).group(1)
     desc = re.search(r'<meta name="description" content="([^"]*)"', markup).group(1)
     art = next((a for a in NL["news"]["articles"] if art_path(a) + "index.html" == page), None)
-    img = SITE + ("pimg/" + article_photo(art) + ".webp" if art else "og-image.png")
+    img = SITE + ("pimg/" + article_photo(art) + ".webp" if art else "assets/og-q4s.png")
     return (f'<link rel="canonical" href="{url}">\n'
             f'<meta property="og:type" content="{"article" if art else "website"}">\n'
             f'<meta property="og:site_name" content="Q4S">\n<meta property="og:locale" content="nl_NL">\n'
