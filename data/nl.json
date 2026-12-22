@@ -146,7 +146,7 @@
   },
   "about": {
     "hero": {
-      "title": "Over Q4S",
+      "title": "Technisch detacheringsbureau uit Rotterdam",
       "subtitle": "Quality Force — ons fundament, onze belofte."
     },
     "story": {
@@ -195,7 +195,7 @@
   "services": {
     "hero": {
       "label": "Q4S Diensten",
-      "title": "Onze Diensten",
+      "title": "Technisch personeel inhuren",
       "subtitle": "Technische werving, detachering, NDT consultancy en source inspection voor projecten in meerdere sectoren."
     },
     "intro": "Q4S biedt een volledig spectrum aan recruitment- en detacheringsoplossingen voor de industriële en infrastructuursector. Wij leveren professionals die niet alleen de techniek beheersen, maar ook begrijpen wat er op het spel staat.",
@@ -275,7 +275,7 @@
   },
   "wayWeWork": {
     "hero": {
-      "title": "Onze Aanpak",
+      "title": "Zo werven wij technisch personeel",
       "subtitle": "Transparant, efficiënt en altijd gericht op het beste resultaat."
     },
     "forEmployersLabel": "Voor Opdrachtgevers",
@@ -347,7 +347,7 @@
   "vacancies": {
     "hero": {
       "label": "Q4S Vacatures",
-      "title": "Vacatures & Opdrachten",
+      "title": "Technische vacatures en opdrachten",
       "subtitle": "Openstaande posities voor QA/QC inspecteurs, NDT-specialisten en technisch personeel in Nederland en internationaal."
     },
     "search": {
@@ -505,7 +505,7 @@
   "ndt": {
     "hero": {
       "label": "Specialisme",
-      "title": "NDT — Non-Destructive Testing",
+      "title": "NDT-inspecteurs inhuren",
       "subtitle": "Gecertificeerde NDT-inspecteurs (Level II & III) voor detachering en projectondersteuning in de industriële sector."
     },
     "intro": "Non-Destructive Testing is een kritieke discipline in de industriële kwaliteitsbewaking. Q4S levert gecertificeerde NDT-inspecteurs en -consultants die de meest complexe inspecties kunnen uitvoeren — van offshore platforms tot petrochemische installaties.",
@@ -577,7 +577,7 @@
     "notFound": "Artikel niet gevonden",
     "hero": {
       "label": "Q4S Nieuws",
-      "title": "Nieuws & Inzichten",
+      "title": "Kennis over techniek en personeel",
       "subtitle": "Updates uit de industrie, Q4S-nieuws en inzichten van onze experts."
     },
     "readMore": "Lees meer",

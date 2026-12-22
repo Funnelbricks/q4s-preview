@@ -293,6 +293,7 @@ def parse_team(src: str) -> list[dict[str, str]]:
 
 
 NL = json.loads((ROOT / "data/nl.json").read_text("utf8"))
+DP = json.loads((ROOT / "data/dienstpaginas.json").read_text("utf8"))  # dienstpagina's + NDT-uitleg
 VAC = json.loads((ROOT / "data/vacatures.json").read_text("utf8"))
 TEAM = parse_team((ROOT / "data/team.ts").read_text("utf8"))
 GJIL = next(m for m in TEAM if m["name"] == "Gjil de Jong")
@@ -378,6 +379,7 @@ def footer(depth: int) -> str:
                  (f["links"]["contact"], "contact/")]
     employers = [(f["forEmployers"]["findTalent"], "cv-uploaden/#opdrachtgever"),
                  (f["forEmployers"]["services"], "diensten/"),
+                 *((d["name"], d["slug"]) for d in DP["pages"]),
                  (f["forEmployers"]["contact"], "contact/")]
     candidates = [(f["forCandidates"]["vacancies"], "vacatures/"),
                   (f["forCandidates"]["uploadCv"], "cv-uploaden/")]
@@ -414,8 +416,8 @@ def footer(depth: int) -> str:
       <p class="tg">Elk project begint met de juiste mensen.</p>
       <div class="ft-cert">
         <a href="https://www.q4s.nl/SNA_VerklaringVanRegistratie.pdf" target="_blank" rel="noopener" title="SNA-geregistreerd (NEN 4400-1)"><img loading="lazy" src="{rel(depth)}assets/cert/sna-white.webp" alt="SNA-geregistreerd, NEN 4400-1"></a>
-        <a href="https://docs.google.com/viewerng/viewer?url=http://q4s.nl/onewebmedia/Signed_Cert_276993-2018-ASCC-NLD-RvA_ENG-20220210-20220211082743.pdf&amp;_r=1" target="_blank" rel="noopener" title="VCU-gecertificeerd"><img loading="lazy" src="{rel(depth)}assets/cert/vcu-white.webp" alt="VCU-gecertificeerd"></a>
-        <a href="https://docs.google.com/viewerng/viewer?url=http://q4s.nl/onewebmedia/ISO-9001-251980-2017-AQ-NLD-RvA-3-en-US-20240131-20240131144352.pdf" target="_blank" rel="noopener" title="ISO 9001:2015, DNV"><img loading="lazy" src="{rel(depth)}assets/cert/dnv-white.webp" alt="ISO 9001:2015 gecertificeerd door DNV"></a>
+        <span title="VCU-gecertificeerd"><img loading="lazy" src="{rel(depth)}assets/cert/vcu-white.webp" alt="VCU-gecertificeerd"></span>
+        <span title="ISO 9001:2015, DNV"><img loading="lazy" src="{rel(depth)}assets/cert/dnv-white.webp" alt="ISO 9001:2015 gecertificeerd door DNV"></span>
       </div>
     </div>
     {column(f["links"]["title"], nav_links)}
@@ -605,8 +607,8 @@ def doc(*, depth: int, title: str, description: str, body: str,
 <meta name="color-scheme" content="only light">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-{ROBOTS_META}<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+{ROBOTS_META}<link rel="preload" href="{r}assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="{r}assets/favicon.png" type="image/png">
 <link rel="stylesheet" href="{r}assets/site.css?v={hashlib.md5(SHARED_CSS.encode()).hexdigest()[:8]}">
 {head_extra}{ANALYTICS}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
@@ -614,7 +616,7 @@ def doc(*, depth: int, title: str, description: str, body: str,
 {nav(depth, active)}
 {body}
 {footer(depth)}
-<script src="{r}assets/site.js"></script>
+<script src="{r}assets/site.js?v={hashlib.md5(SHARED_JS.encode()).hexdigest()[:8]}"></script>
 </body>
 </html>
 """
@@ -853,6 +855,19 @@ def vacancies_page() -> str:
                body=body, active="vacatures/")
 
 
+COUNTRIES = {"Nederland": "NL", "Noordzee": "NL", "Duitsland": "DE", "België": "BE"}
+PROVINCES = {"Zuid-Holland", "Noord-Holland", "Zeeland", "Noord-Brabant", "Utrecht", "Gelderland",
+             "Limburg", "Overijssel", "Flevoland", "Drenthe", "Friesland", "Groningen"}
+
+
+def job_address(loc: str) -> dict:
+    """Vacatureplaats -> PostalAddress: land, provincie en plaats elk in het juiste veld."""
+    out = {"@type": "PostalAddress", "addressCountry": COUNTRIES.get(loc, "NL")}
+    if loc and loc not in COUNTRIES:
+        out["addressRegion" if loc in PROVINCES else "addressLocality"] = loc.removeprefix("Regio ")
+    return out
+
+
 def vacancy_page(vacancy: dict) -> str:
     v = NL["vacancies"]["detail"]
     key = disc(vacancy)
@@ -885,12 +900,12 @@ def vacancy_page(vacancy: dict) -> str:
     wa_txt = f'Hoi Gjil, ik heb interesse in de vacature {vacancy["title"]}.'
     json_ld = ""
     if vacancy.get("jobPosting"):
-        from datetime import datetime, timedelta
+        # Geen validThrough: de feed kent geen einddatum, en Google wil hem dan weggelaten hebben.
+        # Zolang een vacature in de feed staat, is hij open.
         jp = dict(vacancy["jobPosting"], url=f'{SITE}vacatures/{vacancy["slug"]}/',
+                  jobLocation={"@type": "Place", "address": job_address(vacancy["location"])},
                   hiringOrganization={"@type": "Organization", "@id": ORG_ID, "name": "Q4S",
                                       "sameAs": SITE, "logo": SITE + "assets/q4s-logo-640.webp"})
-        # ponytail: feed kent geen einddatum; 90 dagen na plaatsing, build ververst dagelijks met de feed
-        jp["validThrough"] = (datetime.fromisoformat(jp["datePosted"][:10]) + timedelta(days=90)).date().isoformat()
         json_ld = ld_json(jp)
 
     body = f"""
@@ -963,10 +978,21 @@ def services_page() -> str:
     why = NL["home"]["why"]
     sectors = NL["home"]["sectors"]
     p = PHOTOS["diensten"]
+    names = {d["slug"]: d["name"] for d in DP["pages"]} | {
+        "ndt/": NL["ndt"]["hero"]["title"], "onze-aanpak/": NL["wayWeWork"]["hero"]["title"],
+        **{art_path(a): a["title"] for a in NL["news"]["articles"]}}
+    target = {"recruitment": "diensten/werving-en-selectie/", "detachering": "diensten/detachering/",
+              "ndt-consultancy": "ndt/", "qa-qc": "diensten/qa-qc-inspecteur-inhuren/",
+              "source-inspection": "nieuws/source-inspection/",
+              "projectuitvoering": "onze-aanpak/"}
+
+    def more(key: str) -> str:
+        return (f'<a class="btn l" style="margin-top:24px" href="{link(target[key], 1)}">{esc(names[target[key]])} '
+                '<span class="arr">&rarr;</span></a>')
 
     svc = "".join(
         f'<article class="gc"><span class="gn">{i + 1:02d}</span><h3>{esc(it["title"])}</h3>'
-        f'<p>{esc(it["desc"])}</p>{feature_list(it["features"])}</article>'
+        f'<p>{esc(it["desc"])}</p>{feature_list(it["features"])}{more(it["id"])}</article>'
         for i, it in enumerate(s["items"]))
     whys = "".join(f'<div><span class="gn">{i + 1:02d}</span><h3>{esc(it["title"])}</h3><p>{esc(it["desc"])}</p></div>'
                    for i, it in enumerate(why["items"]))
@@ -1003,6 +1029,42 @@ def services_page() -> str:
     return doc(depth=1, title=NL["seo"]["services"]["title"],
                description=NL["seo"]["services"]["description"],
                body=body, active="diensten/")
+
+
+def service_detail(d: dict) -> str:
+    others = "".join(f'<li><a href="{link(o["slug"], 2)}"><span>{esc(o["name"])}</span><small></small><i>&rarr;</i></a></li>'
+                     for o in DP["pages"] if o is not d)
+    others += (f'<li><a href="{link("ndt/", 2)}"><span>{esc(NL["ndt"]["hero"]["title"])}</span><small></small><i>&rarr;</i></a></li>')
+    body = f"""
+{phero(img_src(d["photo"], 2), eyebrow=NL["services"]["hero"]["label"], title=esc(d["name"]), sub=d["sub"], alt="")}
+
+<section><div class="w">
+  <div class="aside">
+    <div class="prose">{render_article(d["content"])}{faq_block(d["faq"])}</div>
+    <div class="card">
+      <h3>Hulp nodig bij je project?</h3>
+      <p>Vertel wat je zoekt, dan stellen wij een shortlist samen.</p>
+      <a class="btn o" href="{link("cv-uploaden/#opdrachtgever", 2)}">{esc(NL["home"]["employerCta"]["button"])} <span class="arr">&rarr;</span></a>
+      <a class="btn l" href="{link("contact/", 2)}">{esc(NL["services"]["cta"]["button"])}</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="oo soft"><div class="w">
+  <div class="oh"><span class="mono">{esc(NL["services"]["hero"]["label"])}</span><h2>{esc(NL["home"]["services"]["title"])}</h2></div>
+  <ul class="rl">{others}</ul>
+</div></section>
+
+{gjil_block(2)}
+
+{end_cta(2,
+         (NL["home"]["employerCta"]["title"], NL["services"]["cta"]["body"],
+          NL["home"]["employerCta"]["button"], "cv-uploaden/#opdrachtgever"),
+         (NL["home"]["cvUpload"]["title"], NL["contact"]["forCandidates"]["body"],
+          NL["home"]["cvUpload"]["button"], "cv-uploaden/"))}"""
+    return doc(depth=2, title=d["title"], description=d["description"], body=body, active="diensten/",
+               head_extra=service_ld(d["name"], d["description"], d["slug"], d["faq"],
+                                     [("Home", ""), ("Diensten", "diensten/"), (d["name"], d["slug"])]))
 
 
 # --------------------------------------------------------------------------
@@ -1045,6 +1107,11 @@ def ndt_page() -> str:
   <div class="vlist" data-story>{rows}</div><div class="vfloat" id="vfloat"></div>
 </div></section>
 
+<section class="oo soft"><div class="w">
+  <div class="oh"><span class="mono">NDT in de praktijk</span><h2>Zo kies je de juiste inspecteur</h2></div>
+  <div class="prose">{render_article(DP["ndt"]["content"])}{faq_block(DP["ndt"]["faq"])}</div>
+</div></section>
+
 {gjil_block(1)}
 
 {end_cta(1,
@@ -1052,8 +1119,10 @@ def ndt_page() -> str:
          (NL["home"]["cvUpload"]["title"],
           "Werk je als NDT- of QA/QC-inspecteur? Laat je gegevens achter.",
           n["cta"]["uploadCv"], "cv-uploaden/"))}"""
-    return doc(depth=1, title="NDT & inspectie | Q4S", description=n["intro"][:158],
-               body=body, active=None)
+    return doc(depth=1, title="NDT-inspecteurs en NDO-personeel inhuren | Q4S",
+               description="NDT-inspecteur nodig? Q4S levert gecertificeerde Level II- en III-inspecteurs voor UT, RT, MT, PT en VT in offshore, petrochemie en staalbouw.", body=body, active=None,
+               head_extra=service_ld(n["hero"]["title"], n["intro"], "ndt/", DP["ndt"]["faq"],
+                                     [("Home", ""), (n["hero"]["title"], "ndt/")]))
 
 
 # --------------------------------------------------------------------------
@@ -1259,7 +1328,8 @@ def art_path(article: dict) -> str:
 # Links in artikeltekst gebruiken nog de routesleutels van de oude Next-site.
 ART_LINKS = {"/services": "diensten/", "/vacancies": "vacatures/", "/upload-cv": "cv-uploaden/",
              "/contact": "contact/", "/way-we-work": "onze-aanpak/", "/about": "over-ons/",
-             "/ndt": "ndt/"}
+             "/ndt": "ndt/", "/detachering": "diensten/detachering/", "/werving": "diensten/werving-en-selectie/",
+             "/lassers": "diensten/lassers-inhuren/", "/qaqc": "diensten/qa-qc-inspecteur-inhuren/"}
 
 
 def art_href(target: str, depth: int) -> str:
@@ -1315,6 +1385,30 @@ def news_page() -> str:
                body=body, active="nieuws/")
 
 
+def faq_block(faq) -> str:
+    if not faq:
+        return ""
+    return f'<h2>{esc(NL["news"]["faqTitle"])}</h2><div class="faq">' + "".join(
+        f'<details><summary>{esc(f["q"])}</summary><p>{esc(f["a"])}</p></details>' for f in faq) + "</div>"
+
+
+def faq_ld(faq) -> dict:
+    return {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in faq]}
+
+
+def crumbs_ld(items) -> dict:
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": nm, "item": SITE + u} for i, (nm, u) in enumerate(items)]}
+
+
+def service_ld(name: str, description: str, path: str, faq, crumbs) -> str:
+    return ld_json({"@context": "https://schema.org", "@graph": [
+        {"@type": "Service", "name": name, "description": description, "url": SITE + path,
+         "provider": {"@type": "EmploymentAgency", "@id": ORG_ID, "name": "Q4S", "url": SITE},
+         "areaServed": ["NL", "BE", "DE"]}, crumbs_ld(crumbs), faq_ld(faq)]})
+
+
 def article_ld(article: dict) -> str:
     """BlogPosting + kruimelpad (+ FAQPage) als één JSON-LD-graph."""
     url = SITE + art_path(article)
@@ -1326,22 +1420,15 @@ def article_ld(article: dict) -> str:
               "inLanguage": "nl", "wordCount": words, "mainEntityOfPage": url,
               "articleSection": NL["news"]["categories"][article["category"]],
               "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID}},
-             {"@type": "BreadcrumbList", "itemListElement": [
-                 {"@type": "ListItem", "position": i + 1, "name": nm, "item": SITE + u}
-                 for i, (nm, u) in enumerate([("Home", ""), ("Nieuws", "nieuws/"),
-                                              (article["title"], art_path(article))])]}]
+             crumbs_ld([("Home", ""), ("Nieuws", "nieuws/"), (article["title"], art_path(article))])]
     if article.get("faq"):
-        graph.append({"@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}}
-            for f in article["faq"]]})
+        graph.append(faq_ld(article["faq"]))
     return ld_json({"@context": "https://schema.org", "@graph": graph})
 
 
 def article_page(article: dict) -> str:
     n = NL["news"]
-    faq_html = (f'<h2>{esc(n["faqTitle"])}</h2><div class="faq">' + "".join(
-        f'<details><summary>{esc(f["q"])}</summary><p>{esc(f["a"])}</p></details>'
-        for f in article.get("faq", [])) + "</div>") if article.get("faq") else ""
+    faq_html = faq_block(article.get("faq"))
     p = PHOTOS["nieuws"]
     linked = re.findall(r"\(/news/(\d+)\)", article["content"])
     others = [a for a in n["articles"] if a["id"] != article["id"]]
@@ -1651,7 +1738,7 @@ LEGAL = {
    "<tr><td>Vercel Web Analytics</td><td>Anonieme bezoekstatistieken, zonder cookies en zonder persoonsgegevens</td><td>Analytisch (cookieloos)</td><td>n.v.t.</td></tr>"
    "<tr><td>Google Maps (alleen na klik)</td><td>Toont onze locatie op de kaart</td><td>Derde partij</td><td>Volgens <a href=\"https://policies.google.com/technologies/cookies\" target=\"_blank\" rel=\"noopener\">Google</a></td></tr>"
    "</tbody></table>"]),
- ("Externe diensten", ["We laden lettertypen via Google Fonts. Daarbij ziet Google je IP-adres, maar er worden geen cookies geplaatst.",
+ ("Externe diensten", ["Onze lettertypen staan op onze eigen server. Daarvoor gaan er geen gegevens naar Google.",
    "Links naar LinkedIn, Instagram en WhatsApp openen de betreffende dienst. Op hun eigen site gelden hun eigen cookieregels."]),
  ("Cookies beheren", ["Je kunt cookies en opgeslagen sitegegevens altijd verwijderen of blokkeren via de instellingen van je browser. De website blijft dan gewoon werken; alleen de kaart vraagt opnieuw om toestemming."]),
  ("Vragen", [f"Neem contact op via <a href=\"mailto:info@q4s.nl\">info@q4s.nl</a>. Zie ook ons <a href=\"../privacy/\">privacybeleid</a>. Laatst bijgewerkt: {UPDATED}."]),
@@ -1701,6 +1788,7 @@ def pages() -> dict[str, str]:
     out = {"index.html": home(), "vacatures/index.html": vacancies_page(),
            "diensten/index.html": services_page(),
            "ndt/index.html": ndt_page(),
+           **{d["slug"] + "index.html": service_detail(d) for d in DP["pages"]},
            "onze-aanpak/index.html": approach_page(),
            "over-ons/index.html": about_page(),
            "nieuws/index.html": news_page(),
@@ -1845,6 +1933,7 @@ def write_llms() -> None:
     """llms.txt: korte, feitelijke samenvatting voor AI-zoekmachines (ChatGPT, Perplexity, Claude)."""
     arts = "\n".join(f"- [{a['title']}]({SITE}{art_path(a)}): {a.get('metaDescription') or a['excerpt']}"
                      for a in NL["news"]["articles"])
+    services = "\n".join(f"- [{d['name']}]({SITE}{d['slug']}): {d['description']}" for d in DP["pages"])
     (OUT / "llms.txt").write_text(f"""# Q4S B.V. (Q4S Project Partners)
 
 > Technisch uitzendbureau en detacheringsbureau uit Rotterdam (sinds 2015). Q4S werft en detacheert technische vakmensen: monteurs, lassers, pijpfitters, E&I-monteurs, engineers, werkvoorbereiders, uitvoerders, projectleiders en QA/QC- en NDT-inspecteurs, voor petrochemie, offshore olie & gas, offshore wind, staalbouw, scheepsbouw en haven & infra.
@@ -1859,6 +1948,7 @@ def write_llms() -> None:
 ## Belangrijke pagina's
 - [Vacatures]({SITE}vacatures/): actuele technische vacatures en opdrachten ({len(VAC)})
 - [Diensten]({SITE}diensten/): technisch personeel inhuren, detachering, werving en selectie
+{services}
 - [Onze aanpak]({SITE}onze-aanpak/)
 - [Over Q4S]({SITE}over-ons/)
 - [CV uploaden]({SITE}cv-uploaden/)
@@ -1882,7 +1972,7 @@ def write_langs(pages_: dict, js: str) -> None:
         for path, markup in out.items():
             target = OUT / lang / path
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(markup, "utf8", newline="\n")
+            target.write_text(responsive(markup), "utf8", newline="\n")
         ljs = js
         for x in JS_TEXT:
             if x in tr:
@@ -1893,6 +1983,32 @@ def write_langs(pages_: dict, js: str) -> None:
         (ROOT / f"data/i18n/todo-{lang}.json").write_text(
             json.dumps(list(todo), ensure_ascii=False, indent=0), "utf8", newline="\n")
         print(f"{lang}: {len(pages_)} pagina's, {len(todo)} teksten nog niet vertaald")
+
+
+_PIMG_TAG = re.compile(r'<img src="([^"]*pimg/)([\w-]+)\.webp"([^>]*)>')
+
+
+def responsive(markup: str) -> str:
+    """srcset voor elke pimg-foto. Beeldvullend = 100vw, kaarten en rijen = halve breedte op desktop."""
+    def tag(m):
+        base, name, rest = m.groups()
+        sizes = "100vw" if "fetchpriority" in rest or 'class="' in rest else "(max-width:760px) 100vw, 50vw"
+        small = [f"{base}{name}-{w}.webp {w}w" for w in (800, 1200) if (ROOT / f"pimg/{name}-{w}.webp").exists()]
+        if not small:
+            return m.group(0)
+        full = 1280 if name == "staalbouw-4" else 1600
+        return f'<img src="{base}{name}.webp" srcset="{", ".join(small)}, {base}{name}.webp {full}w" sizes="{sizes}"{rest}>'
+    return _PIMG_TAG.sub(tag, markup)
+
+
+def prune_vacancies() -> None:
+    """Vervallen vacatures verwijderen, zodat ze niet als spookpagina online blijven."""
+    slugs = {v["slug"] for v in VAC}
+    assert slugs, "lege vacaturelijst: niets opruimen"
+    for lang in ("", *LANGS):
+        for d in (OUT / lang / "vacatures").glob("*/"):
+            if d.name not in slugs:
+                shutil.rmtree(d)
 
 
 def main() -> None:
@@ -1912,7 +2028,8 @@ def main() -> None:
     for path, markup in all_pages.items():
         target = OUT / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(markup, "utf8", newline="\n")
+        target.write_text(responsive(markup), "utf8", newline="\n")
+    prune_vacancies()
     write_langs(all_pages, (OUT / "assets/site.js").read_text("utf8"))
     print(f"ok {len(pages())} pagina's + assets/site.css + assets/site.js")
 
@@ -1923,7 +2040,9 @@ _apply_rewrites()
 # SHARED_CSS = de complete CSS uit index.html (ongewijzigd, alleen url()'s zijn
 # nu relatief aan assets/) + de componenten voor de binnenpagina's daarachter.
 # --------------------------------------------------------------------------
-SHARED_CSS = r""":root{color-scheme:only light;--o:#e8430a;--o2:#c73508;--ink:#0b0b0c;--ink2:#151517;--g:#6b6b70;--line:#e6e6e8;--soft:#f5f5f4;--pad:clamp(20px,4.5vw,88px)}
+SHARED_CSS = r"""@font-face{font-family:Geist;font-weight:400 800;font-display:swap;src:url(fonts/geist.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-weight:500;font-display:swap;src:url(fonts/geist-mono.woff2) format("woff2")}
+:root{color-scheme:only light;--o:#e8430a;--o2:#c73508;--ink:#0b0b0c;--ink2:#151517;--g:#6b6b70;--line:#e6e6e8;--soft:#f5f5f4;--pad:clamp(20px,4.5vw,88px)}
 *{box-sizing:border-box;margin:0}
 body{font-family:Geist,system-ui,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
@@ -2205,7 +2324,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.6);font-size:14px;padding:4
 body.go .hero .bg{transform:none;opacity:1}
 nav{transform:translateY(-110%);transition:transform .9s cubic-bezier(.16,1,.3,1) .9s,background .3s}
 body.go nav{transform:none}
-.hero h1{opacity:0;transform:translateX(-70vw);transition:opacity .7s .15s,transform 1.2s cubic-bezier(.16,1,.3,1) .15s}
+.hero h1{opacity:0;transform:translateX(-70vw);transition:opacity .5s,transform 1s cubic-bezier(.16,1,.3,1)}
 body.go .hero h1{opacity:1;transform:none}
 .hero .sub{opacity:0;transform:translateX(-60px);transition:opacity .8s .7s,transform 1s cubic-bezier(.16,1,.3,1) .7s}
 .route{opacity:0;transition:transform 1s cubic-bezier(.16,1,.3,1),opacity .6s,background .25s}
@@ -2318,7 +2437,7 @@ nav.up,body.go nav.up{transform:translateY(-100%);box-shadow:none}
 .cline a{font-weight:500;transition:color .2s}.cline a:hover{color:var(--o)}
 @media (max-width:900px){.cgrid{grid-template-columns:1fr}.cline{grid-template-columns:1fr;gap:4px}}
 /* INTRO */
-#intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;overflow:hidden;clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.76,0,.24,1),visibility .9s}
+#intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;overflow:hidden;clip-path:inset(0 0 0 0);transition:clip-path .6s cubic-bezier(.76,0,.24,1),visibility .6s}
 #intro.out{clip-path:inset(0 0 100% 0);visibility:hidden}
 #intro.out .lg{transition:opacity .45s,transform .9s cubic-bezier(.76,0,.24,1);opacity:0;transform:translateY(-40px)}
 #intro .net{position:absolute;inset:0;width:100%;height:100%}
@@ -2969,10 +3088,10 @@ const VACT=__VACT__;
   segs.forEach(([[a,b],[c,e]],k)=>{const l=document.createElementNS(NS,"line"),x1=a*W,y1=b*H,x2=c*W,y2=e*H;
     Object.entries({x1,y1,x2,y2}).forEach(([n,v])=>l.setAttribute(n,v.toFixed(1)));l.style.setProperty("--L",Math.hypot(x2-x1,y2-y1).toFixed(1)+"px");
     if(k%4==1)l.setAttribute("class","o");
-    l.style.setProperty("--d",(k*.07).toFixed(2)+"s");l.style.setProperty("--t",(0.7+(k%3)*.15).toFixed(2)+"s");net.append(l)});
+    l.style.setProperty("--d",(k*.02).toFixed(2)+"s");l.style.setProperty("--t",(0.4+(k%3)*.08).toFixed(2)+"s");net.append(l)});
   let done=false;
-  const end=()=>{if(done)return;done=true;intro.classList.add("out");reveal();setTimeout(()=>intro.remove(),950)};
-  setTimeout(end,2300);
+  const end=()=>{if(done)return;done=true;intro.classList.add("out");reveal();setTimeout(()=>intro.remove(),650)};
+  setTimeout(end,900);
   intro.addEventListener("click",end);
 })();
 
@@ -2991,7 +3110,7 @@ const VACT=__VACT__;
 (()=>{const fl=document.getElementById("vfloat");if(!fl||!matchMedia("(hover:hover)").matches)return;
  const rows=[...document.querySelectorAll(".vr")].filter(r=>r.querySelector("img"));
  if(!rows.length)return;
- rows.forEach(r=>{const i=r.querySelector("img").cloneNode();i.loading="eager";fl.append(i)});
+ rows.forEach(r=>{const i=r.querySelector("img").cloneNode();i.sizes="300px";i.loading="eager";fl.append(i)});
  const imgs=[...fl.children];let x=0,y=0,cx=0,cy=0,raf=0;
  const loop=()=>{cx+=(x-cx)*.15;cy+=(y-cy)*.15;fl.style.left=cx+"px";fl.style.top=cy+"px";raf=requestAnimationFrame(loop)};
  rows.forEach((r,k)=>{r.addEventListener("mouseenter",e=>{if(!fl.classList.contains("on")){cx=e.clientX;cy=e.clientY}

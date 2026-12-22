@@ -12,6 +12,10 @@
 ## Belangrijke pagina's
 - [Vacatures](https://www.q4s.nl/vacatures/): actuele technische vacatures en opdrachten (30)
 - [Diensten](https://www.q4s.nl/diensten/): technisch personeel inhuren, detachering, werving en selectie
+- [Technische detachering](https://www.q4s.nl/diensten/detachering/): Technische vakmensen gedetacheerd op je project. Q4S regelt werving, contract, loon en verzekering voor petrochemie, offshore en staalbouw.
+- [Werving en selectie in de techniek](https://www.q4s.nl/diensten/werving-en-selectie/): Vaste technische medewerkers vinden? Q4S zoekt, screent en stelt kandidaten voor in petrochemie, offshore, staalbouw en scheepsbouw.
+- [Lassers en pijpfitters inhuren](https://www.q4s.nl/diensten/lassers-inhuren/): Gecertificeerde lassers, pijpfitters en monteurs inhuren voor petrochemie, offshore, staalbouw of scheepsbouw? Q4S regelt het vanuit Rotterdam.
+- [QA/QC- en lasinspecteurs inhuren](https://www.q4s.nl/diensten/qa-qc-inspecteur-inhuren/): QA/QC-inspecteur, QC-manager of lasinspecteur nodig? Q4S levert kwaliteitsmensen voor offshore, petrochemie, staalbouw en scheepsbouw.
 - [Onze aanpak](https://www.q4s.nl/onze-aanpak/)
 - [Over Q4S](https://www.q4s.nl/over-ons/)
 - [CV uploaden](https://www.q4s.nl/cv-uploaden/)

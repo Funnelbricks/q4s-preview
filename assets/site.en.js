@@ -30,10 +30,10 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
   segs.forEach(([[a,b],[c,e]],k)=>{const l=document.createElementNS(NS,"line"),x1=a*W,y1=b*H,x2=c*W,y2=e*H;
     Object.entries({x1,y1,x2,y2}).forEach(([n,v])=>l.setAttribute(n,v.toFixed(1)));l.style.setProperty("--L",Math.hypot(x2-x1,y2-y1).toFixed(1)+"px");
     if(k%4==1)l.setAttribute("class","o");
-    l.style.setProperty("--d",(k*.07).toFixed(2)+"s");l.style.setProperty("--t",(0.7+(k%3)*.15).toFixed(2)+"s");net.append(l)});
+    l.style.setProperty("--d",(k*.02).toFixed(2)+"s");l.style.setProperty("--t",(0.4+(k%3)*.08).toFixed(2)+"s");net.append(l)});
   let done=false;
-  const end=()=>{if(done)return;done=true;intro.classList.add("out");reveal();setTimeout(()=>intro.remove(),950)};
-  setTimeout(end,2300);
+  const end=()=>{if(done)return;done=true;intro.classList.add("out");reveal();setTimeout(()=>intro.remove(),650)};
+  setTimeout(end,900);
   intro.addEventListener("click",end);
 })();
 
@@ -52,7 +52,7 @@ const VACT={"3d-laser-scanning-engineer-2": "3D Laser Scanning Engineer", "integ
 (()=>{const fl=document.getElementById("vfloat");if(!fl||!matchMedia("(hover:hover)").matches)return;
  const rows=[...document.querySelectorAll(".vr")].filter(r=>r.querySelector("img"));
  if(!rows.length)return;
- rows.forEach(r=>{const i=r.querySelector("img").cloneNode();i.loading="eager";fl.append(i)});
+ rows.forEach(r=>{const i=r.querySelector("img").cloneNode();i.sizes="300px";i.loading="eager";fl.append(i)});
  const imgs=[...fl.children];let x=0,y=0,cx=0,cy=0,raf=0;
  const loop=()=>{cx+=(x-cx)*.15;cy+=(y-cy)*.15;fl.style.left=cx+"px";fl.style.top=cy+"px";raf=requestAnimationFrame(loop)};
  rows.forEach((r,k)=>{r.addEventListener("mouseenter",e=>{if(!fl.classList.contains("on")){cx=e.clientX;cy=e.clientY}
