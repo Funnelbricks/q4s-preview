@@ -610,7 +610,7 @@ def doc(*, depth: int, title: str, description: str, body: str,
 {ROBOTS_META}<link rel="preload" href="{r}assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="{r}assets/favicon.png" type="image/png">
 <link rel="stylesheet" href="{r}assets/site.css?v={hashlib.md5(SHARED_CSS.encode()).hexdigest()[:8]}">
-{head_extra}{ANALYTICS}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{head_extra}{ANALYTICS}
 </head>
 <body{cls}>
 {nav(depth, active)}
@@ -672,8 +672,8 @@ HERO_AND_REST
   <div class="head"><h2>Bewezen op de werkvloer</h2></div>
   <div class="bento" data-story>
     <div class="case big"><div class="mono" style="opacity:.8">Case &middot; Document control</div><div><div class="k">4 document controllers in 1 week</div><p style="margin-top:16px;opacity:.85;max-width:44ch">De opdracht: binnen &eacute;&eacute;n week vier document controllers vinden die niet alleen het vak beheersen, maar ook alle vereiste papieren op orde hebben. Na zeven dagen stonden ze er alle vier. Zo snel schakelen we als het erop aankomt.</p></div></div>
-    <div class="case ph" style="background-image:url(pimg/wind-1.webp)"><blockquote>&ldquo;Drie zeer gekwalificeerde inspecteurs binnen twee weken. Professioneel, snel en betrouwbaar.&rdquo;</blockquote></div>
-    <div class="case ph" style="background-image:url(pimg/petrochemie-3.webp)"><blockquote>&ldquo;Ook over de grens staan onze mensen op de werkvloer: van Nederland tot in de Duitse petrochemie.&rdquo;</blockquote></div>
+    <div class="case ph" style="background-image:url(pimg/wind-1-800.webp)"><blockquote>&ldquo;Drie zeer gekwalificeerde inspecteurs binnen twee weken. Professioneel, snel en betrouwbaar.&rdquo;</blockquote></div>
+    <div class="case ph" style="background-image:url(pimg/petrochemie-3-800.webp)"><blockquote>&ldquo;Ook over de grens staan onze mensen op de werkvloer: van Nederland tot in de Duitse petrochemie.&rdquo;</blockquote></div>
   </div>
 </div></section>
 
@@ -688,7 +688,7 @@ HERO_AND_REST
 
 <section class="sec">
   <div class="sx" id="sx">
-    <div class="sxbg"><img src="{sector_photos[0]}" alt="" class="on" loading="eager"><img src="{sector_photos[1]}" alt="" class="" loading="eager"><img src="{sector_photos[2]}" alt="" class="" loading="lazy"><img src="{sector_photos[3]}" alt="" class="" loading="lazy"><img src="{sector_photos[4]}" alt="" class="" loading="lazy"><img src="{sector_photos[5]}" alt="" class="" loading="lazy"><img src="{sector_photos[6]}" alt="" class="" loading="lazy"></div>
+    <div class="sxbg"><img src="{sector_photos[0]}" alt="" class="on" loading="lazy"><img src="{sector_photos[1]}" alt="" class="" loading="lazy"><img src="{sector_photos[2]}" alt="" class="" loading="lazy"><img src="{sector_photos[3]}" alt="" class="" loading="lazy"><img src="{sector_photos[4]}" alt="" class="" loading="lazy"><img src="{sector_photos[5]}" alt="" class="" loading="lazy"><img src="{sector_photos[6]}" alt="" class="" loading="lazy"></div>
     <div class="sxin">
       <div class="sxl"><h2>Waar onze mensen werken.</h2><ol><li data-i="0" class=on><b>01</b><span>Petrochemie</span><em></em></li><li data-i="1"><b>02</b><span>Offshore olie &amp; gas</span><em></em></li><li data-i="2"><b>03</b><span>Offshore wind</span><em></em></li><li data-i="3"><b>04</b><span>Staalbouw</span><em></em></li><li data-i="4"><b>05</b><span>Scheepsbouw</span><em></em></li><li data-i="5"><b>06</b><span>Lassen &amp; montage</span><em></em></li><li data-i="6"><b>07</b><span>Haven &amp; infra</span><em></em></li></ol></div>
       <div class="sxr"><div class="sxi on"><p>Raffinaderijen en chemische sites. Wij leveren de mensen voor onderhoud, turnarounds en nieuwbouw.</p></div><div class="sxi"><p>Op het platform of in de yard: de juiste vakman op de juiste plek.</p></div><div class="sxi"><p>Monopiles, jackets en substations voor de energietransitie.</p></div><div class="sxi"><p>Zware constructies, van werkplaats tot montage op locatie.</p></div><div class="sxi"><p>Van casco tot oplevering op Nederlandse en internationale werven.</p></div><div class="sxi"><p>Vakmensen voor laswerk, pijpleidingen en montage.</p></div><div class="sxi"><p>Kades, kranen, bruggen en installaties in en rond de haven.</p></div><a class="btn o" href="#vac">Bekijk vacatures <span class="arr">&rarr;</span></a></div>
@@ -2163,7 +2163,7 @@ section{padding:clamp(80px,10vw,140px) 0}
 /* CASES */
 .bento{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:auto auto;gap:16px}
 .case{padding:34px;background:var(--soft);display:flex;flex-direction:column;justify-content:space-between;min-height:260px;position:relative}
-.case.big{grid-row:span 2;background:#000 url(../pimg/offshore-1.webp) center/cover;color:#fff;min-height:540px}
+.case.big{grid-row:span 2;background:#000 url(../pimg/offshore-1-1200.webp) center/cover;color:#fff;min-height:540px}
 .case.ph{background-color:#000;background-position:center;background-size:cover;color:#fff;justify-content:flex-end;min-height:262px}
 .case.ph:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,.05) 15%,rgba(5,7,10,.88) 80%)}
 .case.big:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.85))}
@@ -3157,6 +3157,13 @@ const VACT=__VACT__;
   tr.querySelectorAll(".tap").forEach(t=>t.addEventListener("click",()=>go(cur+(t.classList.contains("r")?1:-1))));
  });})();
 
+// Turnstile (300 KB) pas laden als een formulier in de buurt komt of focus krijgt.
+// Het formulier wordt gevolgd, niet de widget: die kan in een verborgen wizardstap staan.
+(()=>{const fs=[...document.querySelectorAll(".cf-turnstile")].map(e=>e.closest("form")||e);if(!fs.length)return;let on=0;
+ const go=()=>{if(on++)return;const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js";s.async=true;document.head.append(s)};
+ const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:"1000px"});
+ fs.forEach(f=>{io.observe(f);f.addEventListener("focusin",go,{once:true})});})();
+
 addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;v.src=new URL("../media/hero.mp4",document.querySelector('script[src*="assets/site"]').src);v.play().catch(()=>{})});
 
 (()=>{const d=document.querySelector("details.lang");if(!d)return;
@@ -3215,7 +3222,7 @@ addEventListener("load",()=>{const v=document.getElementById("hv");if(!v)return;
   f.querySelector("#wz-sum").innerHTML=r.filter(x=>x[1].trim()&&!/^Kies/.test(x[1])).map(([a,b])=>`<b>${a}</b>${b.replace(/</g,"&lt;")}`).join("<br>")};
  f.querySelectorAll("select").forEach(s=>s.required=true);
  f.addEventListener("submit",e=>{e.preventDefault();if(!ok())return;
-  const ts=f.querySelector(".cf-turnstile");if(ts&&window.turnstile&&!turnstile.getResponse(ts))return;
+  const ts=f.querySelector(".cf-turnstile");if(ts&&!(window.turnstile&&turnstile.getResponse(ts)))return;
   const b=f.querySelector("button[type=submit]");b.disabled=true;
   q4sSend(f).then(ok=>{b.disabled=false;if(!ok)return;
   f.querySelector("[data-name]").textContent=val("voornaam")?", "+val("voornaam"):"";
@@ -3258,7 +3265,7 @@ document.querySelectorAll("form[data-api]:not(#wz)").forEach(f=>{
  f.addEventListener("submit",async e=>{e.preventDefault();const n=f.querySelector(".note");
   if(f.classList.contains("ft-form")&&!f.querySelector("[name=alerts]:checked,[name=nieuwsbrief]:checked")){n.hidden=false;n.classList.add("err");n.textContent="Kies vacature-alerts of de nieuwsbrief.";return}
   const ts=f.querySelector(".cf-turnstile"),v=f.querySelector(".verify");
-  if(ts&&window.turnstile&&!turnstile.getResponse(ts)){if(v)v.hidden=false;return}
+  if(ts&&!(window.turnstile&&turnstile.getResponse(ts))){if(v)v.hidden=false;return}
   if(v)v.hidden=true;const b=f.querySelector("button[type=submit]");b.disabled=true;
   if(await q4sSend(f))f.reset();b.disabled=false});
 });

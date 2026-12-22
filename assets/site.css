@@ -121,7 +121,7 @@ section{padding:clamp(80px,10vw,140px) 0}
 /* CASES */
 .bento{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:auto auto;gap:16px}
 .case{padding:34px;background:var(--soft);display:flex;flex-direction:column;justify-content:space-between;min-height:260px;position:relative}
-.case.big{grid-row:span 2;background:#000 url(../pimg/offshore-1.webp) center/cover;color:#fff;min-height:540px}
+.case.big{grid-row:span 2;background:#000 url(../pimg/offshore-1-1200.webp) center/cover;color:#fff;min-height:540px}
 .case.ph{background-color:#000;background-position:center;background-size:cover;color:#fff;justify-content:flex-end;min-height:262px}
 .case.ph:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,.05) 15%,rgba(5,7,10,.88) 80%)}
 .case.big:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.85))}
