@@ -52,7 +52,7 @@ nav .w{display:flex;align-items:center;justify-content:space-between;gap:24px;ma
 @media (max-width:1023px){nav{height:56px}.logo img{height:46px}.links,.vbtn{display:none}.burger{display:block}}
 
 /* HERO */
-.hero{position:relative;overflow:hidden;overflow:clip;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;padding-top:68px}
+.hero{position:relative;overflow:hidden;overflow:clip;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;padding-top:68px}
 .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.25) 35%,rgba(0,0,0,.88) 78%,#0b0b0c 100%)}
 .hero .w{position:relative}
 .hero h1{font-size:clamp(44px,6.6vw,112px);max-width:14ch;font-weight:700;margin-bottom:clamp(36px,4vw,56px)}

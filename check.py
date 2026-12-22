@@ -67,6 +67,8 @@ for asset in ("assets/site.css", "assets/site.js"):
     assert file.exists(), f"{asset} ontbreekt"
     check_refs(file, file.read_text("utf8"), markup=False)
 
+# dvh groeit mee als de mobiele adresbalk inklapt: secties verspringen/zoomen tijdens scrollen.
+assert "dvh" not in (ROOT / "assets/site.css").read_text("utf8"), "gebruik svh i.p.v. dvh"
 assert (ROOT / "media/hero.mp4").exists(), "media/hero.mp4 ontbreekt (homepage-video)"
 assert dead == [], f"dode relatieve links: {dead}"
 assert "Disallow: /" in (ROOT / "robots.txt").read_text("utf8")

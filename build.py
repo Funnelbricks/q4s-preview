@@ -10,6 +10,7 @@ zodat iedere pagina dezelfde kop, nav, zijknoppen, footer en scripts deelt.
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import os
 import shutil
@@ -606,7 +607,7 @@ def doc(*, depth: int, title: str, description: str, body: str,
 <meta name="description" content="{esc(description)}">
 {ROBOTS_META}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{r}assets/site.css">
+<link rel="stylesheet" href="{r}assets/site.css?v={hashlib.md5(SHARED_CSS.encode()).hexdigest()[:8]}">
 {head_extra}{ANALYTICS}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body{cls}>
@@ -1976,7 +1977,7 @@ nav .w{display:flex;align-items:center;justify-content:space-between;gap:24px;ma
 @media (max-width:1023px){nav{height:56px}.logo img{height:46px}.links,.vbtn{display:none}.burger{display:block}}
 
 /* HERO */
-.hero{position:relative;overflow:hidden;overflow:clip;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;padding-top:68px}
+.hero{position:relative;overflow:hidden;overflow:clip;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;padding-top:68px}
 .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.25) 35%,rgba(0,0,0,.88) 78%,#0b0b0c 100%)}
 .hero .w{position:relative}
 .hero h1{font-size:clamp(44px,6.6vw,112px);max-width:14ch;font-weight:700;margin-bottom:clamp(36px,4vw,56px)}
