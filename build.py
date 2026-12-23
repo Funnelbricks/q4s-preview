@@ -608,7 +608,7 @@ def doc(*, depth: int, title: str, description: str, body: str,
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 {ROBOTS_META}<link rel="preload" href="{r}assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="{r}assets/favicon.png" type="image/png">
+<link rel="icon" href="{r}assets/favicon.png?v={hashlib.md5((ROOT / 'assets/favicon.png').read_bytes()).hexdigest()[:8]}" type="image/png">
 <link rel="stylesheet" href="{r}assets/site.css?v={hashlib.md5(SHARED_CSS.encode()).hexdigest()[:8]}">
 {head_extra}{ANALYTICS}
 </head>
