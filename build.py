@@ -561,7 +561,7 @@ ORG_LD = {"@context": "https://schema.org", "@graph": [
      "address": {"@type": "PostalAddress", "streetAddress": "Driemanssteeweg 412",
                  "postalCode": "3084 CB", "addressLocality": "Rotterdam", "addressCountry": "NL"},
      "geo": {"@type": "GeoCoordinates", "latitude": 51.8628948, "longitude": 4.4697805},
-     "areaServed": ["NL", "BE", "DE"], "sameAs": ["https://www.linkedin.com/company/q4s/"],
+     "areaServed": ["NL", "BE", "DE"], "sameAs": ["https://www.linkedin.com/company/q4s/", "https://www.instagram.com/q4s.nl/"],
      "knowsAbout": ["technisch personeel", "detachering", "werving en selectie", "QA/QC", "NDT",
                     "lassen", "offshore", "petrochemie", "staalbouw", "scheepsbouw"]},
     {"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": "Q4S",
