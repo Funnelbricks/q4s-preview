@@ -5,3 +5,4 @@ docs
 __pycache__
 README.md
 *.tsv
+vacatures.py
