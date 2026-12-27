@@ -932,7 +932,7 @@ def services_page() -> str:
     def more(key: str) -> str:
         if key not in target:
             return ""
-        return (f'<a class="btn l" style="margin-top:24px" href="{link(target[key], 1)}">{esc(names[target[key]])} '
+        return (f'<a class="btn l" style="margin-top:24px;max-width:100%;white-space:normal" href="{link(target[key], 1)}">{esc(names[target[key]])} '
                 '<span class="arr">&rarr;</span></a>')
 
     svc = "".join(
