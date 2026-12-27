@@ -175,57 +175,14 @@ def _check_photos() -> None:
 # pad -> (originele tekst, nieuwe tekst). De originele tekst wordt gecheckt.
 # --------------------------------------------------------------------------
 REWRITES: dict[str, tuple[str, str]] = {
-    "vacancies.hero.subtitle": (
-        "Openstaande posities voor QA/QC inspecteurs, NDT-specialisten en technisch"
-        " personeel in Nederland en internationaal.",
-        "Openstaande posities en opdrachten voor technische vakmensen: inspecteurs,"
-        " engineers, werkvoorbereiders, projectleiders, fitters en NDO/NDT-specialisten,"
-        " in Nederland en internationaal."),
-    "home.why.body": (
-        "Opdrachtgevers kiezen voor Q4S omdat wij waarde toevoegen, geen complexiteit."
-        " Wij begrijpen dat elk project uniek is en passen ons daar volledig op aan."
-        " Van source inspection tot NDT-consultancy — ons netwerk van"
-        " hooggekwalificeerde professionals staat klaar voor uw meest kritieke"
-        " opdrachten.",
-        "Opdrachtgevers kiezen voor Q4S omdat wij waarde toevoegen, geen complexiteit."
-        " Wij begrijpen dat elk project uniek is en passen ons daar volledig op aan."
-        " Van uitvoering op locatie tot source inspection en NDT-consultancy — ons"
-        " netwerk van hooggekwalificeerde vakmensen staat klaar voor uw meest kritieke"
-        " opdrachten."),
-    "home.why.items.0.desc": (
-        "Jarenlange ervaring in QA/QC, source inspection en technische inspectie in"
-        " complexe industriële omgevingen.",
-        "Jarenlange ervaring met technisch personeel, uitvoering, inspectie en QA/QC in"
-        " complexe industriële omgevingen."),
-    "services.items.0.desc": (
-        "Gerichte werving van QA/QC professionals, veldinspecteurs en technische"
-        " specialisten voor vaste en tijdelijke posities. Wij begrijpen uw eisen en"
-        " leveren kandidaten die direct inzetbaar zijn.",
-        "Gerichte werving van technische vakmensen, veldinspecteurs en QA/QC"
-        " professionals voor vaste en tijdelijke posities. Wij begrijpen uw eisen en"
-        " leveren kandidaten die direct inzetbaar zijn."),
     "home.sectors.items.0.desc": (
         "Inspecteurs en QC-engineers voor upstream en downstream projecten wereldwijd.",
         "Vakmensen, engineers en inspecteurs voor upstream- en downstreamprojecten"
         " wereldwijd."),
-    "home.sectors.items.1.desc": (
-        "NDT-specialisten en kwaliteitsborging voor raffinaderijen en chemische"
-        " installaties.",
-        "Monteurs, lassers, pijpfitters en NDT-specialisten voor raffinaderijen en"
-        " chemische installaties."),
     "home.sectors.items.2.desc": (
         "Gecertificeerde inspecteurs voor offshore constructie en FPSO-projecten.",
         "Gecertificeerde vakmensen en inspecteurs voor offshore constructie en"
         " FPSO-projecten."),
-    "home.sectors.items.3.desc": (
-        "QA/QC professionals voor fabrieksinstallaties en mechanische engineering.",
-        "Monteurs, engineers en QA/QC-professionals voor fabrieksinstallaties en"
-        " mechanische engineering."),
-    "about.values.items.2.desc": (
-        "Diepgaande kennis van QA/QC, inspectie en technische recruitment is onze"
-        " kracht.",
-        "Diepgaande kennis van de techniek, inspectie, QA/QC en technische recruitment"
-        " is onze kracht."),
     "news.ctaBody": (
         "Q4S levert gecertificeerde QA/QC en NDT professionals voor uw kritieke"
         " projecten.",
@@ -552,7 +509,7 @@ ORG_LD = {"@context": "https://schema.org", "@graph": [
                  "postalCode": "3084 CB", "addressLocality": "Rotterdam", "addressCountry": "NL"},
      "geo": {"@type": "GeoCoordinates", "latitude": 51.8628948, "longitude": 4.4697805},
      "areaServed": ["NL", "BE", "DE"], "sameAs": ["https://www.linkedin.com/company/q4s/", "https://www.instagram.com/q4s.nl/"],
-     "knowsAbout": ["technisch personeel", "detachering", "werving en selectie", "QA/QC", "NDT",
+     "knowsAbout": ["technisch personeel", "detachering", "werving en selectie",
                     "lassen", "offshore", "petrochemie", "staalbouw", "scheepsbouw"]},
     {"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": "Q4S",
      "inLanguage": ["nl", "en", "de"], "publisher": {"@id": ORG_ID}}]}
@@ -967,10 +924,9 @@ def services_page() -> str:
     sectors = NL["home"]["sectors"]
     p = PHOTOS["diensten"]
     names = {d["slug"]: d["name"] for d in DP["pages"]} | {
-        "onze-aanpak/": NL["wayWeWork"]["hero"]["title"],
-        **{art_path(a): a["title"] for a in NL["news"]["articles"]}}
+        "onze-aanpak/": NL["wayWeWork"]["hero"]["title"], "contact/": NL["footer"]["forEmployers"]["contact"]}
     target = {"recruitment": "diensten/werving-en-selectie/", "detachering": "diensten/detachering/",
-              "source-inspection": "nieuws/source-inspection/",
+              "kwaliteit": "contact/",
               "projectuitvoering": "onze-aanpak/"}
 
     def more(key: str) -> str:
@@ -1865,7 +1821,7 @@ def write_llms() -> None:
     services = "\n".join(f"- [{d['name']}]({SITE}{d['slug']}): {d['description']}" for d in DP["pages"])
     (OUT / "llms.txt").write_text(f"""# Q4S B.V. (Q4S Project Partners)
 
-> Technisch uitzendbureau en detacheringsbureau uit Rotterdam (sinds 2015). Q4S werft en detacheert technische vakmensen: monteurs, lassers, pijpfitters, E&I-monteurs, engineers, werkvoorbereiders, uitvoerders, projectleiders en QA/QC- en NDT-inspecteurs, voor petrochemie, offshore olie & gas, offshore wind, staalbouw, scheepsbouw en haven & infra.
+> Technisch uitzendbureau en detacheringsbureau uit Rotterdam (sinds 2015). Q4S werft en detacheert technische vakmensen: monteurs, lassers, pijpfitters, E&I-monteurs, engineers, werkvoorbereiders, uitvoerders, projectleiders en inspecteurs, voor petrochemie, offshore olie & gas, offshore wind, staalbouw, scheepsbouw en haven & infra.
 
 - Adres: Driemanssteeweg 412, 3084 CB Rotterdam, Nederland
 - Telefoon: +31 85 782 6818, e-mail: info@q4s.nl

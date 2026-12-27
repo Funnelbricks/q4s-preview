@@ -29,11 +29,11 @@
       "label": "Waarom Q4S",
       "aboutLink": "Meer over ons",
       "title": "Waarom Q4S?",
-      "body": "Opdrachtgevers kiezen voor Q4S omdat wij waarde toevoegen, geen complexiteit. Wij begrijpen dat elk project uniek is en passen ons daar volledig op aan. Van source inspection tot NDT-consultancy — ons netwerk van hooggekwalificeerde professionals staat klaar voor uw meest kritieke opdrachten.",
+      "body": "Opdrachtgevers kiezen voor Q4S omdat wij waarde toevoegen, geen complexiteit. Wij begrijpen dat elk project uniek is en passen ons daar volledig op aan. Van werkvloer tot projectleiding: ons netwerk van technische vakmensen staat klaar voor uw meest kritieke opdrachten.",
       "items": [
         {
           "title": "Bewezen expertise",
-          "desc": "Jarenlange ervaring in QA/QC, source inspection en technische inspectie in complexe industriële omgevingen."
+          "desc": "Jarenlange ervaring met technisch personeel en projectuitvoering in complexe industriële omgevingen."
         },
         {
           "title": "Snelle inzet",
@@ -101,7 +101,7 @@
         },
         {
           "title": "Petrochemie",
-          "desc": "NDT-specialisten en kwaliteitsborging voor raffinaderijen en chemische installaties.",
+          "desc": "Monteurs, lassers, pijpfitters en engineers voor raffinaderijen en chemische installaties.",
           "tag": "NDT / QA"
         },
         {
@@ -111,12 +111,12 @@
         },
         {
           "title": "Industrie",
-          "desc": "QA/QC professionals voor fabrieksinstallaties en mechanische engineering.",
+          "desc": "Monteurs, engineers en technici voor fabrieksinstallaties en mechanische engineering.",
           "tag": "Manufacturing"
         },
         {
           "title": "Infrastructuur",
-          "desc": "Inspectie en kwaliteitsmanagement voor grote civiele en industriële bouwprojecten.",
+          "desc": "Vakmensen, uitvoerders en projectleiders voor grote civiele en industriële bouwprojecten.",
           "tag": "Construction"
         },
         {
@@ -174,7 +174,7 @@
         },
         {
           "title": "Expertise",
-          "desc": "Diepgaande kennis van QA/QC, inspectie en technische recruitment is onze kracht."
+          "desc": "Diepgaande kennis van de techniek en van technische recruitment is onze kracht."
         },
         {
           "title": "Partnerschap",
@@ -196,14 +196,14 @@
     "hero": {
       "label": "Q4S Diensten",
       "title": "Technisch personeel inhuren",
-      "subtitle": "Technische werving, detachering, NDT consultancy en source inspection voor projecten in meerdere sectoren."
+      "subtitle": "Werving, detachering en projectuitvoering voor technische projecten in industrie, offshore, energie en scheepsbouw."
     },
     "intro": "Q4S biedt een volledig spectrum aan recruitment- en detacheringsoplossingen voor de industriële en infrastructuursector. Wij leveren professionals die niet alleen de techniek beheersen, maar ook begrijpen wat er op het spel staat.",
     "items": [
       {
         "id": "recruitment",
         "title": "Werving & Selectie",
-        "desc": "Gerichte werving van QA/QC professionals, veldinspecteurs en technische specialisten voor vaste en tijdelijke posities. Wij begrijpen uw eisen en leveren kandidaten die direct inzetbaar zijn.",
+        "desc": "Gerichte werving van technische vakmensen, engineers en projectleiders voor vaste en tijdelijke posities. Wij begrijpen uw eisen en leveren kandidaten die direct inzetbaar zijn.",
         "features": [
           "Uitgebreid netwerk van technische specialisten",
           "Screening op kennis, ervaring en referenties",
@@ -223,35 +223,13 @@
         ]
       },
       {
-        "id": "source-inspection",
-        "title": "Source Inspection & Expediting",
-        "desc": "Onze source inspecteurs bewaken leveranciersprestaties op locatie, wereldwijd. Zij verzekeren dat materialen en componenten voldoen aan uw specificaties vóór verzending.",
+        "id": "kwaliteit",
+        "title": "Kwaliteit & inspectie",
+        "desc": "Ondersteuning bij de kwaliteit van uw project, op locatie en bij leveranciers. Onze mensen werken als verlengstuk van uw eigen organisatie.",
         "features": [
-          "Inspecties bij leveranciers wereldwijd",
+          "Kwaliteitsplannen en documentatie",
+          "Inspecties op locatie en bij leveranciers",
           "Expediting en voortgangsrapportage",
-          "Bewaking van kwaliteitseisen en normen",
-          "Onafhankelijke derde-partij inspectie"
-        ]
-      },
-      {
-        "id": "ndt-consultancy",
-        "title": "NDT & Las-consultancy",
-        "desc": "Gespecialiseerde professionals in Non-Destructive Testing, lascontroles en materiaalonderzoek. Onze NDT-experts werken conform de hoogste internationale normen.",
-        "features": [
-          "UT, RT, MT, PT, ET en visuele inspectie",
-          "Weld inspection en lascoördinatie",
-          "Systeem-audits en procedure-review",
-          "Gecertificeerde NDT Level II & III inspecteurs"
-        ]
-      },
-      {
-        "id": "qa-qc",
-        "title": "QA/QC Projectondersteuning",
-        "desc": "Wij treden op als verlengstuk van uw kwaliteitsorganisatie. Onze QA/QC-specialisten zorgen dat uw project voldoet aan alle kwaliteits- en compliance-eisen.",
-        "features": [
-          "Ontwikkeling van kwaliteitsplannen (ITP)",
-          "Audits en inspecties tijdens productie",
-          "Documentatiebeheer en traceerbaarheid",
           "Ondersteuning bij certificering en normen"
         ]
       },
@@ -262,7 +240,7 @@
         "features": [
           "Eindverantwoordelijkheid voor projectscope en kwaliteit",
           "Samenstellen en aansturen van het volledige projectteam",
-          "QA/QC-planning, uitvoering en rapportage van A tot Z",
+          "Planning, uitvoering en rapportage van A tot Z",
           "Volledige coördinatie van inspecties, keuringen en documentatie"
         ]
       }
@@ -348,7 +326,7 @@
     "hero": {
       "label": "Q4S Vacatures",
       "title": "Technische vacatures en opdrachten",
-      "subtitle": "Openstaande posities voor QA/QC inspecteurs, NDT-specialisten en technisch personeel in Nederland en internationaal."
+      "subtitle": "Technisch werk in industrie, offshore, energie en scheepsbouw. Van werkvloer tot projectleiding."
     },
     "search": {
       "placeholder": "Zoek op functietitel, locatie of discipline...",
@@ -468,7 +446,7 @@
       "why": {
         "title": "Waarom samenwerken met Q4S?",
         "items": [
-          "Direct toegang tot een netwerk van gekwalificeerde specialisten in o.a. QA/QC en NDT",
+          "Direct toegang tot een netwerk van gescreende technische vakmensen en specialisten",
           "Snel geschakeld — vaak binnen enkele dagen voorgedragen kandidaten",
           "Volledig ontzorgd: werving, detachering, contract en compliance",
           "Eén vast aanspreekpunt gedurende het hele traject"
@@ -862,7 +840,7 @@
       "subjects": [
         "Ik zoek talent",
         "Ik zoek een opdracht",
-        "Vraag over NDT",
+        "Vraag over technisch personeel",
         "Overig"
       ],
       "message": "Uw bericht",
