@@ -76,16 +76,6 @@ PHOTOS: dict[str, dict] = {
         "rows": ["offshore-3", "wind-2", "lassen-3"],
         "dark": "staalbouw-3",
     },
-    "ndt": {
-        "hero": "offshore-1",
-        "dark": "petrochemie-1",
-        "band": "lassen-4",
-        "sticky": "staalbouw-3",
-        "sectors": ["petrochemie-2", "offshore-2", "petrochemie-3", "wind-1",
-                    "scheepsbouw-1", "staalbouw-2"],
-        "jobs": ["wind-2", "haven-1", "haven-2", "haven-3", "offshore-3",
-                 "wind-3"],
-    },
     "onze-aanpak": {
         "hero": "wind-2",
         "sticky": "staalbouw-3",
@@ -315,7 +305,7 @@ def rel(depth: int) -> str:
 
 #: Alle routes van de preview. Elke interne link loopt via link(), zodat een
 #: typefout meteen opvalt en geen enkele pagina nog naar q4s.nl/nl/... wijst.
-ROUTES = {"", "vacatures/", "diensten/", "ndt/", "onze-aanpak/", "over-ons/",
+ROUTES = {"", "vacatures/", "diensten/", "onze-aanpak/", "over-ons/",
           "nieuws/", "contact/", "cv-uploaden/", "privacy/", "cookies/", "algemene-voorwaarden/"}
 
 
@@ -375,7 +365,7 @@ def footer(depth: int) -> str:
                  (f["links"]["services"], "diensten/"),
                  (f["links"]["wayWeWork"], "onze-aanpak/"),
                  (f["links"]["vacancies"], "vacatures/"),
-                 (f["links"]["ndt"], "ndt/"), (f["links"]["news"], "nieuws/"),
+                 (f["links"]["news"], "nieuws/"),
                  (f["links"]["contact"], "contact/")]
     employers = [(f["forEmployers"]["findTalent"], "cv-uploaden/#opdrachtgever"),
                  (f["forEmployers"]["services"], "diensten/"),
@@ -796,8 +786,6 @@ def vacancies_page() -> str:
          "Van kennismaking tot start op locatie", img_src(PHOTOS["vacatures"]["rows"][0], 1)),
         (link("cv-uploaden/", 1), "Inschrijven", "Upload je CV",
          "Ook als je functie er nu niet bij staat", img_src(PHOTOS["vacatures"]["rows"][1], 1)),
-        (link("ndt/", 1), "Specialisme", "NDT & inspectie",
-         "Gecertificeerde inspecteurs Level II & III", img_src(PHOTOS["vacatures"]["rows"][2], 1)),
     ]
 
     body = f"""
@@ -979,10 +967,9 @@ def services_page() -> str:
     sectors = NL["home"]["sectors"]
     p = PHOTOS["diensten"]
     names = {d["slug"]: d["name"] for d in DP["pages"]} | {
-        "ndt/": NL["ndt"]["hero"]["title"], "onze-aanpak/": NL["wayWeWork"]["hero"]["title"],
+        "onze-aanpak/": NL["wayWeWork"]["hero"]["title"],
         **{art_path(a): a["title"] for a in NL["news"]["articles"]}}
     target = {"recruitment": "diensten/werving-en-selectie/", "detachering": "diensten/detachering/",
-              "ndt-consultancy": "ndt/",
               "source-inspection": "nieuws/source-inspection/",
               "projectuitvoering": "onze-aanpak/"}
 
@@ -1036,7 +1023,7 @@ def services_page() -> str:
 def service_detail(d: dict) -> str:
     others = "".join(f'<li><a href="{link(o["slug"], 2)}"><span>{esc(o["name"])}</span><small></small><i>&rarr;</i></a></li>'
                      for o in DP["pages"] if o is not d)
-    others += (f'<li><a href="{link("ndt/", 2)}"><span>{esc(NL["ndt"]["hero"]["title"])}</span><small></small><i>&rarr;</i></a></li>')
+    others += (f'<li><a href="{link("onze-aanpak/", 2)}"><span>{esc(NL["wayWeWork"]["hero"]["title"])}</span><small></small><i>&rarr;</i></a></li>')
     body = f"""
 {phero(img_src(d["photo"], 2), eyebrow=NL["services"]["hero"]["label"], title=esc(d["name"]), sub=d["sub"], alt="")}
 
@@ -1067,64 +1054,6 @@ def service_detail(d: dict) -> str:
     return doc(depth=2, title=d["title"], description=d["description"], body=body, active="diensten/",
                head_extra=service_ld(d["name"], d["description"], d["slug"], d["faq"],
                                      [("Home", ""), ("Diensten", "diensten/"), (d["name"], d["slug"])]))
-
-
-# --------------------------------------------------------------------------
-# taak 4: NDT
-# --------------------------------------------------------------------------
-def ndt_page() -> str:
-    n = NL["ndt"]
-    p = PHOTOS["ndt"]
-    methods = "".join(
-        f'<article class="gc"><span class="gcode">{esc(m["code"])}</span><h3>{esc(m["title"])}</h3><p>{esc(m["desc"])}</p></article>'
-        for m in n["methods"]["items"])
-    expertise = "".join(f"<li>{esc(x)}</li>" for x in n["expertise"]["items"])
-    sectors = "".join(f"<li>{esc(x if isinstance(x, str) else x.get('title', ''))}</li>" for x in n["sectors"]["items"])
-    jobs = [j for j in VAC if disc(j) in ("NDO / NDT", "QA/QC")][:6]
-    rows = "".join(vac_row(job, 1, img_src(p["jobs"][i], 1))
-                   for i, job in enumerate(jobs))
-
-    body = f"""
-{phero(img_src(p["hero"], 1), eyebrow=n["hero"]["label"],
-       title=esc(n["hero"]["title"]), sub=n["hero"]["subtitle"],
-       alt="Inspectie van een offshore constructie")}
-
-<section class="oo"><div class="w">
-  <div class="oh"><span class="mono">Inspectie zonder schade</span><h2>{esc(n["methods"]["title"])}</h2><p class="oh-p">{esc(n["intro"])}</p></div>
-  <div class="gg g3" data-story="swipe">{methods}</div>
-</div></section>
-
-<section class="oo soft"><div class="w">
-  <div class="oo-cols">
-    <div class="oh"><span class="mono">Wat we leveren</span><h2>{esc(n["expertise"]["title"])}</h2>
-      <p class="oh-p">Gecertificeerde inspecteurs en consultants, ingezet waar kwaliteit aantoonbaar moet zijn.</p>
-      <a class="btn l" href="{link("diensten/", 1)}" style="margin-top:28px">{esc(NL["home"]["services"]["learnMore"])} <span class="arr">&rarr;</span></a></div>
-    <div><ul class="ck">{expertise}</ul>
-      <h3 class="ck-h">{esc(n["sectors"]["title"])}</h3><ul class="tagline">{sectors}</ul></div>
-  </div>
-</div></section>
-
-<section class="oo"><div class="w">
-  <div class="oh row"><div><span class="mono">Vacatures</span><h2>Open NDO- en QA/QC-vacatures</h2></div><a class="btn l" href="{link("vacatures/", 1)}">{esc(NL["vacancies"]["detail"]["allVacanciesBtn"])} <span class="arr">&rarr;</span></a></div>
-  <div class="vlist" data-story>{rows}</div><div class="vfloat" id="vfloat"></div>
-</div></section>
-
-<section class="oo soft"><div class="w">
-  <div class="oh"><span class="mono">NDT in de praktijk</span><h2>Zo kies je de juiste inspecteur</h2></div>
-  <div class="prose">{render_article(DP["ndt"]["content"])}{faq_block(DP["ndt"]["faq"])}</div>
-</div></section>
-
-{gjil_block(1)}
-
-{end_cta(1,
-         (n["cta"]["title"], n["cta"]["body"], n["cta"]["button"], "contact/"),
-         (NL["home"]["cvUpload"]["title"],
-          "Werk je als NDT- of QA/QC-inspecteur? Laat je gegevens achter.",
-          n["cta"]["uploadCv"], "cv-uploaden/"))}"""
-    return doc(depth=1, title="NDT-inspecteurs en NDO-personeel inhuren | Q4S",
-               description="NDT-inspecteur nodig? Q4S levert gecertificeerde Level II- en III-inspecteurs voor UT, RT, MT, PT en VT in offshore, petrochemie en staalbouw.", body=body, active=None,
-               head_extra=service_ld(n["hero"]["title"], n["intro"], "ndt/", DP["ndt"]["faq"],
-                                     [("Home", ""), (n["hero"]["title"], "ndt/")]))
 
 
 # --------------------------------------------------------------------------
@@ -1330,7 +1259,7 @@ def art_path(article: dict) -> str:
 # Links in artikeltekst gebruiken nog de routesleutels van de oude Next-site.
 ART_LINKS = {"/services": "diensten/", "/vacancies": "vacatures/", "/upload-cv": "cv-uploaden/",
              "/contact": "contact/", "/way-we-work": "onze-aanpak/", "/about": "over-ons/",
-             "/ndt": "ndt/", "/detachering": "diensten/detachering/", "/werving": "diensten/werving-en-selectie/"}
+             "/detachering": "diensten/detachering/", "/werving": "diensten/werving-en-selectie/"}
 
 
 def art_href(target: str, depth: int) -> str:
@@ -1788,7 +1717,6 @@ def pages() -> dict[str, str]:
     """pad -> html. Eén bron voor build.py en check.py."""
     out = {"index.html": home(), "vacatures/index.html": vacancies_page(),
            "diensten/index.html": services_page(),
-           "ndt/index.html": ndt_page(),
            **{d["slug"] + "index.html": service_detail(d) for d in DP["pages"]},
            "onze-aanpak/index.html": approach_page(),
            "over-ons/index.html": about_page(),

@@ -46,18 +46,5 @@
     }
    ]
   }
- ],
- "ndt": {
-  "content": "**Wanneer heb je een NDT-inspecteur nodig?**\n\nNDT, in het Nederlands NDO (niet-destructief onderzoek), laat zien of een las of onderdeel fouten bevat zonder het te beschadigen. Je hebt het nodig bij nieuwbouw, reparaties en onderhoudsstops, en overal waar een norm of keuringsinstantie bewijs vraagt.\n\n**Welke methode past bij je werk?**\n\n- Fouten binnenin een las: ultrasoon (UT) of radiografisch (RT) onderzoek.\n- Scheurtjes aan het oppervlak van magnetisch staal: magnetisch onderzoek (MT).\n- Oppervlaktefouten in rvs of aluminium: penetrant onderzoek (PT).\n- Altijd als eerste stap: visuele inspectie (VT).\n\n**Level 1, 2 of 3?**\n\nEen Level 1 voert metingen uit onder toezicht. Een Level 2 werkt zelfstandig, beoordeelt het resultaat en schrijft het rapport. Een Level 3 stelt procedures op en keurt ze goed. Voor de meeste projecten vraag je een Level 2 in de juiste methode.",
-  "faq": [
-   {
-    "q": "Wat is het verschil tussen NDO en NDT?",
-    "a": "Er is geen verschil. NDO is de Nederlandse afkorting van niet-destructief onderzoek, NDT de Engelse van non-destructive testing."
-   },
-   {
-    "q": "Hoe lang is een NDT-certificaat geldig?",
-    "a": "Een certificaat volgens ISO 9712 is vijf jaar geldig. Daarna moet het worden verlengd en later opnieuw gecertificeerd. Wij controleren de geldigheid voordat iemand start."
-   }
-  ]
- }
+ ]
 }
