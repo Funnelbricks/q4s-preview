@@ -982,11 +982,13 @@ def services_page() -> str:
         "ndt/": NL["ndt"]["hero"]["title"], "onze-aanpak/": NL["wayWeWork"]["hero"]["title"],
         **{art_path(a): a["title"] for a in NL["news"]["articles"]}}
     target = {"recruitment": "diensten/werving-en-selectie/", "detachering": "diensten/detachering/",
-              "ndt-consultancy": "ndt/", "qa-qc": "diensten/qa-qc-inspecteur-inhuren/",
+              "ndt-consultancy": "ndt/",
               "source-inspection": "nieuws/source-inspection/",
               "projectuitvoering": "onze-aanpak/"}
 
     def more(key: str) -> str:
+        if key not in target:
+            return ""
         return (f'<a class="btn l" style="margin-top:24px" href="{link(target[key], 1)}">{esc(names[target[key]])} '
                 '<span class="arr">&rarr;</span></a>')
 
@@ -1328,8 +1330,7 @@ def art_path(article: dict) -> str:
 # Links in artikeltekst gebruiken nog de routesleutels van de oude Next-site.
 ART_LINKS = {"/services": "diensten/", "/vacancies": "vacatures/", "/upload-cv": "cv-uploaden/",
              "/contact": "contact/", "/way-we-work": "onze-aanpak/", "/about": "over-ons/",
-             "/ndt": "ndt/", "/detachering": "diensten/detachering/", "/werving": "diensten/werving-en-selectie/",
-             "/lassers": "diensten/lassers-inhuren/", "/qaqc": "diensten/qa-qc-inspecteur-inhuren/"}
+             "/ndt": "ndt/", "/detachering": "diensten/detachering/", "/werving": "diensten/werving-en-selectie/"}
 
 
 def art_href(target: str, depth: int) -> str:
